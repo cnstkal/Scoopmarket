@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>스쿱마켓</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/store.css?v=3">
+<link rel="stylesheet" href="css/admin.css?v=3">
+<link rel="stylesheet" href="css/machine.css?v=3">
+<link rel="stylesheet" href="css/pack.css?v=3">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#" data-go="store">scoop market</a>
+    <nav class="tabs" aria-label="메뉴">
+      <button data-v="store" class="on">스토어</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button data-v="orders">주문 관리<i class="cnt" id="newCnt" hidden></i></button>
+      <button data-v="draw">스쿱 추첨</button>
+      <button data-v="pack">포장</button>
+      <button data-v="customers">고객</button>
+      <button data-v="products">상품 창고</button>
+      <button data-v="beads">구슬 설정</button>
+      <button data-v="stats">매출 분석</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 스토어 -->
+  <section class="view on" id="v-store">
+    <div class="pdp">
+      <div class="pdp-img"><div class="bead-pile" id="pile" aria-hidden="true"></div></div>
+      <form class="pdp-info" id="buyForm" autocomplete="off">
+        <p class="crumb">랜덤 스쿱</p>
+        <h1>캐릭터 굿즈 랜덤 스쿱</h1>
+        <p class="price" id="buyPrice"></p>
+        <p class="desc">구슬 색에 따라 담기는 굿즈 종류가 정해져요. 좋아하는 캐릭터를 적어 주시면 사장님이 직접 후보 상품을 골라 스쿱을 구성합니다.</p>
+        <div class="opt">
+          <label>스쿱 수
+            <div class="qty"><button type="button" data-q="-1" aria-label="빼기">−</button><input name="scoops" type="number" min="1" max="10" value="1"><button type="button" data-q="1" aria-label="더하기">+</button></div>
+          </label>
+          <label>주문자 이름<input name="name" required placeholder="이름 또는 닉네임"></label>
+          <label class="full">요청사항<textarea name="req" rows="4" placeholder="예: 쿠로미 위주로 부탁드려요. 스티커보다는 키링이 좋아요."></textarea></label>
+        </div>
+        <div class="sum"><span>총 결제 금액</span><b id="buyTotal"></b></div>
+        <button class="btn primary lg">주문하기</button>
+        <p class="ok" id="buyOk" hidden></p>
+      </form>
+    </div>
+
+    <div class="sect trend-sect">
+      <div class="sect-h"><h2>오늘의 트렌드</h2>
+        <div class="seg" id="trendSeg"><button data-p="today" class="on">오늘</button><button data-p="7d">최근 7일</button><button data-p="month">이번 달</button><button data-p="all">전체</button></div>
+      </div>
+      <div id="trendBody"></div>
+    </div>
+
+    <div class="sect">
+      <div class="sect-h"><h2>스쿱에 담길 수 있는 굿즈</h2><select id="storeWork" aria-label="작품"><option value="">전체 작품</option></select></div>
+      <div class="pgrid" id="storeGrid"></div>
+    </div>
+  </section>
+
+  <!-- 주문 관리 -->
+  <section class="view" id="v-orders">
+    <div class="split">
+      <div>
+        <div class="sect-h"><h2>주문</h2><button class="btn sub" id="visitBtn">가상 고객 받기</button></div>
+        <div class="seg" id="ordFilter"><button data-f="todo" class="on">처리할 주문</button><button data-f="done">완료</button><button data-f="all">전체</button></div>
+        <div id="orderList" class="olist"></div>
+      </div>
+      <form class="box" id="orderForm" autocomplete="off">
+        <h2 id="ofTitle">스쿱 구성</h2>
+        <div id="reqBox" class="req" hidden></div>
+        <div class="grid3">
+          <label>고객 이름<input name="customer" required></label>
+          <label>요청 캐릭터<input name="char"></label>
+          <label>스쿱 수<input name="scoops" type="number" min="1" max="50" value="1" required></label>
+          <label>스쿱 판매가(원)<input name="price" type="number" min="0" step="100"></label>
+          <label>기본 구슬 수 최소<input name="bMin" type="number" min="1" max="20" value="4"></label>
+          <label>최대<input name="bMax" type="number" min="1" max="20" value="5"></label>
+          <label>포장비(스쿱당)<input name="pack" type="number" min="0" step="10"></label>
+          <label>기타 비용(주문당)<input name="etc" type="number" min="0" step="10" value="0"></label>
+        </div>
+        <div class="cand-h">
+          <h3>후보 상품</h3>
+          <input id="candSearch" type="search" placeholder="상품·캐릭터 검색">
+        </div>
+        <p class="hint">체크한 상품만 이 주문에서 나옵니다. 고객 취향 버튼은 목록을 걸러 보여줄 뿐 자동으로 고르지 않아요.</p>
+        <div id="chips" class="chips"></div>
+        <div class="cands" id="cands"></div>
+        <div id="candWarn" class="warn"></div>
+        <div class="est" id="est"></div>
+        <div class="row-end">
+          <button type="button" class="btn ghost" id="ofCancel" hidden>취소</button>
+          <button class="btn primary" id="ofSave">구성 저장</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 스쿱 추첨 -->
+  <section class="view" id="v-draw">
+    <div class="stage">
+      <div class="gm" id="gm">
+        <canvas id="globe" width="560" height="560" aria-label="구슬이 담긴 가챠 기계"></canvas>
+        <svg class="gm-body" viewBox="0 0 400 330" aria-hidden="true">
+          <defs>
+            <linearGradient id="gMint" x1="0" x2="1"><stop offset="0" stop-color="#7FC3AE"/><stop offset=".16" stop-color="#A8DCCB"/><stop offset=".42" stop-color="#C9EBDF"/><stop offset=".62" stop-color="#A8DCCB"/><stop offset="1" stop-color="#76B9A4"/></linearGradient>
+            <linearGradient id="gLil" x1="0" x2="1"><stop offset="0" stop-color="#9580BD"/><stop offset=".3" stop-color="#C6B5E3"/><stop offset=".55" stop-color="#B7A2D8"/><stop offset="1" stop-color="#8E78B8"/></linearGradient>
+            <linearGradient id="gSil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".5" stop-color="#C9CDD4"/><stop offset="1" stop-color="#9DA3AD"/></linearGradient>
+            <radialGradient id="gKnob" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E3E6EA"/><stop offset="1" stop-color="#A2A8B2"/></radialGradient>
+            <linearGradient id="gHole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3A38"/><stop offset="1" stop-color="#4F625D"/></linearGradient>
+            <linearGradient id="gBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F48"/><stop offset="1" stop-color="#262A31"/></linearGradient>
+          </defs>
+          <!-- 라일락 칼라 링 -->
+          <path d="M92 6h216a14 14 0 0 1 14 14v18H78V20A14 14 0 0 1 92 6z" fill="url(#gLil)"/>
+          <rect x="78" y="34" width="244" height="4" fill="#fff" opacity=".35"/>
+          <!-- 민트 본체 -->
+          <rect x="40" y="38" width="320" height="252" rx="26" fill="url(#gMint)"/>
+          <rect x="40" y="38" width="320" height="252" rx="26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
+          <rect x="56" y="54" width="288" height="6" rx="3" fill="#fff" opacity=".35"/>
+          <!-- 라일락 패널 -->
+          <rect x="66" y="80" width="268" height="104" rx="18" fill="url(#gLil)"/>
+          <rect x="66" y="80" width="268" height="104" rx="18" fill="none" stroke="#fff" stroke-opacity=".45"/>
+          <text x="96" y="122" font-size="15" font-weight="700" fill="#fff" letter-spacing="-.3" style="font-family:Pretendard,sans-serif">scoop market</text>
+          <text x="96" y="142" font-size="10.5" fill="#fff" fill-opacity=".8" style="font-family:Pretendard,sans-serif">구슬 하나, 굿즈 한 줌</text>
+          <!-- 동전 투입구 -->
+          <rect x="96" y="154" width="54" height="14" rx="7" fill="url(#gSil)"/><rect x="108" y="159" width="30" height="4" rx="2" fill="#4A515C"/>
+          <!-- 손잡이 -->
+          <g id="knob" class="knob" style="transform-origin:262px 132px">
+            <circle cx="262" cy="132" r="40" fill="url(#gKnob)"/>
+            <circle cx="262" cy="132" r="40" fill="none" stroke="#fff" stroke-opacity=".8"/>
+            <circle cx="262" cy="132" r="31" fill="none" stroke="#A9AFB8" stroke-dasharray="3 5" stroke-width="2"/>
+            <rect x="226" y="125" width="72" height="14" rx="7" fill="url(#gSil)" stroke="#9DA3AD" stroke-width=".8"/>
+            <circle cx="262" cy="132" r="7" fill="#B7A2D8"/>
+          </g>
+          <!-- 배출구 -->
+          <rect x="138" y="204" width="124" height="70" rx="20" fill="url(#gHole)"/>
+          <rect x="146" y="212" width="108" height="20" rx="10" fill="#fff" opacity=".08"/>
+          <path d="M140 228h120" stroke="#fff" stroke-opacity=".18"/>
+          <rect x="138" y="204" width="124" height="70" rx="20" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
+          <!-- 받침 -->
+          <rect x="30" y="288" width="340" height="30" rx="12" fill="url(#gBase)"/>
+          <rect x="42" y="290" width="316" height="3" rx="1.5" fill="#fff" opacity=".18"/>
+        </svg>
+        <div class="out" id="outBead" hidden></div>
+        <div class="bonus-pop" id="bonusPop" hidden>하나 더!</div>
+      </div>
+    </div>
+
+    <div class="desk">
+      <label>추첨할 주문<select id="drawOrder"></select></label>
+      <div id="drawReq" class="req" hidden></div>
+      <div id="drawInfo" class="info"></div>
+      <div class="actions">
+        <button class="btn primary lg" id="drawBtn">추첨 시작</button>
+        <label class="chk"><input type="checkbox" id="fast"> 빠르게</label>
+      </div>
+      <div class="scoop-h" id="trayHead"></div>
+      <ol class="tray" id="tray"></ol>
+      <div id="doneSum" hidden></div>
+    </div>
+  </section>
+
+  <!-- 포장 -->
+  <section class="view" id="v-pack">
+    <div class="pk-top">
+      <label>포장할 주문<select id="packOrder"></select></label>
+      <div class="prog" id="packProg"></div>
+    </div>
+    <div class="bench">
+      <aside class="pk-check" id="packCheck"></aside>
+      <div class="box-wrap">
+        <div class="pbox" id="box">
+          <div class="box-in" id="boxIn"><div class="fill" id="boxFill"></div></div>
+          <div class="flap fl"></div><div class="flap fr"></div><div class="flap ft"></div><div class="flap fb"></div>
+          <div class="tape" id="tape"><i></i></div>
+          <div class="slabel" id="slabel"></div>
+        </div>
+        <p class="box-hint" id="boxHint"></p>
+      </div>
+      <aside class="pk-steps" id="packSteps"></aside>
+    </div>
+    <div class="cabinet" id="cabinet"></div>
+  </section>
+
+  <!-- 고객 -->
+  <section class="view" id="v-customers">
+    <div class="sect-h"><h2>고객</h2><input id="custSearch" type="search" placeholder="이름·닉네임·캐릭터 검색"></div>
+    <div id="custList" class="clist"></div>
+  </section>
+
+  <!-- 상품 창고 -->
+  <section class="view" id="v-products">
+    <form class="box reg" id="regForm" autocomplete="off">
+      <h2>상품 등록</h2>
+      <div class="reg-in">
+        <label class="photo" id="regPhoto"><span>사진 올리기</span><input type="file" accept="image/*" name="photo"></label>
+        <div class="grid4">
+          <label class="w2">상품명<input name="name" required placeholder="예: 쿠로미 키링"></label>
+          <label>캐릭터<input name="char" placeholder="예: 쿠로미" list="charList"></label>
+          <label>카테고리<select name="kind"></select></label>
+          <label>구슬 색상<select name="bead"></select></label>
+          <label>크기·부피<select name="size"></select></label>
+          <label>스쿱당 수량 최소<input name="qMin" type="number" min="1" value="3"></label>
+          <label>최대<input name="qMax" type="number" min="1" value="5"></label>
+          <label>매입 원가(원)<input name="cost" type="number" min="0" step="10" value="0" required></label>
+          <label>판매가(원)<input name="price" type="number" min="0" step="10" value="0"></label>
+          <label>보유 재고<input name="stock" type="number" min="0" value="10" required></label>
+          <div class="reg-go"><button class="btn primary">창고에 등록</button></div>
+        </div>
+      </div>
+      <datalist id="charList"></datalist>
+    </form>
+
+    <div class="sect">
+      <div class="sect-h">
+        <h2>상품 창고 <small id="prodCount"></small></h2>
+        <div class="filters">
+          <input id="prodSearch" type="search" placeholder="상품·캐릭터 검색">
+          <select id="prodWork" aria-label="작품"><option value="">전체 작품</option></select>
+          <select id="prodStock" aria-label="재고"><option value="">전체 재고</option><option value="low">3개 이하</option><option value="out">품절</option></select>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table class="ptable" id="prodTable"></table></div>
+    </div>
+  </section>
+
+  <!-- 구슬 설정 -->
+  <section class="view" id="v-beads">
+    <div class="sect-h"><h2>구슬 설정</h2><button class="btn sub" id="addBead">구슬 추가</button></div>
+    <p class="hint">구슬 색은 상품 종류를 정해요. 비율은 기계 안에서 그 색이 나올 확률, 등장 개수는 한 스쿱에서 그 색이 최소·최대 몇 번 나올지입니다. 기본 수량은 상품에 수량이 없을 때만 써요.</p>
+    <div class="tbl-wrap"><table class="btable" id="beadTable"></table></div>
+
+    <div class="box bonus-box">
+      <h3><span class="dot pearl"></span> 하나 더! 구슬</h3>
+      <p class="hint">상품을 주는 구슬이 아니라 상품 구슬을 하나 더 뽑게 하는 구슬이에요. 상품 구슬이 하나 나올 때마다 아래 확률로 함께 나오고, 추가로 뽑은 구슬에서도 다시 나올 수 있어요.</p>
+      <div class="grid4">
+        <label class="chk"><input type="checkbox" id="bOn"> 사용</label>
+        <label>등장 확률(%)<input id="bProb" type="number" min="0" max="90" step="1"></label>
+        <label>스쿱당 최대 추가 추첨<input id="bMax" type="number" min="0" max="20"></label>
+        <label>기본 포장비(스쿱당)<input id="cPack" type="number" min="0" step="10"></label>
+        <label>기본 스쿱 판매가<input id="cPrice" type="number" min="0" step="100"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 매출 분석 -->
+  <section class="view" id="v-stats">
+    <div class="sect-h"><h2>매출 분석</h2>
+      <div class="filters"><button class="btn ghost" id="exportBtn">데이터 내보내기</button><label class="btn ghost file">가져오기<input type="file" id="importFile" accept="application/json"></label></div>
+    </div>
+    <div id="totals" class="totals"></div>
+    <h3>구슬 색상별</h3>
+    <div class="tbl-wrap" id="beadStats"></div>
+    <h3>주문별</h3>
+    <div class="tbl-wrap" id="orderStats"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="js/sim.js?v=3"></script>
+<script src="js/core.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/machine.js?v=3"></script>
+<script src="js/draw.js?v=3"></script>
+<script src="js/orders.js?v=3"></script>
+<script src="js/products.js?v=3"></script>
+<script src="js/store.js?v=3"></script>
+<script src="js/trend.js?v=3"></script>
+<script src="js/stats.js?v=3"></script>
+<script src="js/pack.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
+</body>
+</html>
