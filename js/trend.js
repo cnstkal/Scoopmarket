@@ -50,5 +50,5 @@ function hist(){var t=S().trend||{},ks=Object.keys(t).sort().reverse().slice(0,7
   return '<div class="tr-hist"><h3>지난 순위 기록</h3><table class="tbl"><thead><tr><th>날짜</th><th class="n">주문</th><th>1위 캐릭터</th><th>1위 장르</th></tr></thead><tbody>'+ks.map(function(k){var d=t[k];return '<tr><td>'+k.slice(5).replace('-','.')+'</td><td class="n">'+d.n+'건</td><td>'+esc(rank(d.c)[0]||'-')+'</td><td>'+esc(rank(d.w)[0]||'-')+'</td></tr>'}).join('')+'</tbody></table></div>'}
 $('#trendSeg').onclick=function(e){var p=e.target.dataset.p;if(!p)return;period=p;SM.$$('#trendSeg button').forEach(function(b){b.classList.toggle('on',b===e.target)});SM.views.trend()};
 /* 날짜가 바뀌면 다시 집계 */
-var day=dkey(Date.now());setInterval(function(){var k=dkey(Date.now());if(k!==day){day=k;if(SM.cur==='store')SM.views.trend()}},60000);
+var day=dkey(Date.now());setInterval(function(){var k=dkey(Date.now());if(k!==day){day=k;if(SM.cur==='dash')SM.views.trend()}},60000);
 })();

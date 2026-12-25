@@ -1,0 +1,236 @@
+/* 3D 포장 작업대: 서랍을 열고, 상품을 집어 들어 상자에 쌓고, 완충재·덮개·테이프·라벨로 마무리 */
+import * as THREE from './vendor/three.module.min.js';
+const SM=window.SM,$=SM.$,esc=SM.esc;
+const wrap=$('#pk3d');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+wrap.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#F3F1EC');
+const cam=new THREE.PerspectiveCamera(38,1,.1,100);
+const orbit={th:0,ph:.82,r:11,tx:0,ty:.1,tz:1.05};
+function placeCam(){const s=Math.sin(orbit.ph);cam.position.set(orbit.tx+orbit.r*s*Math.sin(orbit.th),orbit.ty+orbit.r*Math.cos(orbit.ph),orbit.tz+orbit.r*s*Math.cos(orbit.th));cam.lookAt(orbit.tx,orbit.ty,orbit.tz);cam.updateMatrixWorld();need()}
+
+/* 조명: 부드러운 하늘빛 + 그림자 */
+scene.add(new THREE.HemisphereLight('#ffffff','#d9d2c6',1.6));
+const sun=new THREE.DirectionalLight('#ffffff',1.9);sun.position.set(-4,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:25});sun.shadow.bias=-.0008;sun.shadow.radius=4;scene.add(sun);
+
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o||{}));
+const mesh=(g,m,cast=true,recv=true)=>{const x=new THREE.Mesh(g,m);x.castShadow=cast;x.receiveShadow=recv;return x};
+const BOX=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+
+/* 작업대 */
+const bench=mesh(BOX(14,.4,9),M('#FBFAF7'),false,true);bench.position.set(0,-.2,.6);scene.add(bench);
+const mat=mesh(BOX(5.2,.02,4),M('#E6F5EF'),false,true);mat.position.set(0,.01,-.6);scene.add(mat);
+const edge=mesh(BOX(14,.06,.06),M('#A8DCCB'),false,false);edge.position.set(0,.01,5.08);scene.add(edge);
+
+/* 택배 상자: 바닥·벽 두께가 있는 골판지 */
+const B={x:0,z:-.6,w:3.4,d:2.6,h:1.25,t:.06};B.floor=.06;B.in={x0:B.x-B.w/2+B.t,x1:B.x+B.w/2-B.t,z0:B.z-B.d/2+B.t,z1:B.z+B.d/2-B.t};
+function cardTex(c1,c2){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle=c1;g.fillRect(0,0,256,256);g.globalAlpha=.08;for(let i=0;i<256;i+=6){g.fillStyle=i%12?c2:'#fff';g.fillRect(0,i,256,2)}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
+const cardOut=M('#C9A273',{map:cardTex('#C9A273','#8a6a43')}),cardIn=M('#B88F5E',{map:cardTex('#B88F5E','#6e5130')});
+const box=new THREE.Group();box.position.set(B.x,0,B.z);scene.add(box);
+const bfloor=mesh(BOX(B.w,B.floor,B.d),cardIn);bfloor.position.y=B.floor/2;box.add(bfloor);
+[[0,B.d/2-B.t/2,B.w,B.t],[0,-B.d/2+B.t/2,B.w,B.t],[B.w/2-B.t/2,0,B.t,B.d-2*B.t],[-B.w/2+B.t/2,0,B.t,B.d-2*B.t]].forEach(([x,z,w,d])=>{const g=new THREE.Group(),o=mesh(BOX(w,B.h,d),[cardOut,cardOut,cardOut,cardOut,cardIn,cardIn]);o.position.y=B.h/2;g.position.set(x,0,z);g.add(o);box.add(g)});
+const boxHit=mesh(BOX(B.w,.02,B.d),new THREE.MeshBasicMaterial({visible:false}),false,false);boxHit.position.y=B.h;boxHit.userData.k='boxtop';box.add(boxHit);
+/* 덮개 4장 (경첩 회전) */
+const flaps=[];[['l',-B.w/2,0,B.w/2,B.d],['r',B.w/2,0,B.w/2,B.d],['f',0,B.d/2,B.w,B.d/2],['b',0,-B.d/2,B.w,B.d/2]].forEach(([k,x,z,w,d],i)=>{const piv=new THREE.Group();piv.position.set(x,B.h,z);
+  const f=mesh(BOX(k==='l'||k==='r'?w:w-.02,.03,k==='l'||k==='r'?d-.02:d),i<2?cardOut:M('#BF976A',{map:cardTex('#BF976A','#7d5d39')}));
+  if(k==='l')f.position.x=-w/2;if(k==='r')f.position.x=w/2;if(k==='f')f.position.z=d/2;if(k==='b')f.position.z=-d/2;
+  f.userData.k='flap';f.userData.i=i;piv.add(f);piv.userData={k,open:1,v:1};box.add(piv);flaps.push(piv)});
+/* 덮개 각도 단순화: v=1 열림(밖으로 누움), v=0 닫힘(안으로 덮음) */
+function flapAngle(p){const v=p.userData.v,k=p.userData.k,ang=v*.28+(1-v)*(-Math.PI);
+  if(k==='l')p.rotation.z=ang;else if(k==='r')p.rotation.z=-ang;else if(k==='f')p.rotation.x=ang;else p.rotation.x=-ang;
+  p.position.y=B.h+(1-v)*((k==='f'||k==='b')?.035:0)}
+flaps.forEach(flapAngle);
+/* 테이프와 라벨 */
+const tape=mesh(BOX(1,.012,.42),M('#B7A2D8',{roughness:.35,transparent:true,opacity:.92}),false,false);tape.visible=false;box.add(tape);
+function labelTex(o){const cv=document.createElement('canvas');cv.width=320;cv.height=200;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,320,200);g.fillStyle='#A8DCCB';g.fillRect(0,0,320,34);
+  g.fillStyle='#2B2D33';g.font='700 18px Pretendard, sans-serif';g.fillText('scoop market',14,23);g.font='700 30px Pretendard, sans-serif';g.fillText((o?o.customer:'')+' 님',14,86);g.font='18px Pretendard, sans-serif';g.fillStyle='#7A7F8A';
+  g.fillText(o?SM.lineName(o).slice(0,22):'',14,120);for(let i=0;i<30;i++){g.fillStyle='#2B2D33';g.fillRect(14+i*9,150,i%3?3:6,36)}const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+const label=mesh(BOX(1.1,.01,.7),M('#ffffff'),true,true);label.userData.k='label';label.visible=false;scene.add(label);
+/* 완충재 */
+const fillGrp=new THREE.Group();box.add(fillGrp);
+const fillGeo=new THREE.IcosahedronGeometry(.09,0),fillMats=[M('#ffffff'),M('#F1ECF8'),M('#E6F5EF')];
+
+/* 서랍장 */
+const cab=new THREE.Group();scene.add(cab);let drawers=[];
+const CAB={z:2.45,d:1.5,h:.75};
+function buildCabinet(groups){cab.clear();drawers=[];const n=Math.max(1,groups.length),W=Math.min(6.6,n*1.8),dw=W/n;
+  const top=mesh(BOX(W+.2,.06,CAB.d+.1),M('#F5F2EC')),back=mesh(BOX(W+.2,CAB.h,.06),M('#EDE8E0'));top.position.set(0,CAB.h,CAB.z);back.position.set(0,CAB.h/2,CAB.z-CAB.d/2);cab.add(top,back);
+  groups.forEach((g,i)=>{const d=new THREE.Group(),x=-W/2+dw*(i+.5);d.position.set(x,0,CAB.z);
+    const trayM=M('#EFEBE4'),wood=M('#FBFAF7');const fl=mesh(BOX(dw-.1,.05,CAB.d-.1),trayM);fl.position.y=.08;d.add(fl);
+    [[-(dw-.1)/2,0],[(dw-.1)/2,0]].forEach(([xx])=>{const s=mesh(BOX(.04,.3,CAB.d-.1),wood);s.position.set(xx,.2,0);d.add(s)});
+    const bk=mesh(BOX(dw-.1,.3,.04),wood);bk.position.set(0,.2,-(CAB.d-.1)/2);d.add(bk);
+    const cv=document.createElement('canvas');cv.width=256;cv.height=96;const c=cv.getContext('2d');c.fillStyle='#FBFAF7';c.fillRect(0,0,256,96);c.fillStyle=g.color;c.fillRect(0,86,256,10);c.beginPath();c.arc(26,40,11,0,7);c.fill();
+    c.fillStyle='#2B2D33';c.font='700 26px Pretendard, sans-serif';c.fillText(g.name+' 서랍',48,49);c.fillStyle='#7A7F8A';c.font='20px Pretendard, sans-serif';c.fillText(g.left+'개',180,49);
+    const ft=new THREE.CanvasTexture(cv);ft.colorSpace=THREE.SRGBColorSpace;
+    const front=mesh(BOX(dw-.06,CAB.h-.08,.08),[wood,wood,wood,wood,M('#fff',{map:ft}),wood]);front.position.set(0,CAB.h/2,CAB.d/2-.02);front.userData={k:'drawer',i};d.add(front);
+    const handle=mesh(new THREE.CapsuleGeometry(.035,.32,4,8),M('#CFC8BC',{roughness:.4}));handle.rotation.z=Math.PI/2;handle.position.set(0,.16,CAB.d/2+.06);d.add(handle);
+    d.userData={g,open:0,v:0,w:dw-.1,items:new THREE.Group()};d.add(d.userData.items);cab.add(d);drawers.push(d)})}
+
+/* ---------- 상품 3D 모양 ---------- */
+const SIZE={s:.62,m:.92,l:1.18,xl:1.45};
+const texCache={};
+function photoTex(p,cb){const key=p.id;if(texCache[key])return cb(texCache[key]);
+  const done=img=>{const t=new THREE.Texture(img);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;t.anisotropy=4;t.userData={a:img.width/img.height};texCache[key]=t;cb(t)};
+  if(SM.PH[p.id]){const im=new Image();im.onload=()=>done(im);im.src=SM.PH[p.id];return}
+  const b=SM.bead(p.bead)||{color:'#ccc'},svg=(s0=>/xmlns=/.test(s0)?s0:s0.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))(SM.art(p)).replace(/<svg([^>]*?)\swidth="[^"]*"/,'<svg$1').replace('<svg ','<svg width="256" height="256" ');
+  const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle=SM.tint(b.color,.22).replace(/[\d.]+\)$/,'1)');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.fillStyle=SM.tint(b.color,.2);g.fillRect(0,0,256,256);g.drawImage(im,40,30,176,176);
+    g.fillStyle='#3A3D45';g.font='600 20px Pretendard, sans-serif';g.textAlign='center';g.fillText((p.name||'').slice(0,12),128,240);done(cv)};im.onerror=()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle=SM.tint(b.color,.25);g.fillRect(0,0,256,256);g.fillStyle='#3A3D45';g.font='600 22px sans-serif';g.textAlign='center';g.fillText((p.name||'').slice(0,12),128,134);done(cv)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function dims(p){const K=SIM.KINDS[p.kind]||{shape:'box'},s=SIZE[p.size]||.7,sh=K.shape;
+  const H={flat:.035,soft:.2,bag:.34,plush:.62,cyl:.7,disc:.07,box:.42,stand:.09,small:.14,pen:.07}[sh]||.3;
+  let w=s,d=s*.8;if(sh==='pen'){w=s*1.1;d=.12}if(sh==='cyl'||sh==='disc'){w=d=s*(sh==='cyl'?.62:.8)}if(sh==='plush'){d=s*.85}if(sh==='stand'){d=s*.9}
+  return {w,d,h:sh==='cyl'?Math.min(.9,s*.95):H*(sh==='plush'?s/.8:1),sh}}
+function makeItem(p){const g=new THREE.Group(),D=dims(p),b=SM.bead(p.bead)||{color:'#ccc'},body=M(new THREE.Color(b.color).lerp(new THREE.Color('#ffffff'),.55),{roughness:D.sh==='plush'?1:.7});let m;
+  if(D.sh==='cyl'){m=mesh(new THREE.CylinderGeometry(D.w/2,D.w/2*.92,D.h,28),body);m.position.y=D.h/2}
+  else if(D.sh==='disc'){m=mesh(new THREE.CylinderGeometry(D.w/2,D.w/2,D.h,28),body);m.position.y=D.h/2}
+  else if(D.sh==='plush'||D.sh==='soft'){m=mesh(new THREE.SphereGeometry(.5,24,16),body);m.scale.set(D.w,D.h,D.d);m.position.y=D.h/2}
+  else{m=mesh(BOX(D.w,D.h,D.d),body);m.position.y=D.h/2}
+  g.add(m);
+  /* 원본 사진을 그대로(비율 유지) 윗면에 붙임 */
+  photoTex(p,t=>{const a=t.userData.a||1,fw=D.w*.94,fd=D.d*.94;let pw=fw,pd=fw/a;if(pd>fd){pd=fd;pw=fd*a}
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(pw,pd),new THREE.MeshStandardMaterial({map:t,roughness:.6}));pl.rotation.x=-Math.PI/2;pl.position.y=D.h+.004;pl.receiveShadow=true;pl.userData.item=g;g.add(pl);
+    if(D.sh==='cyl'||D.sh==='box'||D.sh==='plush'||D.sh==='bag'){const fr=new THREE.Mesh(new THREE.PlaneGeometry(pw*.9,Math.min(D.h*.8,pw*.9/a)),new THREE.MeshStandardMaterial({map:t,roughness:.6}));fr.position.set(0,D.h/2,D.d/2+.006);fr.userData.item=g;g.add(fr)}need()});
+  g.userData={p,D};g.traverse(o=>{o.userData.item=g});return g}
+
+/* ---------- 상태 ---------- */
+let O=null,units=[],dirty=true,anims=[];
+const itemsGrp=new THREE.Group();scene.add(itemsGrp);
+function need(){dirty=true}
+const P=o=>o.packing=o.packing||{placed:[],step:0,fill:0,flaps:0,tape:0,label:0,tidy:0,done:false,out:0};
+function cur(){return SM.order($('#packOrder').value)}
+SM.views.pack=function(){
+  const sel=$('#packOrder'),os=SM.S.orders.filter(o=>o.status==='done').sort((a,b)=>((a.packing&&a.packing.done)?1:0)-((b.packing&&b.packing.done)?1:0)||b.created-a.created),want=SM.opt.id||sel.value;
+  sel.innerHTML=os.length?os.map(o=>{const u=SM.packUnits(o);return '<option value="'+o.id+'">'+esc(o.customer)+' · '+esc(SM.lineName(o))+' · '+(o.packing&&o.packing.done?'포장 완료':u.got+'/'+u.need+'묶음')+'</option>'}).join(''):'<option value="">추첨이 끝난 주문이 없어요</option>';
+  const p=os.find(o=>o.id===want)||os[0];if(p)sel.value=p.id;load();resize()};
+$('#packOrder').onchange=load;
+
+function load(){O=cur();itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;box.position.x=B.x;
+  if(!O){buildCabinet([]);ui();need();return}
+  const pk=P(O),n=SM.packNeed(O),c={};pk.placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});
+  const groups={};Object.values(n).forEach(x=>{const b=SM.bead(x.bead)||{id:'x',name:'기타',color:'#ccc'};(groups[b.id]=groups[b.id]||{name:b.name,color:b.color,list:[],left:0}).list.push(x);groups[b.id].left+=Math.max(0,x.n-(c[x.pid]||0))});
+  const gl=Object.values(groups);buildCabinet(gl);
+  gl.forEach((g,i)=>fillDrawer(i));
+  pk.placed.forEach(u=>{const p=SM.prod(u.pid)||u;const m=makeItem(p);m.position.set(u.x,u.y,u.z);m.rotation.y=u.ry||0;m.userData.u=u;itemsGrp.add(m)});
+  for(let i=0;i<pk.fill*18;i++)addFill(true);
+  flaps.forEach((f,i)=>{f.userData.v=i<(pk.flaps||0)?0:1;flapAngle(f)});
+  if(pk.tape){tape.visible=true;tape.scale.x=B.w+.1;tape.position.set(0,B.h+.05,0)}
+  if(pk.label){label.material=M('#fff',{map:labelTex(O)});label.visible=true;label.position.set(B.x+.6,B.h+.07,B.z+.5);label.rotation.set(0,-.08,0)}else{label.material=M('#fff',{map:labelTex(O)})}
+  if(pk.tape&&!pk.label){label.visible=true;label.position.set(B.x+B.w/2+1.3,.01,B.z+.4)}
+  ui();need()}
+function remaining(){const n=SM.packNeed(O),c={};P(O).placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});return {n,c}}
+function fillDrawer(i){const d=drawers[i],grp=d.userData.items;grp.clear();const {n,c}=remaining();const list=[];d.userData.g.list.forEach(x=>{const k=Math.max(0,x.n-(c[x.pid]||0));for(let j=0;j<Math.min(k,8);j++)list.push(x)});
+  const w=d.userData.w,cols=Math.max(2,Math.floor(w/.55)),rows=Math.ceil(list.length/cols);
+  list.slice(0,cols*4).forEach((x,j)=>{const p=SM.prod(x.pid)||x,m=makeItem(p),D=m.userData.D,sc=Math.min(1,(w/cols-.06)/Math.max(D.w,D.d),(1.25/Math.max(1,Math.min(4,rows)))/Math.max(D.w,D.d),.5/D.h);
+    m.scale.setScalar(sc);m.position.set(-w/2+(w/cols)*(j%cols+.5),.105,-.55+Math.floor(j/cols)*(1.25/Math.max(1,Math.min(4,rows)))+.15);m.userData.src={pid:x.pid,drawer:i};grp.add(m)});need()}
+function addFill(instant){const m=new THREE.Mesh(fillGeo,fillMats[Math.floor(SM.rnd()*3)]);m.castShadow=true;const x=B.in.x0+.1+SM.rnd()*(B.in.x1-B.in.x0-.2)-B.x,z=B.in.z0+.1+SM.rnd()*(B.in.z1-B.in.z0-.2)-B.z;
+  const top=restAt(x+B.x,z+B.z,{w:.15,d:.15},null)+.05;m.rotation.set(SM.rnd()*3,SM.rnd()*3,0);m.scale.setScalar(.7+SM.rnd()*.8);
+  if(instant)m.position.set(x,top,z);else{m.position.set(x,B.h+1.2,z);tween(m.position,'y',top,380+SM.rnd()*300)}fillGrp.add(m)}
+
+/* ---------- 상자 안 배치: 겹치지 않고 아래에 있는 것 위에 쌓임 ---------- */
+function boxItems(except){return itemsGrp.children.filter(m=>m!==except&&m.userData.u&&m.userData.u.where==='box')}
+function fp(m){const D=m.userData.D,s=m.scale.x,r=Math.abs(Math.sin(m.rotation.y))>.7;return {w:(r?D.d:D.w)*s,d:(r?D.w:D.d)*s,h:D.h*s}}
+function restAt(x,z,f,except){let y=B.floor;boxItems(except).forEach(o=>{const g=fp(o);if(Math.abs(o.position.x-x)<(g.w+f.w)/2-.02&&Math.abs(o.position.z-z)<(g.d+f.d)/2-.02)y=Math.max(y,o.position.y+g.h)});return y}
+function inBox(x,z){return x>B.in.x0&&x<B.in.x1&&z>B.in.z0&&z<B.in.z1}
+function fitSpot(x,z,m){const f=fp(m),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const tryAt=(xx,zz)=>{xx=cl(xx,B.in.x0+f.w/2,B.in.x1-f.w/2);zz=cl(zz,B.in.z0+f.d/2,B.in.z1-f.d/2);const y=restAt(xx,zz,f,m);return {x:xx,z:zz,y,ok:y+f.h<=B.h+.04}};
+  let s=tryAt(x,z);if(s.ok)return s;let best=null;
+  for(let xx=B.in.x0+f.w/2;xx<=B.in.x1-f.w/2+.001;xx+=.15)for(let zz=B.in.z0+f.d/2;zz<=B.in.z1-f.d/2+.001;zz+=.15){const t=tryAt(xx,zz);if(t.ok){const dd=(t.y*4)+Math.hypot(xx-x,zz-z);if(!best||dd<best.dd)best=Object.assign(t,{dd})}}return best}
+
+/* ---------- 조작: 집기·옮기기·카메라 ---------- */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),pts=new Map();let drag=null,camDrag=null,pinch=null,tapeDrag=null,boxDrag=null;
+const cv=renderer.domElement;cv.style.touchAction='none';
+function setPtr(e){const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam)}
+function hitPlane(y){const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-y),v=new THREE.Vector3();return ray.ray.intersectPlane(pl,v)?v:null}
+function pickables(){const a=[...itemsGrp.children];drawers.forEach(d=>{if(d.userData.v>.6)a.push(...d.userData.items.children)});return a}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){drag=null;camDrag=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),r:orbit.r};return}
+  if(!O)return startCam(e);setPtr(e);const pk=P(O);
+  if(pk.done)return startCam(e);
+  const hit=ray.intersectObjects([...pickables(),...drawers.map(d=>d.children.find(c=>c.userData.k==='drawer')),...flaps.map(f=>f.children[0]),label,boxHit,bfloor],true)[0];
+  if(!hit)return startCam(e);
+  const o=hit.object,it=o.userData.item,top=o===boxHit||(o.userData.k==='flap'&&pk.step>=4)||(o===label&&pk.step>=6);
+  if(it&&pk.step<3){return startItem(it,e)}
+  if(o.userData.k==='drawer'){toggleDrawer(o.userData.i);return}
+  if(o.userData.k==='flap'&&pk.step===3){closeFlap(o.userData.i);return}
+  if(o.userData.k==='label'&&pk.step===5&&!pk.label){drag={label:true};return}
+  if((o===boxHit||o===bfloor||o.parent===box)&&pk.step===1&&all()){pk.fill++;for(let i=0;i<18;i++)addFill(false);if(pk.fill>=3){pk.step=2}SM.save();ui();return}
+  if(top&&pk.step===4){const v=hitPlane(B.h+.05);tapeDrag={x0:v.x};tape.visible=true;tape.position.set(v.x-B.x,B.h+.05,0);tape.scale.x=.01;return}
+  if(top&&pk.step===6){boxDrag={x0:hitPlane(B.h).x,bx:box.position.x};return}
+  startCam(e)});
+function startCam(e){camDrag={x:e.clientX,y:e.clientY,th:orbit.th,ph:orbit.ph}}
+function startItem(it,e){const src=it.userData.src,pk=P(O);let m=it;
+  if(src){/* 서랍에서 꺼냄: 실제 크기로 새로 만들고 들어 올림 */const p=SM.prod(src.pid)||{id:src.pid};m=makeItem(p);const wp=new THREE.Vector3();it.getWorldPosition(wp);m.position.copy(wp);m.userData.from=src;itemsGrp.add(m);it.visible=false;m.userData.ghostOf=it}
+  const D=fp(m);drag={m,lift:B.h+.5,off:0};m.userData.prevY=m.position.y;tween(m.position,'y',B.h+.5,160);need()}
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size===2){const [a,b]=[...pts.values()];orbit.r=Math.max(5.5,Math.min(24,pinch.r*pinch.d/Math.hypot(a.x-b.x,a.y-b.y)));placeCam();return}
+  setPtr(e);
+  if(drag&&drag.m){const v=hitPlane(drag.lift);if(v){drag.m.position.x=v.x;drag.m.position.z=v.z;const ib=inBox(v.x,v.z);shadowHint(ib?v:null,drag.m);need()}return}
+  if(drag&&drag.label){const v=hitPlane(B.h+.3);if(v){label.position.set(v.x,B.h+.3,v.z);need()}return}
+  if(tapeDrag){const v=hitPlane(B.h+.05);if(v){const x1=Math.max(tapeDrag.x0,Math.min(B.x+B.w/2+.05,v.x)),w=Math.max(.01,x1-tapeDrag.x0);tape.scale.x=w;tape.position.x=tapeDrag.x0-B.x+w/2;need()}return}
+  if(boxDrag){const v=hitPlane(B.h);if(v){box.position.x=boxDrag.bx+Math.max(0,v.x-boxDrag.x0);label.position.x=box.position.x+.6;need()}return}
+  if(camDrag){orbit.th=camDrag.th-(e.clientX-camDrag.x)*.006;orbit.ph=Math.max(.35,Math.min(1.3,camDrag.ph-(e.clientY-camDrag.y)*.005));placeCam()}});
+function endPtr(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;const pk=O&&P(O);
+  if(drag&&drag.m){drop(drag.m);drag=null;hint.visible=false}
+  else if(drag&&drag.label){drag=null;const lx=label.position.x,lz=label.position.z;if(inBox(lx,lz)){pk.label=1;pk.step=6;tween(label.position,'y',B.h+.07,200);SM.save();SM.toast('배송 라벨을 붙였어요. 상자를 오른쪽으로 끌어 보내세요.')}else{label.position.set(B.x+B.w/2+1.3,.01,B.z+.4)}ui();need()}
+  else if(tapeDrag){if(tape.scale.x>B.w*.75){tape.scale.x=B.w+.1;tape.position.x=0;pk.tape=1;pk.step=5;label.visible=true;label.position.set(B.x+B.w/2+1.3,.01,B.z+.4);SM.save();SM.toast('테이프로 밀봉했어요.')}else tape.visible=false;tapeDrag=null;ui();need()}
+  else if(boxDrag){if(box.position.x-boxDrag.bx>2.2){finish()}else{tween(box.position,'x',boxDrag.bx,250);label.position.x=boxDrag.bx+.6}boxDrag=null}
+  camDrag=null}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();orbit.user=1;orbit.r=Math.max(5.5,Math.min(24,orbit.r*(1+Math.sign(e.deltaY)*.08)));placeCam()},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* 놓을 자리 미리보기 */
+const hint=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#A8DCCB',transparent:true,opacity:.45,depthWrite:false}));hint.rotation.x=-Math.PI/2;hint.visible=false;scene.add(hint);
+function shadowHint(v,m){if(!v){hint.visible=false;return}const s=fitSpot(v.x,v.z,m);if(!s){hint.visible=false;return}const f=fp(m);hint.visible=true;hint.scale.set(f.w,f.d,1);hint.position.set(s.x,s.y+.01,s.z);hint.material.color.set(s.ok?'#A8DCCB':'#E4A39D')}
+
+function drop(m){const pk=P(O),x=m.position.x,z=m.position.z,src=m.userData.from;let u=m.userData.u;
+  const onDrawer=drawers.findIndex(d=>{const p=new THREE.Vector3();d.getWorldPosition(p);return d.userData.v>.5&&Math.abs(x-p.x)<d.userData.w/2&&Math.abs(z-(p.z))<CAB.d/2});
+  if(inBox(x,z)){const s=fitSpot(x,z,m);if(!s){back(m,src);SM.toast('상자에 더 넣을 자리가 없어요. 안의 상품을 옮겨 보세요.');return}
+    m.position.x=s.x;m.position.z=s.z;settle(m,s.y);if(!u){u={id:SM.uid(),pid:m.userData.p.id,name:m.userData.p.name};pk.placed.push(u);m.userData.u=u}Object.assign(u,{where:'box',x:s.x,y:s.y,z:s.z,ry:m.rotation.y});
+    if(m.userData.ghostOf){m.userData.ghostOf.parent&&m.userData.ghostOf.parent.remove(m.userData.ghostOf);m.userData.ghostOf=null;m.userData.from=null}}
+  else if(onDrawer>-1||(src&&z>CAB.z-CAB.d/2)){/* 서랍으로 되돌림 */if(u){pk.placed.splice(pk.placed.indexOf(u),1)}itemsGrp.remove(m);if(pk.step>0&&pk.step<3)pk.step=0;refreshDrawers();SM.save();ui();return}
+  else{/* 작업대 위에 내려놓음: 다시 집을 수 있음 */const y=0.02;settle(m,y);if(!u){u={id:SM.uid(),pid:m.userData.p.id,name:m.userData.p.name};pk.placed.push(u);m.userData.u=u}Object.assign(u,{where:'table',x,y,z,ry:m.rotation.y});
+    if(m.userData.ghostOf){m.userData.ghostOf.parent&&m.userData.ghostOf.parent.remove(m.userData.ghostOf);m.userData.ghostOf=null;m.userData.from=null}}
+  if(pk.step>0&&!all())pk.step=0;SM.save();refreshDrawers();ui()}
+function back(m,src){if(src){itemsGrp.remove(m);if(m.userData.ghostOf)m.userData.ghostOf.visible=true}else{const u=m.userData.u;tween(m.position,'x',u.x,200);tween(m.position,'z',u.z,200);settle(m,u.y)}need()}
+function settle(m,y){tween(m.position,'y',y,260,t=>1-Math.pow(1-t,3)+Math.sin(t*Math.PI)*.04)}
+function refreshDrawers(){const {n,c}=remaining();drawers.forEach((d,i)=>{d.userData.g.left=d.userData.g.list.reduce((a,x)=>a+Math.max(0,x.n-(c[x.pid]||0)),0);fillDrawer(i)});
+  /* 서랍 앞판 숫자 갱신 */const gl=drawers.map(d=>d.userData.g),open=drawers.map(d=>d.userData.v);buildCabinet(gl);drawers.forEach((d,i)=>{d.userData.v=open[i];d.position.z=CAB.z+open[i]*1.25;fillDrawer(i)})}
+function toggleDrawer(i){const d=drawers[i],to=d.userData.v>.5?0:1;const st=d.userData.v,t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/380),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;d.userData.v=st+(to-st)*e;d.position.z=CAB.z+d.userData.v*1.25;return k>=1})}
+function closeFlap(i){const pk=P(O),order=[0,1,2,3],next=order[pk.flaps||0];if(i!==next&&!(pk.flaps<2&&i<2)&&!(pk.flaps>=2&&i>=2)){SM.toast('양옆 덮개를 먼저 닫아 주세요.');return}
+  const f=flaps[i];if(f.userData.v===0)return;const t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/520);f.userData.v=1-(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);flapAngle(f);return k>=1});
+  pk.flaps=(pk.flaps||0)+1;if(pk.flaps>=4){pk.step=4;itemsGrp.children.forEach(m=>{if(m.userData.u&&m.userData.u.where==='box')m.visible=false});fillGrp.visible=false}SM.save();ui()}
+function tween(obj,k,to,ms,ease){const from=obj[k],t0=performance.now();ease=ease||(t=>1-Math.pow(1-t,3));anims.push(t=>{const p=Math.min(1,(t-t0)/ms);obj[k]=from+(to-from)*ease(p);return p>=1})}
+function all(){const u=SM.packUnits(O);return u.got>=u.need&&!P(O).placed.some(x=>x.where!=='box')}
+function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0);if(!SM.pay('pack',fee,O.customer+' 님 포장재',O.id)){tween(box.position,'x',B.x,250);return}
+  tween(box.position,'x',B.x+9,600);tween(label.position,'x',B.x+9.6,600);pk.done=true;pk.doneAt=Date.now();SM.save();SM.toast(O.customer+' 님 상자를 배송 대기로 옮겼어요.');setTimeout(()=>{SM.views.pack()},900);ui()}
+
+/* ---------- 오른쪽 패널 ---------- */
+const STEPS=['상자 안 확인','완충재 넣기','내부 정리','덮개 닫기','테이프 붙이기','배송 라벨 붙이기','상자 내보내기'];
+function ui(){if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
+  const pk=P(O),n=SM.packNeed(O),c={},t={};pk.placed.forEach(u=>{if(u.where==='box')c[u.pid]=(c[u.pid]||0)+1;else t[u.pid]=(t[u.pid]||0)+1});const u=SM.packUnits(O),ok=all();
+  $('#packProg').innerHTML='<span>'+esc(O.customer)+' 님</span><div class="bar"><i style="width:'+Math.round(u.got/(u.need||1)*100)+'%"></i></div><b>'+u.got+' / '+u.need+'묶음</b>';
+  const miss=Object.values(n).filter(x=>(c[x.pid]||0)<x.n),extra=Object.keys(c).filter(k=>!n[k]||c[k]>n[k].n);
+  $('#packCheck').innerHTML='<h3>주문 검수</h3><p class="mut sm">'+esc(SM.lineName(O))+'</p><ul class="chk-list">'+Object.values(n).map(x=>{const g=Math.min(x.n,c[x.pid]||0),b=SM.bead(x.bead)||{color:'#ccc'};return '<li class="'+(g>=x.n?'ok':'')+'"><i class="dot" style="background:'+b.color+'"></i><span>'+esc(x.name)+' <small>×'+x.q+'</small>'+(t[x.pid]?' <small>(작업대 '+t[x.pid]+')</small>':'')+'</span><b>'+g+'/'+x.n+'</b></li>'}).join('')+'</ul>'+
+    (miss.length?'<p class="miss"><b>빠진 상품</b>'+miss.map(x=>esc(x.name)+' '+(x.n-(c[x.pid]||0))+'묶음').join(', ')+'</p>':'<p class="okmsg">주문 상품을 모두 담았어요.</p>')+(extra.length?'<p class="miss extra"><b>추가 상품</b>'+extra.map(k=>esc((SM.prod(k)||{}).name||'')).join(', ')+'</p>':'')+
+    '<p class="hint">같은 상품은 수량만큼 한 묶음으로 담겨요. 상자에 넣고 빼는 건 포장 기록이에요. 재고는 추첨 때 한 번만 빠져요.</p>';
+  const s=pk.done?7:pk.step;
+  $('#packSteps').innerHTML='<h3>포장 마무리</h3><ol class="steps">'+STEPS.map((x,i)=>'<li class="'+(!ok&&!pk.done?'':i<s?'done':i===s?'now':'')+'">'+x+'</li>').join('')+'</ol>'+
+    (pk.done?'<p class="okmsg">포장 완료. 주문 관리에서 배송을 시작하세요.</p>':!ok?'<p class="hint">서랍을 눌러 열고, 상품을 끌어 상자에 모두 넣으면 시작할 수 있어요.</p>':s===0?'<button class="btn primary" data-s="check">확인했어요</button>':s===2?'<button class="btn primary" data-s="tidy">내부 정리하기</button>':s===6?'<button class="btn sub" data-s="send">상자 옮기기</button>':'');
+  $('#boxHint').textContent=pk.done?'포장이 끝났어요.':!ok?'드래그: 상품 집기 · 빈 곳 드래그: 시점 회전 · 휠/두 손가락: 확대':({0:'상자 안을 살펴보고 확인을 누르세요.',1:'상자 안을 눌러 완충재를 넣으세요 ('+pk.fill+'/3)',2:'내부 정리하기를 누르면 상품이 반듯하게 정돈돼요.',3:'덮개를 눌러 닫으세요. 양옆 먼저, 그다음 앞뒤.',4:'상자 윗면을 왼쪽에서 오른쪽으로 끌어 테이프를 붙이세요.',5:'오른쪽 작업대의 배송 라벨을 집어 상자 위에 놓으세요.',6:'상자를 오른쪽으로 끌어 내보내세요.'})[s]||'';need()}
+$('#packSteps').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s||!O)return;const pk=P(O);
+  if(s==='check')pk.step=1;
+  if(s==='tidy'){boxItems().forEach(m=>{tween(m.rotation,'y',Math.round(m.rotation.y/(Math.PI/2))*(Math.PI/2),300)});pk.step=3;pk.tidy=1}
+  if(s==='send'){finish();return}
+  SM.save();ui()});
+
+/* ---------- 그리기: 바뀐 게 있을 때만 ---------- */
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?50:38;cam.updateProjectionMatrix();const fit=11*Math.max(1,1.15/cam.aspect)*(w<600?.8:1);if(!orbit.user)orbit.r=Math.min(24,fit);placeCam()}
+new ResizeObserver(resize).observe(wrap);
+function loop(t){requestAnimationFrame(loop);if(anims.length){anims=anims.filter(f=>!f(t));dirty=true}if(dirty&&wrap.offsetParent){renderer.render(scene,cam);dirty=false}}
+placeCam();requestAnimationFrame(loop);
+if(SM.cur==='pack')SM.views.pack();
+SM.pk3={cam,THREE,drawers:()=>drawers,items:()=>itemsGrp,flaps,label,box,B,canvas:cv,
+  scr(o){const v=new THREE.Vector3();o.getWorldPosition(v);v.project(cam);const r=cv.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},
+  at(x,y,z){const v=new THREE.Vector3(x,y,z).project(cam),r=cv.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}}};

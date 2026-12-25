@@ -73,21 +73,37 @@ function pickChs(n){var o=[];while(o.length<n)o.push(pickCh(o));return o}
 
 /* 굿즈 종류 → 구슬·크기·가격 */
 var KINDS={
-  sticker:{n:'스티커',bead:'pink',size:'s',cost:300,price:1000},
-  seal:{n:'씰 세트',bead:'pink',size:'s',cost:400,price:1500},
-  tape:{n:'마스킹테이프',bead:'pink',size:'s',cost:600,price:2000},
-  memo:{n:'메모지',bead:'pink',size:'s',cost:500,price:1500},
-  pen:{n:'볼펜',bead:'yellow',size:'m',cost:900,price:2500},
-  pencil:{n:'샤프',bead:'yellow',size:'m',cost:1100,price:3000},
-  key:{n:'키링',bead:'blue',size:'m',cost:1800,price:5000},
-  acryl:{n:'아크릴 스탠드',bead:'blue',size:'m',cost:2500,price:7000},
-  badge:{n:'캔뱃지',bead:'blue',size:'s',cost:700,price:2000},
-  pouch:{n:'파우치',bead:'green',size:'m',cost:2600,price:7000},
-  cup:{n:'머그컵',bead:'green',size:'l',cost:3500,price:9000},
-  towel:{n:'핸드타월',bead:'green',size:'m',cost:1500,price:4000},
-  plush:{n:'미니 인형',bead:'purple',size:'l',cost:5500,price:14000},
-  bigplush:{n:'대형 인형',bead:'purple',size:'xl',cost:12000,price:29000},
-  bag:{n:'에코백',bead:'purple',size:'l',cost:4000,price:11000}
+  pouch:{n:'미니 파우치',g:'패션·수납 잡화',bead:'green',size:'m',cost:2200,price:6000,shape:'soft'},
+  wallet:{n:'지갑',g:'패션·수납 잡화',bead:'green',size:'m',cost:3500,price:9000,shape:'soft'},
+  pencilcase:{n:'필통',g:'패션·수납 잡화',bead:'yellow',size:'m',cost:2800,price:7500,shape:'soft'},
+  bag:{n:'에코백',g:'패션·수납 잡화',bead:'purple',size:'l',cost:4000,price:11000,shape:'bag'},
+  tote:{n:'미니 토트백',g:'패션·수납 잡화',bead:'purple',size:'l',cost:4500,price:12000,shape:'bag'},
+  key:{n:'키링',g:'패션·수납 잡화',bead:'blue',size:'s',cost:1800,price:5000,shape:'small'},
+  strap:{n:'스트랩',g:'패션·수납 잡화',bead:'blue',size:'s',cost:1200,price:3500,shape:'small'},
+  clip:{n:'집게핀',g:'헤어 액세서리',bead:'blue',size:'s',cost:900,price:3000,shape:'small'},
+  scrunchie:{n:'머리끈',g:'헤어 액세서리',bead:'pink',size:'s',cost:600,price:2000,shape:'soft'},
+  hairband:{n:'헤어밴드',g:'헤어 액세서리',bead:'green',size:'m',cost:1500,price:4500,shape:'soft'},
+  pen:{n:'볼펜',g:'문구류',bead:'yellow',size:'s',cost:800,price:2500,shape:'pen'},
+  note:{n:'노트',g:'문구류',bead:'yellow',size:'m',cost:1200,price:3500,shape:'flat'},
+  memo:{n:'메모지',g:'문구류',bead:'pink',size:'s',cost:500,price:1500,shape:'flat'},
+  tape:{n:'마스킹테이프',g:'문구류',bead:'pink',size:'s',cost:600,price:2000,shape:'cyl'},
+  sticker:{n:'스티커',g:'문구류',bead:'pink',size:'s',cost:300,price:1000,shape:'flat'},
+  acryl:{n:'아크릴 스탠드',g:'캐릭터 굿즈',bead:'blue',size:'m',cost:2500,price:7000,shape:'stand'},
+  badge:{n:'캔뱃지',g:'캐릭터 굿즈',bead:'blue',size:'s',cost:700,price:2000,shape:'disc'},
+  pcard:{n:'포토카드',g:'캐릭터 굿즈',bead:'pink',size:'s',cost:300,price:1500,shape:'flat'},
+  plush:{n:'인형',g:'캐릭터 굿즈',bead:'purple',size:'l',cost:5500,price:14000,shape:'plush'},
+  bigplush:{n:'대형 인형',g:'캐릭터 굿즈',bead:'purple',size:'xl',cost:12000,price:29000,shape:'plush'},
+  grip:{n:'그립톡',g:'캐릭터 굿즈',bead:'blue',size:'s',cost:1500,price:5000,shape:'disc'},
+  figure:{n:'피규어',g:'캐릭터 굿즈',bead:'blue',size:'m',cost:4000,price:12000,shape:'box'},
+  pholder:{n:'포토카드 홀더',g:'캐릭터 굿즈',bead:'green',size:'s',cost:1000,price:3500,shape:'flat'},
+  mirror:{n:'손거울',g:'생활 잡화',bead:'green',size:'s',cost:1500,price:4500,shape:'disc'},
+  box:{n:'미니 수납함',g:'생활 잡화',bead:'green',size:'m',cost:2500,price:7000,shape:'box'},
+  cup:{n:'컵',g:'생활 잡화',bead:'green',size:'l',cost:3500,price:9000,shape:'cyl'},
+  tumbler:{n:'텀블러',g:'생활 잡화',bead:'green',size:'l',cost:5000,price:14000,shape:'cyl'},
+  plate:{n:'접시',g:'생활 잡화',bead:'green',size:'m',cost:3000,price:8000,shape:'disc'},
+  slipper:{n:'실내화·슬리퍼',g:'생활 잡화',bead:'purple',size:'l',cost:5000,price:13000,shape:'soft'},
+  lamp:{n:'미니 조명',g:'생활 잡화',bead:'purple',size:'l',cost:6000,price:16000,shape:'cyl'},
+  etc:{n:'기타 캐릭터 소품',g:'생활 잡화',bead:'green',size:'m',cost:1500,price:4500,shape:'box'}
 };
 var KK=Object.keys(KINDS);
 var COLN={pink:'분홍색',blue:'하늘색',yellow:'노란색',purple:'보라색'};
@@ -103,6 +119,9 @@ function warehouse(sizes,uid){
     ks.forEach(function(k){var K=KINDS[k],q=sizes[K.size].q,r=rnd(),stock=r<.1?0:r<.25?rint(1,3):rint(5,K.size==='s'?40:18);
       out.push({id:uid(),name:c+' '+K.n,char:c,work:CH[c].work,kind:k,bead:K.bead,size:K.size,qMin:q[0],qMax:q[1],stock:stock,cost:K.cost,price:K.price})});
   });
+  /* 모든 카테고리에 상품이 최소 2개는 있도록 */
+  KK.forEach(function(k){var have=out.filter(function(p){return p.kind===k}).length;for(var i=have;i<2;i++){var c=pick(ALLCH.filter(function(x){return MAIN.indexOf(CH[x].work)>-1})),K=KINDS[k],q=sizes[K.size].q;
+    out.push({id:uid(),name:c+' '+K.n,char:c,work:CH[c].work,kind:k,bead:K.bead,size:K.size,qMin:q[0],qMax:q[1],stock:rint(4,15),cost:K.cost,price:K.price})}});
   return out;
 }
 
@@ -129,22 +148,22 @@ var DEEP={green:'#4E9E6A',orange:'#E08A3C',black:'#3A3D45',purple:'#7A55C2',blue
 function makeCustomer(){
   var persona=pick(Object.keys(PERSONAS)),voice=pick(VOICE_FOR[persona]),c={id:Date.now().toString(36)+Math.floor(rnd()*1e6).toString(36),created:Date.now(),persona:persona,voice:voice,
     name:pick(SUR)+pick(GIV),likes:[],likesWork:'',dislikes:[],kinds:[],avoid:[],color:'',f:{},orders:[]};
-  var work=WORKS.filter(function(w){return w.w===CH[pickCh()].work})[0];
+  var ch0=pickCh(),work=WORKS.filter(function(w){return w.ch.some(function(x){return x[0]===ch0})})[0]||WORKS[0];
   switch(persona){
     case 'only':case 'simple':c.likes=[pickCh()];break;
     case 'trust':if(chance(.3))c.likes=[pickCh()];break;
     case 'variety':if(chance(.35)){c.likesWork=work.w;c.likes=work.ch.map(function(x){return x[0]})}else c.likes=pickChs(rint(3,4));c.f.variety=1;break;
-    case 'kind':if(chance(.5))c.likes=[pickCh()];c.kinds=sample(KK.filter(function(k){return k!=='bigplush'}),2);break;
+    case 'kind':if(chance(.5))c.likes=[pickCh()];c.kinds=sample(KK.filter(function(k){return k!=='bigplush'&&k!=='etc'}),2);break;
     case 'value':c.likes=pickChs(rint(1,2));c.f.value=1;c.f.smallMany=chance(.6)?1:0;break;
     case 'explore':c.likes=pickChs(rint(0,2));c.f.explore=1;c.f.noDup=chance(.6)?1:0;break;
     case 'bulk':c.likes=pickChs(rint(1,2));c.f.bulk=1;break;
-    case 'detail':var a=pickCh();c.likes=[a];if(chance(.6)){var mates=WORKS.filter(function(w){return w.w===CH[a].work})[0].ch.map(function(x){return x[0]}).filter(function(x){return x!==a});c.likes.push(pick(mates));c.f.second=1}
+    case 'detail':var a=pickCh();c.likes=[a];if(chance(.6)){var mates=(WORKS.filter(function(w){return w.ch.some(function(x){return x[0]===a})})[0]||WORKS[0]).ch.map(function(x){return x[0]}).filter(function(x){return x!==a});c.likes.push(pick(mates));c.f.second=1}
       if(chance(.5))c.kinds=sample(KK,rint(1,2));c.f.noDup=chance(.4)?1:0;break;
   }
   var dl=persona==='detail'?.5:persona==='trust'?.15:.3;
   if(chance(dl)){c.dislikes=[pickCh(c.likes)]}
   if(chance(persona==='detail'?.5:.18)){var fc=c.likes[0]&&COLN[CH[c.likes[0]].color]?CH[c.likes[0]].color:pick(Object.keys(COLN));c.color=fc}
-  if(chance(persona==='kind'||persona==='detail'?.35:.15))c.avoid=[pick(['sticker','memo','bigplush','cup'])].filter(function(k){return c.kinds.indexOf(k)<0});
+  if(chance(persona==='kind'||persona==='detail'?.35:.15))c.avoid=[pick(['sticker','memo','bigplush','cup','pcard','slipper'])].filter(function(k){return c.kinds.indexOf(k)<0});
   if(!c.f.smallMany&&chance(.12))c.f.smallMany=1;
   if(!c.f.noDup&&chance(.1))c.f.noDup=1;
   var base=c.likes[0]?c.likes[0]:'';
@@ -299,5 +318,5 @@ function review(o,c,products){
   return {stars:stars,text:out.join(' '),again:again,at:Date.now()};
 }
 
-window.SIM={WORKS:WORKS,CH:CH,KINDS:KINDS,PERSONAS:PERSONAS,COLN:COLN,warehouse:warehouse,makeCustomer:makeCustomer,makeOrder:makeOrder,noticeReply:noticeReply,review:review,avatar:avatar,pick:pick,chance:chance};
+window.SIM={GROUPS:["패션·수납 잡화", "헤어 액세서리", "문구류", "캐릭터 굿즈", "생활 잡화"],WORKS:WORKS,CH:CH,KINDS:KINDS,PERSONAS:PERSONAS,COLN:COLN,warehouse:warehouse,makeCustomer:makeCustomer,makeOrder:makeOrder,noticeReply:noticeReply,review:review,avatar:avatar,pick:pick,chance:chance};
 })();

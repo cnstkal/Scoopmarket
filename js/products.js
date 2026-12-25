@@ -3,45 +3,46 @@
 'use strict';
 var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,S=function(){return SM.S},regBlob=null;
 var opts=function(o,sel){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(o[k])+'</option>'}).join('')};
-var kindMap=function(){var m={};Object.keys(SIM.KINDS).forEach(function(k){m[k]=SIM.KINDS[k].n});m.etc='기타';return m};
+var kindMap=function(){var m={};Object.keys(SIM.KINDS).forEach(function(k){m[k]=SIM.KINDS[k].n});return m};
+var kindOpts=function(sel){return SIM.GROUPS.map(function(g){return '<optgroup label="'+g+'">'+Object.keys(SIM.KINDS).filter(function(k){return SIM.KINDS[k].g===g}).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+SIM.KINDS[k].n+'</option>'}).join('')+'</optgroup>'}).join('')};
 var beadMap=function(){var m={};S().beads.forEach(function(b){m[b.id]=b.name});return m};
 var sizeMap=function(){var m={};Object.keys(SM.SIZES).forEach(function(k){m[k]=SM.SIZES[k].n});return m};
 
 /* ---------- 등록 폼 ---------- */
-function regInit(){var f=$('#regForm');f.kind.innerHTML=opts(kindMap(),'sticker');f.bead.innerHTML=opts(beadMap(),'pink');f.size.innerHTML=opts(sizeMap(),'s');
+function regInit(){var f=$('#regForm');if(!f.kind.options.length)f.kind.innerHTML=kindOpts('pouch');f.bead.innerHTML=opts(beadMap(),'pink');f.size.innerHTML=opts(sizeMap(),'s');
   $('#charList').innerHTML=SM.chars().map(function(c){return '<option value="'+esc(c)+'">'}).join('')}
 $('#regForm').kind.onchange=function(){var K=SIM.KINDS[this.value],f=$('#regForm');if(!K)return;if(SM.bead(K.bead))f.bead.value=K.bead;f.size.value=K.size;f.size.onchange();f.cost.value=K.cost;f.price.value=K.price};
 $('#regForm').size.onchange=function(){var q=SM.SIZES[this.value].q,f=$('#regForm');f.qMin.value=q[0];f.qMax.value=q[1]};
 $('#regForm').photo.onchange=function(){var file=this.files[0],box=$('#regPhoto');if(!file)return;SM.shrink(file).then(function(b){regBlob=b;box.style.backgroundImage='url('+URL.createObjectURL(b)+')';box.classList.add('has')}).catch(function(){SM.toast('이 사진은 읽을 수 없어요. JPG나 PNG로 골라 주세요.')})};
 $('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(k){return Math.max(0,Math.round(+f[k].value||0))},qMin=Math.max(1,n('qMin'));
-  var p={id:SM.uid(),name:f.name.value.trim(),char:f.char.value.trim(),work:(SIM.CH[f.char.value.trim()]||{}).work||'',kind:f.kind.value,bead:f.bead.value,size:f.size.value,qMin:qMin,qMax:Math.max(qMin,n('qMax')),cost:n('cost'),price:n('price'),stock:n('stock')};
+  var p={id:SM.uid(),name:f.name.value.trim(),char:f.char.value.trim(),work:f.work.value.trim()||(SIM.CH[f.char.value.trim()]||{}).work||'',kind:f.kind.value,bead:f.bead.value,size:f.size.value,qMin:qMin,qMax:Math.max(qMin,n('qMax')),cost:n('cost'),price:n('price'),stock:n('stock')};
   S().products.unshift(p);SM.save();(regBlob?SM.putPhoto(p.id,regBlob):Promise.resolve()).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';f.photo.value='';render();SM.toast(p.name+' 상품을 창고에 등록했어요.')})};
 
 /* ---------- 창고 표 ---------- */
-function render(){regInit();var q=$('#prodSearch').value.trim().toLowerCase(),w=$('#prodWork').value,st=$('#prodStock').value,ps=S().products;
+function render(){regInit();if(SM.opt&&SM.opt.stock){$('#prodStock').value=SM.opt.stock;SM.opt.stock=null}var q=$('#prodSearch').value.trim().toLowerCase(),w=$('#prodWork').value,st=$('#prodStock').value,ps=S().products;
   var works={};ps.forEach(function(p){works[SM.workOf(p)]=1});var sel=$('#prodWork');sel.innerHTML='<option value="">전체 작품</option>'+Object.keys(works).map(function(k){return '<option'+(k===w?' selected':'')+'>'+esc(k)+'</option>'}).join('');
-  var list=ps.filter(function(p){return (!q||(p.name+' '+p.char).toLowerCase().indexOf(q)>-1)&&(!w||SM.workOf(p)===w)&&(!st||(st==='out'?p.stock<1:p.stock>0&&p.stock<=3))});
+  var list=ps.filter(function(p){return (!q||(p.name+' '+p.char).toLowerCase().indexOf(q)>-1)&&(!w||SM.workOf(p)===w)&&(!$('#prodKind').value||p.kind===$('#prodKind').value)&&(!st||(st==='out'?p.stock<1:p.stock>0&&p.stock<=3))});
   var val=ps.reduce(function(a,p){return a+p.stock*p.cost},0);
-  $('#prodCount').textContent=list.length+'종 · 재고 원가 '+won(val);
+  $('#prodCount').textContent=list.length+'종 · 재고 원가 '+won(val);var kc={};ps.forEach(function(p){kc[p.kind]=(kc[p.kind]||0)+1});var kf=$('#prodKind').value;$('#prodKind').innerHTML='<option value="">전체 카테고리 ('+Object.keys(SIM.KINDS).length+'종)</option>'+SIM.GROUPS.map(function(g){return '<optgroup label="'+g+'">'+Object.keys(SIM.KINDS).filter(function(k){return SIM.KINDS[k].g===g}).map(function(k){return '<option value="'+k+'"'+(k===kf?' selected':'')+'>'+SIM.KINDS[k].n+' '+(kc[k]||0)+'</option>'}).join('')+'</optgroup>'}).join('');
   var km=kindMap(),bm=beadMap(),sm=sizeMap();
-  $('#prodTable').innerHTML='<thead><tr><th>사진</th><th>상품명</th><th>캐릭터</th><th>카테고리</th><th>구슬</th><th>크기</th><th class="n">스쿱당 수량</th><th class="n">원가</th><th class="n">판매가</th><th class="n">재고</th><th></th></tr></thead><tbody>'+
+  $('#prodTable').innerHTML='<thead><tr><th>사진</th><th>상품명</th><th>캐릭터</th><th>작품</th><th>카테고리</th><th>구슬</th><th>크기</th><th class="n">스쿱당 수량</th><th class="n">원가</th><th class="n">판매가</th><th class="n">재고</th><th></th></tr></thead><tbody>'+
     (list.length?list.slice(0,300).map(function(p){var b=SM.bead(p.bead);return '<tr data-id="'+p.id+'" class="'+(p.stock<1?'out':p.stock<=3?'low':'')+'">'+
       '<td><label class="th" title="사진 바꾸기">'+SM.pic(p)+'<input type="file" accept="image/*" data-photo></label></td>'+
-      '<td><input data-f="name" value="'+esc(p.name)+'"></td><td><input data-f="char" value="'+esc(p.char)+'" class="w8"></td>'+
-      '<td><select data-f="kind">'+opts(km,p.kind)+'</select></td>'+
+      '<td><input data-f="name" value="'+esc(p.name)+'"></td><td><input data-f="char" value="'+esc(p.char)+'" class="w8"></td><td><input data-f="work" value="'+esc(SM.workOf(p))+'" class="w8"></td>'+
+      '<td><select data-f="kind">'+kindOpts(p.kind)+'</select></td>'+
       '<td><span class="bsel"><i class="dot" style="background:'+(b?b.color:'#ddd')+'"></i><select data-f="bead"><option value="">없음</option>'+opts(bm,p.bead)+'</select></span></td>'+
       '<td><select data-f="size">'+opts(sm,p.size)+'</select></td>'+
       '<td class="n"><input type="number" min="1" data-f="qMin" value="'+p.qMin+'" class="w4">~<input type="number" min="1" data-f="qMax" value="'+p.qMax+'" class="w4"></td>'+
       '<td class="n"><input type="number" min="0" step="10" data-f="cost" value="'+p.cost+'" class="w6"></td><td class="n"><input type="number" min="0" step="10" data-f="price" value="'+p.price+'" class="w6"></td>'+
       '<td class="n"><input type="number" min="0" data-f="stock" value="'+p.stock+'" class="w4 stk"></td>'+
-      '<td><button class="x" data-del aria-label="'+esc(p.name)+' 삭제">삭제</button></td></tr>'}).join(''):'<tr><td colspan="11" class="empty">조건에 맞는 상품이 없어요.</td></tr>')+'</tbody>';
+      '<td><button class="x" data-del aria-label="'+esc(p.name)+' 삭제">삭제</button></td></tr>'}).join(''):'<tr><td colspan="12" class="empty">조건에 맞는 상품이 없어요.</td></tr>')+'</tbody>';
 }
 SM.views.products=render;
-['prodSearch','prodWork','prodStock'].forEach(function(id){$('#'+id).addEventListener(id==='prodSearch'?'input':'change',render)});
+['prodSearch','prodWork','prodStock','prodKind'].forEach(function(id){$('#'+id).addEventListener(id==='prodSearch'?'input':'change',render)});
 $('#prodTable').addEventListener('change',function(e){var tr=e.target.closest('tr[data-id]');if(!tr)return;var p=SM.prod(tr.dataset.id),t=e.target;
   if(t.hasAttribute('data-photo')){var file=t.files[0];if(!file)return;SM.shrink(file).then(function(b){return SM.putPhoto(p.id,b)}).then(render).catch(function(){SM.toast('이 사진은 읽을 수 없어요.')});return}
-  var f=t.dataset.f;if(!f)return;p[f]=t.type==='number'?Math.max(0,Math.round(+t.value||0)):t.value;
-  if(f==='size'){p.qMin=SM.SIZES[p.size].q[0];p.qMax=SM.SIZES[p.size].q[1]}if(p.qMin<1)p.qMin=1;if(p.qMax<p.qMin)p.qMax=p.qMin;if(f==='char')p.work=(SIM.CH[p.char]||{}).work||p.work;
+  var f=t.dataset.f;if(!f)return;if(f==='cost'&&+t.value!==p.cost)S().priceLog.push({at:Date.now(),pid:p.id,name:p.name,old:p.cost,new:Math.max(0,Math.round(+t.value||0)),why:'직접 수정'});p[f]=t.type==='number'?Math.max(0,Math.round(+t.value||0)):t.value;
+  if(f==='size'){p.qMin=SM.SIZES[p.size].q[0];p.qMax=SM.SIZES[p.size].q[1]}if(p.qMin<1)p.qMin=1;if(p.qMax<p.qMin)p.qMax=p.qMin;if(f==='char'&&!p.work)p.work=(SIM.CH[p.char]||{}).work||'';
   SM.save();if(['size','bead','qMin','qMax','stock'].indexOf(f)>-1)render()});
 $('#prodTable').addEventListener('click',function(e){if(!e.target.hasAttribute('data-del'))return;var p=SM.prod(e.target.closest('tr').dataset.id);
   if(!confirm(p.name+' 상품을 창고에서 삭제할까요? 지난 추첨 기록의 이름과 원가는 남아요.'))return;S().products=S().products.filter(function(x){return x!==p});S().orders.forEach(function(o){o.cand=o.cand.filter(function(id){return id!==p.id})});SM.putPhoto(p.id,null);SM.save();render()});
@@ -53,12 +54,12 @@ function beads(){var tot=S().beads.reduce(function(a,b){return a+(+b.prob||0)},0
     '<td class="n"><input type="number" min="0" data-f="prob" value="'+b.prob+'" class="w4"></td><td class="n"><b>'+Math.round((+b.prob||0)/tot*100)+'%</b></td>'+
     '<td class="n"><input type="number" min="0" data-f="cMin" value="'+(b.cMin||0)+'" class="w4"></td><td class="n"><input type="number" min="0" data-f="cMax" value="'+(b.cMax||0)+'" class="w4" title="0은 제한 없음"></td>'+
     '<td class="n"><input type="number" min="1" data-f="min" value="'+b.min+'" class="w4">~<input type="number" min="1" data-f="max" value="'+b.max+'" class="w4"></td><td class="n">'+n+'종</td><td><button class="x" data-del>삭제</button></td></tr>'}).join('')+'</tbody>';
-  $('#bOn').checked=!!cfg.bonusOn;$('#bProb').value=cfg.bonusProb;$('#bMax').value=cfg.bonusMax;$('#cPack').value=cfg.pack;$('#cPrice').value=cfg.price}
+  $('#bOn').checked=!!cfg.bonusOn;$('#bProb').value=cfg.bonusProb;$('#bMax').value=cfg.bonusMax;$('#cPack').value=cfg.pack;$('#cPrice').value=cfg.price;$('#cShip').value=cfg.ship}
 SM.views.beads=beads;
 $('#beadTable').addEventListener('change',function(e){var tr=e.target.closest('tr[data-id]'),f=e.target.dataset.f;if(!tr||!f)return;var b=SM.bead(tr.dataset.id);b[f]=e.target.type==='number'?Math.max(0,+e.target.value||0):e.target.value;if(b.max<b.min)b.max=b.min;SM.save();beads()});
 $('#beadTable').addEventListener('click',function(e){if(!e.target.hasAttribute('data-del'))return;var b=SM.bead(e.target.closest('tr').dataset.id),n=S().products.filter(function(p){return p.bead===b.id}).length;
   if(!confirm(b.name+' 구슬을 삭제할까요?'+(n?' 연결된 상품 '+n+'종은 구슬이 없어져 추첨에서 빠져요.':'')))return;S().beads=S().beads.filter(function(x){return x!==b});S().products.forEach(function(p){if(p.bead===b.id)p.bead=''});SM.save();beads()});
 $('#addBead').onclick=function(){S().beads.push({id:SM.uid(),name:'새 구슬',color:'#F7B48A',cat:'',prob:10,cMin:0,cMax:0,min:1,max:2});SM.save();beads()};
 $('.bonus-box').addEventListener('change',function(e){var c=S().cfg,t=e.target,v=Math.max(0,+t.value||0);
-  if(t.id==='bOn')c.bonusOn=t.checked;if(t.id==='bProb')c.bonusProb=Math.min(90,v);if(t.id==='bMax')c.bonusMax=Math.min(20,Math.round(v));if(t.id==='cPack')c.pack=v;if(t.id==='cPrice')c.price=v;SM.save();beads()});
+  if(t.id==='bOn')c.bonusOn=t.checked;if(t.id==='bProb')c.bonusProb=Math.min(90,v);if(t.id==='bMax')c.bonusMax=Math.min(20,Math.round(v));if(t.id==='cPack')c.pack=v;if(t.id==='cPrice')c.price=v;if(t.id==='cShip')c.ship=v;SM.save();beads()});
 })();
