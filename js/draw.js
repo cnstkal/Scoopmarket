@@ -105,12 +105,21 @@ async function run(){
 $('#drawBtn').onclick=function(){var o=cur();if(more)runMore();else if(o&&!busy&&SM.done(o)>=SM.total(o))SM.go('pack',{id:o.id});else run()};
 
 /* 직접 푸기: 스푼이 컵에 들어가는 순간 한 스쿱이 정해지고, 접시에 쏟으면 확인 */
+/* 모아 둔 하나 더! 구슬을 한 번에 풀어 보여줌 */
+var pend=[];
+async function flushBonus(fast){var list=pend;pend=[];if(!list.length)return;
+  var n=list.reduce(function(a,e){return a+extraN(e.p)},0);pop('하나 더! '+n+'개 한꺼번에!');
+  for(var i=0;i<list.length;i++){await reveal(list[i].u,list[i].p,null,fast,false,true)}}
 SM.scoopHooks={take:function(){var o=cur();if(more){if(more.on)return null;more.on=true;$('#drawBtn').disabled=true;return more.ps[more.k]}
     if(!o||busy){if(!o)SM.toast('풀 주문이 없어요. 손님이 주문하면 바로 뽑을 수 있어요.');return null}
     var u=units(o).filter(function(x){return !x.r})[0];if(!u){SM.toast('이 주문은 스쿱을 다 펐어요.');return null}
     if(!drawUnit(o,u)){SM.toast(SM.noDraw(o));return null}
     setBusy(true);hold={u:u,ps:parts(u.r)};state();return hold.ps[0]},
   pour:async function(p,bs){if(more){var m=more;if(m.ps[m.k]===p)await moreDone(m,bs);return}
-    var h=hold;if(!h||h.ps[0]!==p)return;hold=null;running=cur().id;var q={u:h.u,ps:h.ps,k:0,on:true};if(q.ps.length>1)more=q;
-    if(more)return moreDone(q,bs);await reveal(h.u,p,bs,$('#fast').checked,true,true);finish()}};
+    var h=hold;if(!h||h.ps[0]!==p)return;hold=null;running=cur().id;var fast=$('#fast').checked;
+    await reveal(h.u,p,bs,fast,true,true);
+    /* 하나 더! 구슬은 바로 띄우지 않고 모아 뒀다가, 이 주문의 스쿱을 전부 푼 뒤 한꺼번에 */
+    for(var j=1;j<h.ps.length;j++)pend.push({u:h.u,p:h.ps[j]});
+    var o=cur();if(o&&!units(o).some(function(x){return !x.r}))await flushBonus(fast);
+    finish()}};
 })();
