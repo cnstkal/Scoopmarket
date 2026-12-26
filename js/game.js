@@ -134,3 +134,11 @@ missions();applyLook();
   S.orders=S.orders.filter(function(o){return gone.indexOf(o.id)<0});S.ledger=S.ledger.filter(function(t){return !(t.type==='sale'&&gone.indexOf(t.ref)>-1)});
   S.customers.forEach(function(c){c.orders=(c.orders||[]).filter(function(id){return gone.indexOf(id)<0})});
   cfg.stock0=1;SM.save();setTimeout(function(){SM.badge&&SM.badge();SM.views[SM.cur]&&SM.views[SM.cur]()},0)})();
+
+/* 기본으로 들어 있던 상품 지우기 (한 번만): 직접 등록했거나 재고를 채운 상품만 남김 */
+(function(){var SM=window.SM,S=SM.S,cfg=S.cfg;if(cfg.onlyMine)return;
+  S.products=S.products.filter(function(p){return p.stock>0||p.name!==SM.kindName(p.kind)});
+  var has={};S.products.forEach(function(p){has[p.id]=1});
+  S.scoops.forEach(function(sc){sc.cand=(sc.cand||[]).filter(function(id){return has[id]})});
+  S.orders.forEach(function(o){if(o.status!=='done')o.lines.forEach(function(l){l.cand=(l.cand||[]).filter(function(id){return has[id]})})});
+  cfg.onlyMine=1;SM.save();setTimeout(function(){SM.views[SM.cur]&&SM.views[SM.cur]()},0)})();

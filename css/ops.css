@@ -348,3 +348,4 @@ html,body,button,a,input,select,textarea,label,canvas,[data-q],.cup,.pl-bead{tou
 /* 입력칸 글자는 어디서든 16px 이상 (확대 방지) */
 @media (max-width:1024px),(pointer:coarse){html body input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=range]),html body select:not(#_),html body textarea:not(#_){font-size:16px!important}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ptable td:nth-child(2) input{min-width:150px}.ptable td:nth-child(5) select{min-width:120px}
