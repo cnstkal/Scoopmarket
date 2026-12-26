@@ -22,7 +22,7 @@ function setBusy(b){busy=b;$('#drawOrder').disabled=b}
 function state(){
   var o=cur(),btn=$('#drawBtn');
   if(!o){$('#drawInfo').innerHTML='주문이 들어오면 여기서 바로 스쿱을 뽑을 수 있어요.';$('#drawReq').hidden=true;btn.disabled=true;btn.textContent='스쿱 푸기';$('#tray').innerHTML='';$('#trayHead').innerHTML='';$('#doneSum').hidden=true;if(!busy)fillCup(null);return}
-  if(!SM.done(o))SM.freshCand(o);
+  if(SM.done(o)<SM.total(o))SM.freshCand(o);
   var left=SM.total(o)-SM.done(o),c=SM.cust(o.custId);
   if(o.request){$('#drawReq').hidden=false;$('#drawReq').innerHTML='<q>'+esc(o.request)+'</q>'+(c?'<small class="by">'+esc(c.nick)+'</small>':'')}else $('#drawReq').hidden=true;
   $('#drawInfo').innerHTML='<table class="tbl lines"><thead><tr><th>스쿱</th><th class="n">개수</th><th class="n">구슬</th><th class="n">하나 더!</th><th>컵 안 구슬</th></tr></thead><tbody>'+o.lines.map(function(l){var el=SM.eligible(l);
@@ -89,7 +89,7 @@ function finish(){$('#bonusPop').hidden=true;setBusy(false);running=null;var o=c
 /* 버튼: 남은 스쿱을 알아서 차례로 */
 async function run(){
   var o=cur();if(!o||busy)return;var made=units(o).filter(function(u){return !u.r}).filter(function(u){return drawUnit(o,u)});
-  if(!made.length){SM.toast('나올 수 있는 상품이 없어요. 후보 상품의 재고를 확인하세요.');return}
+  if(!made.length){SM.toast(SM.noDraw(o));return}
   setBusy(true);running=o.id;sel=null;state();var fast=$('#fast').checked;$('#sc3d').scrollIntoView({block:'center',behavior:'smooth'});
   for(var k=0;k<made.length;k++){for(var ps=parts(made[k].r),j=0;j<ps.length;j++){var bs=SM.SC3?await SM.SC3.scoop(ps[j],fast):null;await reveal(made[k],ps[j],bs,fast,!j,j===ps.length-1)}}
   finish()}
@@ -99,7 +99,7 @@ $('#drawBtn').onclick=function(){if(more)runMore();else run()};
 SM.scoopHooks={take:function(){var o=cur();if(more){if(more.on)return null;more.on=true;$('#drawBtn').disabled=true;return more.ps[more.k]}
     if(!o||busy){if(!o)SM.toast('풀 주문이 없어요. 손님이 주문하면 바로 뽑을 수 있어요.');return null}
     var u=units(o).filter(function(x){return !x.r})[0];if(!u){SM.toast('이 주문은 스쿱을 다 펐어요.');return null}
-    if(!drawUnit(o,u)){SM.toast('나올 수 있는 상품이 없어요. 후보 상품의 재고를 확인하세요.');return null}
+    if(!drawUnit(o,u)){SM.toast(SM.noDraw(o));return null}
     setBusy(true);hold={u:u,ps:parts(u.r)};state();return hold.ps[0]},
   pour:async function(p,bs){if(more){var m=more;if(m.ps[m.k]===p)await moreDone(m,bs);return}
     var h=hold;if(!h||h.ps[0]!==p)return;hold=null;running=cur().id;var q={u:h.u,ps:h.ps,k:0,on:true};if(q.ps.length>1)more=q;

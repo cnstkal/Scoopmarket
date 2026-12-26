@@ -152,21 +152,6 @@ var _co=SM.createOrder;SM.createOrder=function(d){var G=(d.prefs&&d.prefs.work)|
 var _ln=SM.lineName;SM.lineName=function(o){var s=_ln.apply(this,arguments);return o.genre&&s.indexOf(o.genre)<0?'['+o.genre+'] '+s:s};
 })();
 
-/* ---------- 손님이 빼 달라고 한 카테고리가 나오면, 나온 만큼 다시 뽑음 ---------- */
-(function(){
-var SM=window.SM,S=function(){return SM.S};
-var inner=SM.drawScoop;SM.drawScoop=function(l){var r=inner.apply(this,arguments);if(!r||!r.items)return r;
-  var o=S().orders.filter(function(x){return x.lines.indexOf(l)>-1})[0],av=(o&&o.prefs&&o.prefs.avoid)||[];if(!av.length)return r;
-  var bad=r.items.filter(function(x){return av.indexOf(x.kind)>-1});if(!bad.length)return r;
-  bad.forEach(function(x){var p=SM.prod(x.pid);if(p)p.stock+=x.qty;delete x.open});
-  var tmp=Object.assign({},l,{bMin:bad.length,bMax:bad.length,bonus:{on:false},cand:l.cand.filter(function(id){var p=SM.prod(id);return p&&av.indexOf(p.kind)<0})}),r2=tmp.cand.length?inner(tmp):null;
-  /* 다시 뽑은 것을 원래 자리에 그대로 넣음 (하나 더! 순서가 유지되게) */
-  var likes=(o.prefs.likes||[]),j=0,n=0,map={},keep=[],nw=r2&&r2.items||[];
-  r.items.forEach(function(x,i){if(av.indexOf(x.kind)>-1){var y=nw[n++];if(!y)return;y.redraw=1;y.bonus=x.bonus;if(!y.open&&!(SM.prod(y.pid)||{}).char&&(!y.char||likes.indexOf(y.char)<0))y.char=likes.length?likes[j++%likes.length]:y.char;x=y}map[i]=keep.length;keep.push(x)});
-  r.seq=r.seq.filter(function(e){return e.t!=='bead'||map[e.i]!=null}).map(function(e){return e.t==='bead'?{t:'bead',i:map[e.i]}:e});
-  r.items=keep;r.redone=bad.map(function(x){return SM.kindName(x.kind)});r.base=keep.filter(function(x){return !x.bonus}).length;
-  if((r2&&r2.items||[]).length<bad.length)r.soldOut=true;SM.toast(r.redone.filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+'은(는) 손님이 빼 달라고 해서 '+bad.length+'번 다시 뽑았어요.');return keep.length?r:null};
-})();
 
 /* 상품 등록은 이름·작품·카테고리·원가·재고만: 나머지는 카테고리에서 자동 */
 (function(){var SM=window.SM,f=SM.$('#regForm'),K=SIM.KINDS;

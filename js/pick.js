@@ -10,7 +10,9 @@ SM.items=function(o){var a=[];o.lines.forEach(function(l){l.res.forEach(function
 SM.lineProds=function(l,o){var sc=SM.scoop(l.sid),g=o&&o.genre;return uniq((sc&&sc.cand||[]).concat(l.cand||[])).map(SM.prod).filter(function(p){return p&&(!g||SM.workOf(p)===g)})};
 function slots(o,k){var a=[];o.lines.forEach(function(l){l.res.forEach(function(r){r&&r.items.forEach(function(x){if(x.open&&(!k||x.kind===k))a.push({l:l,r:r,x:x})})})});return a}
 SM.openNeed=function(o){var m={};slots(o).forEach(function(s){var k=s.x.kind;m[k]=m[k]||{kind:k,n:0,q:0};m[k].n++;m[k].q+=s.x.qty});return m};
-SM.openProds=function(o,k){return uniq([].concat.apply([],slots(o,k).map(function(s){return SM.lineProds(s.l,o)}))).filter(function(p){return p.kind===k})};
+/* 손님이 빼 달라고 한 카테고리·캐릭터 */
+SM.unwanted=function(o,p){var P=o&&o.prefs||{},c=p.char||p.name||'';return (P.avoid||[]).indexOf(p.kind)>-1||(P.dislikes||[]).some(function(d){return c.indexOf(d)>-1})};
+SM.openProds=function(o,k){var L=uniq([].concat.apply([],slots(o,k).map(function(s){return SM.lineProds(s.l,o)}))).filter(function(p){return p.kind===k}),ok=L.filter(function(p){return !SM.unwanted(o,p)});return ok.some(function(p){return p.stock>0})?ok:L};
 
 /* 추첨할 때 카테고리마다 남은 재고: 다른 주문이 아직 안 고른 자리만큼은 빼 둠 */
 var pend=[];SM.pendOpen=function(x){if(!pend.length)Promise.resolve().then(function(){pend=[]});pend.push(x)};
@@ -18,8 +20,9 @@ SM.freeKinds=function(l){var ids={},f={};l.cand.forEach(function(id){var p=SM.pr
   var seen=[];S().orders.forEach(function(o){if(o.status==='cancel'||o.refunded)return;slots(o).forEach(function(s){seen.push(s.x);if(f[s.x.kind]&&SM.lineProds(s.l,o).some(function(p){return ids[p.id]&&p.kind===s.x.kind}))f[s.x.kind]-=s.x.qty})});
   pend.forEach(function(x){if(x.open&&seen.indexOf(x)<0&&f[x.kind])f[x.kind]-=x.qty});return f};
 
-/* 주문 뒤에 등록한 상품도 추첨 후보에 들어가게 */
-SM.freshCand=function(o){o.lines.forEach(function(l){l.cand=SM.lineProds(l,o).map(function(p){return p.id})})};
+/* 추첨 후보: 주문 뒤에 등록한 상품도 넣고, 손님이 빼 달라고 한 상품은 뺌 (그것밖에 등록돼 있지 않을 때만 그대로 둠) */
+SM.freshCand=function(o){o.lines.forEach(function(l){var L=SM.lineProds(l,o),ok=L.filter(function(p){return !SM.unwanted(o,p)});l.cand=(ok.length?ok:L).map(function(p){return p.id})})};
+SM.noDraw=function(o){return o.lines.some(function(l){return SM.lineProds(l,o).some(function(p){return p.stock>0&&SM.unwanted(o,p)})})?'손님이 빼 달라고 한 상품만 남았어요. 다른 상품을 재입고해 주세요.':'나올 수 있는 상품이 없어요. 후보 상품의 재고를 확인하세요.'};
 
 /* 고르기 · 되돌리기 · 빼고 포장 */
 SM.charFor=function(o,p){if(p.char)return p.char;var P=o.prefs||{},w=SM.workOf(p),of=function(c){return (SIM.CH[c]||{}).work===w};if(P.must&&P.must.kind===p.kind&&of(P.must.char))return P.must.char;return (P.likes||[]).filter(of)[0]||''};
