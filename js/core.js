@@ -66,7 +66,7 @@ SM.done=function(o){return SM.units(o).filter(function(u){return u.r}).length};
 SM.total=function(o){return o.lines.reduce(function(a,l){return a+l.count},0)};
 SM.items=function(o){var a=[];o.lines.forEach(function(l){l.res.forEach(function(r){r&&r.items.forEach(function(x){a.push(x)})})});return a};
 SM.scoopCost=function(r){return r.items.reduce(function(a,x){return a+x.cost*x.qty},0)};
-SM.paidOf=function(o){return o.lines.reduce(function(a,l){return a+l.price*l.count},0)};
+SM.paidOf=function(o){return Math.max(0,o.lines.reduce(function(a,l){return a+l.price*l.count},0)-(o.discount||0))};
 /* 주문 손익: 매출은 결제액, 원가는 실제 추첨된 상품 원가 + 포장 + 배송 */
 SM.money=function(o){var d=0,g=0,pk=0;o.lines.forEach(function(l){l.res.forEach(function(r){if(r){d++;g+=SM.scoopCost(r);pk+=l.pack||0}})});
   var rev=o.status==='cancel'||o.refunded?0:SM.paidOf(o),ship=o.ship&&o.ship.fee||0,cost=g+pk+ship;

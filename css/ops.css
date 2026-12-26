@@ -159,3 +159,41 @@ label.row{flex-direction:row;align-items:center;gap:8px}
 @media (max-width:720px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:18px}.cday{min-height:64px}.ev{display:none}.cday small{display:none}#pk3d{height:62vh;min-height:360px}.store-top h1{font-size:24px}.scgrid{grid-template-columns:1fr 1fr;gap:16px 10px}.sccard h4{font-size:14px}.scc-d{display:none}}
 .shelf-g{margin-bottom:22px;flex-wrap:wrap}
 .split:has(>#orderForm[hidden]){grid-template-columns:minmax(0,820px)}
+
+/* 추가 기능 */
+.top-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.top-r #shopDate{font-size:13px;white-space:nowrap}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.set-panel{position:fixed;top:66px;right:16px;z-index:40;width:260px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:0 16px 40px rgba(20,20,30,.14);padding:18px}
+.set-panel form{display:flex;flex-direction:column;gap:12px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,22,28,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-in{background:var(--bg);border-radius:20px;padding:26px;width:min(440px,100%);max-height:90vh;overflow:auto;animation:reveal .35s cubic-bezier(.2,.8,.3,1)}
+.modal-in h2{margin-bottom:12px}
+.dgrid.two{grid-template-columns:1fr 2fr;margin-top:0}
+.rep-v{display:flex;align-items:baseline;gap:10px;margin:4px 0 8px}.rep-v b{font-size:40px;letter-spacing:-.04em}.rep-v span{color:var(--lil-d);font-weight:700}
+.rep .bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-bottom:12px}.rep .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--lil))}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ach div{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;opacity:.6}
+.ach div.on{border-style:solid;border-color:var(--lil);background:var(--lil-l);opacity:1}
+.ach b{font-size:14px}.ach small{font-size:12px;color:var(--mut);line-height:1.4}
+.claims{margin-bottom:22px;display:flex;flex-direction:column;gap:10px}
+.claim{border:1px solid #EBC9C5;background:#FDF6F5;border-radius:14px;padding:14px}
+.claim.done{border-color:var(--line);background:var(--soft)}
+.cl-h{display:flex;justify-content:space-between;margin-bottom:4px}.cl-h small{color:var(--mut)}
+.claim p{font-size:14px}.cl-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.w5{width:72px!important;text-align:right}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:12px}
+@media (max-width:1500px){.top-r #shopDate{display:none}}
+@media (max-width:1000px){.dgrid.two{grid-template-columns:1fr}}
+@media (max-width:720px){.top-in{flex-wrap:wrap;height:auto;padding-top:10px;gap:6px 12px}.top-r{order:2}.tabs{order:3;width:100%}}
+
+/* 어두운 테마 */
+html[data-theme=dark]{--ink:#E7E8EB;--mut:#9AA0AB;--line:#2F323A;--soft:#20232A;--bg:#16181D;--mint-l:#1F3A32;--lil-l:#2C2640;--lil-d:#C3B2E6;--mint-d:#8FD3BC;color-scheme:dark}
+html[data-theme=dark] .top{background:rgba(22,24,29,.94)}
+html[data-theme=dark] :is(.box,.kpi,.dcard,.cup,.cart,.cday,.post,.sc-row,.btn.ghost,input,select,textarea,.ord,.review,.rv-sum,.seg button.on,.qty,.pk-check li,.cand,.tile,.claim.done,.pdp,.olist>article){background-color:#1C1F25;color:var(--ink)}
+html[data-theme=dark] .kpi:first-child{background:var(--mint-l)}
+html[data-theme=dark] .claim{background:#2A1E1E;border-color:#5A3A37}
+html[data-theme=dark] .btn.primary{color:#14161A}
+html[data-theme=dark] .tbl th{background:transparent}
+html[data-theme=dark] .reply{background:var(--mint-l)}
+html[data-theme=dark] .toast{background:#2E323B;color:#fff}

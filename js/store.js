@@ -24,8 +24,8 @@ function cartView(){var ids=Object.keys(cart).filter(function(id){return cart[id
 window.SM.$('#scoopShelf').addEventListener('click',function(e){var d=e.target.dataset.q;if(!d)return;var id=e.target.closest('.sccard').dataset.id,st=SM.scState(SM.scoop(id)),n=Math.max(0,(cart[id]||0)+(+d));if(st.left!=null)n=Math.min(n,st.left);cart[id]=Math.min(n,10);SM.views.store()});
 $('#storeWork').onchange=SM.views.store;
 $('#buyForm').onsubmit=function(e){e.preventDefault();var f=e.target,lines=Object.keys(cart).filter(function(id){return cart[id]>0}).map(function(id){return {sid:id,count:cart[id]}});if(!lines.length)return;
-  var o=SM.createOrder({customer:f.name.value.trim(),request:f.req.value.trim(),source:'스토어',lines:lines});cart={};f.req.value='';SM.badge();SM.views.store();
-  var ok=$('#buyOk');ok.hidden=false;ok.textContent=won(SM.paidOf(o))+' 결제 완료. 사장님이 요청사항을 보고 스쿱을 구성해요.'};
+  var o=SM.createOrder({customer:f.name.value.trim(),request:f.req.value.trim(),source:'스토어',lines:lines,code:(f.code?f.code.value.trim():'')});if(f.code)f.code.value='';cart={};f.req.value='';SM.badge();SM.views.store();
+  var ok=$('#buyOk');ok.hidden=false;ok.textContent=won(SM.paidOf(o))+' 결제 완료'+(o.discount?' ('+o.coupon+' '+won(o.discount)+' 할인)':'')+'. 사장님이 요청사항을 보고 스쿱을 구성해요.'};
 $('.logo').onclick=function(e){e.preventDefault();SM.go('dash')};
 })();
 

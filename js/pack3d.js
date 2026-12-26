@@ -173,7 +173,7 @@ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.
 function endPtr(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;const pk=O&&P(O);
   if(drag&&drag.m){drop(drag.m);drag=null;hint.visible=false}
   else if(drag&&drag.label){drag=null;const lx=label.position.x,lz=label.position.z;if(inBox(lx,lz)){pk.label=1;pk.step=6;tween(label.position,'y',B.h+.07,200);SM.save();SM.toast('배송 라벨을 붙였어요. 상자를 오른쪽으로 끌어 보내세요.')}else{label.position.set(B.x+B.w/2+1.3,.01,B.z+.4)}ui();need()}
-  else if(tapeDrag){if(tape.scale.x>B.w*.75){tape.scale.x=B.w+.1;tape.position.x=0;pk.tape=1;pk.step=5;label.visible=true;label.position.set(B.x+B.w/2+1.3,.01,B.z+.4);SM.save();SM.toast('테이프로 밀봉했어요.')}else tape.visible=false;tapeDrag=null;ui();need()}
+  else if(tapeDrag){if(tape.scale.x>B.w*.75){tape.scale.x=B.w+.1;tape.position.x=0;pk.tape=1;pk.step=5;SM.sfx&&SM.sfx('tape');label.visible=true;label.position.set(B.x+B.w/2+1.3,.01,B.z+.4);SM.save();SM.toast('테이프로 밀봉했어요.')}else tape.visible=false;tapeDrag=null;ui();need()}
   else if(boxDrag){if(box.position.x-boxDrag.bx>2.2){finish()}else{tween(box.position,'x',boxDrag.bx,250);label.position.x=boxDrag.bx+.6}boxDrag=null}
   camDrag=null}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
@@ -187,7 +187,7 @@ function shadowHint(v,m){if(!v){hint.visible=false;return}const s=fitSpot(v.x,v.
 function drop(m){const pk=P(O),x=m.position.x,z=m.position.z,src=m.userData.from;let u=m.userData.u;
   const onDrawer=drawers.findIndex(d=>{const p=new THREE.Vector3();d.getWorldPosition(p);return d.userData.v>.5&&Math.abs(x-p.x)<d.userData.w/2&&Math.abs(z-(p.z))<CAB.d/2});
   if(inBox(x,z)){const s=fitSpot(x,z,m);if(!s){back(m,src);SM.toast('상자에 더 넣을 자리가 없어요. 안의 상품을 옮겨 보세요.');return}
-    m.position.x=s.x;m.position.z=s.z;settle(m,s.y);if(!u){u={id:SM.uid(),pid:m.userData.p.id,name:m.userData.p.name};pk.placed.push(u);m.userData.u=u}Object.assign(u,{where:'box',x:s.x,y:s.y,z:s.z,ry:m.rotation.y});
+    m.position.x=s.x;m.position.z=s.z;settle(m,s.y);if(!u){u={id:SM.uid(),pid:m.userData.p.id,name:m.userData.p.name};pk.placed.push(u);m.userData.u=u}Object.assign(u,{where:'box',x:s.x,y:s.y,z:s.z,ry:m.rotation.y});SM.sfx&&SM.sfx('drop');
     if(m.userData.ghostOf){m.userData.ghostOf.parent&&m.userData.ghostOf.parent.remove(m.userData.ghostOf);m.userData.ghostOf=null;m.userData.from=null}}
   else if(onDrawer>-1||(src&&z>CAB.z-CAB.d/2)){/* 서랍으로 되돌림 */if(u){pk.placed.splice(pk.placed.indexOf(u),1)}itemsGrp.remove(m);if(pk.step>0&&pk.step<3)pk.step=0;refreshDrawers();SM.save();ui();return}
   else{/* 작업대 위에 내려놓음: 다시 집을 수 있음 */const y=0.02;settle(m,y);if(!u){u={id:SM.uid(),pid:m.userData.p.id,name:m.userData.p.name};pk.placed.push(u);m.userData.u=u}Object.assign(u,{where:'table',x,y,z,ry:m.rotation.y});
@@ -204,7 +204,7 @@ function closeFlap(i){const pk=P(O),order=[0,1,2,3],next=order[pk.flaps||0];if(i
 function tween(obj,k,to,ms,ease){const from=obj[k],t0=performance.now();ease=ease||(t=>1-Math.pow(1-t,3));anims.push(t=>{const p=Math.min(1,(t-t0)/ms);obj[k]=from+(to-from)*ease(p);return p>=1})}
 function all(){const u=SM.packUnits(O);return u.got>=u.need&&!P(O).placed.some(x=>x.where!=='box')}
 function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0);if(!SM.pay('pack',fee,O.customer+' 님 포장재',O.id)){tween(box.position,'x',B.x,250);return}
-  tween(box.position,'x',B.x+9,600);tween(label.position,'x',B.x+9.6,600);pk.done=true;pk.doneAt=Date.now();SM.save();SM.toast(O.customer+' 님 상자를 배송 대기로 옮겼어요.');setTimeout(()=>{SM.views.pack()},900);ui()}
+  tween(box.position,'x',B.x+9,600);tween(label.position,'x',B.x+9.6,600);pk.done=true;pk.doneAt=Date.now();SM.sfx&&SM.sfx('done');SM.save();SM.toast(O.customer+' 님 상자를 배송 대기로 옮겼어요.');setTimeout(()=>{SM.views.pack()},900);ui()}
 
 /* ---------- 오른쪽 패널 ---------- */
 const STEPS=['상자 안 확인','완충재 넣기','내부 정리','덮개 닫기','테이프 붙이기','배송 라벨 붙이기','상자 내보내기'];

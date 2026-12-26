@@ -7,7 +7,7 @@ SM.views.dash=function(){var t=SM.day(),m=SM.dayMoney(t),os=S().orders;
   S().ledger.forEach(function(x){if(SM.day(x.at)!==t)return;if(x.type==='pack')pack-=x.amt;if(x.type==='ship')ship-=x.amt;if(x.type==='expense'||x.type==='ad')etc-=x.amt});
   var refund=S().ledger.filter(function(x){return x.type==='refund'&&SM.day(x.at)===t}).reduce(function(a,x){return a-x.amt},0),rev=m.sale-refund,net=rev-cogs-pack-ship-etc;
   var nNew=os.filter(function(o){return o.status==='new'}).length,nPack=os.filter(function(o){return o.status==='done'&&!(o.packing&&o.packing.done)}).length,nShip=os.filter(function(o){return o.packing&&o.packing.done&&!o.ship}).length;
-  var low=S().products.filter(function(p){return p.stock<=3}),inc=S().pos.filter(function(p){return p.status!=='done'});
+  var low=S().products.filter(function(p){return p.stock<=(p.minStock==null?3:p.minStock)}),inc=S().pos.filter(function(p){return p.status!=='done'});
   var card=function(go,lab,val,sub,f){return '<button class="kpi" data-go="'+go+'"'+(f?' data-f="'+f+'"':'')+'><span>'+lab+'</span><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>'};
   $('#kpis').innerHTML=card('fin','보유 자금',won(SM.cash()),'')+card('fin','오늘 매출',won(rev),'주문 '+m.n+'건')+card('fin','오늘 순이익',won(net),'상품 원가 '+won(cogs))+card('orders','신규 주문',nNew+'건','구성 확인 필요','todo')+
     card('pack','포장 대기',nPack+'건','')+card('orders','배송 대기',nShip+'건','','ship')+card('products','재고 부족',low.length+'종','3개 이하','low')+card('buy','입고 예정',inc.length+'건',inc.filter(function(p){return p.status==='shipping'}).length+'건 배송 중');

@@ -54,7 +54,7 @@ function summary(o,u){
     (r.soldOut?'<p class="warn">후보 상품 재고가 바닥나 계획한 구슬을 다 뽑지 못했어요.</p>':'')+
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>상품</th><th class="n">수량</th><th class="n">개당 원가</th><th class="n">원가</th></tr></thead><tbody>'+r.items.map(function(x){return '<tr><td>'+esc(x.name)+(x.bonus?' <em class="pill lil">보너스</em>':'')+'</td><td class="n">'+x.qty+'</td><td class="n">'+won(x.cost)+'</td><td class="n">'+won(x.cost*x.qty)+'</td></tr>'}).join('')+'</tbody></table></div>'+
     '<dl class="money"><dt>상품 원가</dt><dd>'+won(goods)+'</dd><dt>포장비</dt><dd>'+won(r.pack)+'</dd><dt>스쿱 원가</dt><dd>'+won(cost)+'</dd><dt>판매가</dt><dd>'+won(r.price)+'</dd><dt class="em">수익</dt><dd class="em">'+won(profit)+' <small>원가 대비 '+SM.pct(profit,cost)+'</small></dd></dl>';
-  if(SM.done(o)>=SM.total(o)){var m=SM.money(o);h+='<p class="fin">주문 확정 · 상품 원가 '+won(m.goods)+' · 포장비 '+won(m.pack)+' · 매출 '+won(m.rev)+' · 예상 수익 '+won(m.rev-m.goods-m.pack)+'</p><div class="row-end"><button class="btn primary" data-go-pack>포장하러 가기</button></div>'}
+  if(SM.done(o)>=SM.total(o)){var m=SM.money(o);h+='<p class="fin">주문 확정 · 상품 원가 '+won(m.goods)+' · 포장비 '+won(m.pack)+' · 매출 '+won(m.rev)+' · 예상 수익 '+won(m.rev-m.goods-m.pack)+'</p><div class="row-end"><button class="btn ghost" data-card="'+o.id+'|'+u.li+'|'+u.i+'">결과 카드 저장</button><button class="btn primary" data-go-pack>포장하러 가기</button></div>'}
   $('#doneSum').hidden=false;$('#doneSum').innerHTML=h}
 $('#doneSum').addEventListener('click',function(e){if(e.target.hasAttribute('data-go-pack'))SM.go('pack',{id:cur().id})});
 
@@ -75,7 +75,7 @@ async function run(){
   var maxLen=Math.max.apply(null,made.map(function(u){return u.r.seq.length}));
   for(var s=0;s<maxLen;s++){for(var k=0;k<made.length;k++){var u=made[k],e=u.r.seq[s];if(!e)continue;var x=e.t==='bead'?u.r.items[e.i]:null,b=x?SM.bead(x.bead):null;
       turnKnob();SM.M.mix(fast?8:24);await SM.M.out(b?b.color:null,!x);pop(b?b.color:'#fff',!x);
-      if(!x){var bp=$('#bonusPop');bp.textContent=e.lost?'하나 더! (한도 도달)':'하나 더!';bp.hidden=false;bp.classList.remove('show');void bp.offsetWidth;bp.classList.add('show')}
+      if(!x){var bp=$('#bonusPop');bp.textContent=e.lost?'하나 더! (한도 도달)':'하나 더!';bp.hidden=false;SM.sfx&&SM.sfx('bonus');bp.classList.remove('show');void bp.offsetWidth;bp.classList.add('show')}
       await wait(fast?140:520);addTo(t.children[u.n],u.r,e,true);$('#outBead').hidden=true;await wait(fast?40:160)}}
   $('#bonusPop').hidden=true;busy=false;state();SM.badge();
 }

@@ -16,7 +16,7 @@ function open(sc){ed=sc?JSON.parse(JSON.stringify(sc)):SM.newScoop();ed._new=!sc
 function form(){var f=$('#scForm');$('#scTitle').textContent=ed._new?'새 스쿱 개설':ed.name+' 수정';
   ['name','genre','desc','price','size','bMin','bMax','start','end','limitDay','limitTotal','chars','pack'].forEach(function(k){f[k].value=ed[k]==null?'':ed[k]});
   f.kind.innerHTML=SM.KINDS_SC.map(function(k){return '<option'+(k===ed.kind?' selected':'')+'>'+k+'</option>'}).join('');
-  f.status.value=ed.status;f.bOn.checked=!!ed.bonus.on;f.bProb.value=ed.bonus.prob;f.bMax.value=ed.bonus.max;
+  var P=ed.pity||{};f.pOn.checked=!!P.on;f.pN.value=P.n||10;f.pBead.innerHTML=S().beads.map(function(b){return '<option value="'+b.id+'"'+(b.id===P.bead?' selected':'')+'>'+SM.esc(b.name)+'</option>'}).join('');f.status.value=ed.status;f.bOn.checked=!!ed.bonus.on;f.bProb.value=ed.bonus.prob;f.bMax.value=ed.bonus.max;
   $('#scImg').innerHTML=img?'<span class="scpic has"><img src="'+URL.createObjectURL(img)+'" alt=""></span>':SM.scPic(ed);
   beads();filters();cands()}
 function beads(){var tot=S().beads.reduce(function(a,b){return a+SM.cfgOf(ed,b).prob},0)||1;
@@ -31,7 +31,7 @@ function cands(){var list=S().products.filter(function(p){if(cf.only)return pk[p
   $('#scCount').textContent='고른 상품 '+Object.keys(pk).length+'종';$('#scCands').innerHTML=SM.candTiles(list.slice(0,240),pk);est()}
 function est(){var f=$('#scForm');sync(f);$('#scEst').innerHTML=SM.estHtml(SM.estimate(Object.assign({},ed,{cand:Object.keys(pk)})),1,0)||'<p class="hint">후보 상품을 고르면 예상 원가와 순이익이 나와요.</p>'}
 function sync(f){var n=function(k){return Math.max(0,+f[k].value||0)};['name','genre','desc','size','start','end','chars','kind','status'].forEach(function(k){ed[k]=f[k].value.trim()});
-  ed.price=n('price');ed.pack=n('pack');ed.bMin=Math.max(1,n('bMin'));ed.bMax=Math.max(ed.bMin,n('bMax'));ed.limitDay=n('limitDay');ed.limitTotal=n('limitTotal');ed.bonus={on:f.bOn.checked,prob:Math.min(90,n('bProb')),max:Math.min(20,Math.round(n('bMax')))}}
+  ed.price=n('price');ed.pack=n('pack');ed.bMin=Math.max(1,n('bMin'));ed.bMax=Math.max(ed.bMin,n('bMax'));ed.limitDay=n('limitDay');ed.limitTotal=n('limitTotal');ed.pity={on:f.pOn.checked,bead:f.pBead.value,n:Math.max(2,Math.round(+f.pN.value||10))};ed.bonus={on:f.bOn.checked,prob:Math.min(90,n('bProb')),max:Math.min(20,Math.round(n('bMax')))}}
 $('#scForm').addEventListener('input',function(e){if(e.target.closest('#scCands,#scBeads,.sc-filter'))return;if(e.target.name)est()});
 $('#scCands').addEventListener('change',function(e){if(e.target.checked)pk[e.target.value]=1;else delete pk[e.target.value];$('#scCount').textContent='고른 상품 '+Object.keys(pk).length+'종';est()});
 $('#scWork').onchange=function(){cf.w=this.value;cf.only=false;filters();cands()};$('#scKind').onchange=function(){cf.k=this.value;cf.only=false;filters();cands()};
@@ -44,4 +44,5 @@ $('#scForm').onsubmit=function(e){e.preventDefault();sync(e.target);if(!ed.name)
   if(isNew)S().scoops.push(ed);else{var i=S().scoops.findIndex(function(x){return x.id===ed.id});S().scoops[i]=ed}
   (img?SM.putPhoto('sc:'+ed.id,img):Promise.resolve()).then(function(){SM.save();var n=ed.name;ed=null;SM.views.scoops();SM.toast(n+(isNew?' 스쿱을 개설했어요.':' 스쿱을 저장했어요.'))})};
 $('#scCancel').onclick=function(){ed=null;SM.views.scoops()};
+SM.scoopDraft=function(p){SM.go('scoops');open(null);Object.assign(ed,p);pk={};(p.cand||[]).forEach(function(id){pk[id]=1});cf.only=true;SM.views.scoops()};
 })();

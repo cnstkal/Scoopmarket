@@ -8,7 +8,7 @@ var editing=null,li=0,picked={},filter={chip:null,stock:true},ordF='todo';
 /* ---------- 주문 만들기 (결제 기록 포함) ---------- */
 SM.createOrder=function(d){
   var lines=d.lines.map(function(x){var sc=SM.scoop(x.sid);return {sid:sc.id,name:sc.name,count:x.count,price:sc.price,pack:sc.pack,bMin:sc.bMin,bMax:sc.bMax,beads:JSON.parse(JSON.stringify(sc.beads)),bonus:Object.assign({},sc.bonus),cand:sc.cand.slice(),res:new Array(x.count).fill(null)}});
-  var o={id:SM.uid(),created:Date.now(),custId:d.custId||null,customer:d.customer,request:d.request||'',prefs:d.prefs||null,source:d.source||'스토어',postId:d.postId||null,lines:lines,status:'new',ship:null,packing:null};
+  var o={id:SM.uid(),created:Date.now(),custId:d.custId||null,customer:d.customer,request:d.request||'',prefs:d.prefs||null,source:d.source||'스토어',postId:d.postId||null,discount:d.discount||0,coupon:d.coupon||null,lines:lines,status:'new',ship:null,packing:null};
   S().orders.push(o);SM.tx('sale',SM.paidOf(o),o.customer+' 님 '+lines.map(function(l){return l.name+' '+l.count+'개'}).join(', '),o.id);
   if(o.postId){var p=S().posts.filter(function(x){return x.id===o.postId})[0];if(p)p.orders.push(o.id)}
   SM.save();SM.snapTrend&&SM.snapTrend();return o};
@@ -50,7 +50,7 @@ SM.views.orders=function(){
       (o.status==='new'&&!o.notice&&o.custId?'<button class="btn sub sm" data-a="notice">재고 부족 안내</button>':'')+
       (o.status==='ready'||o.status==='drawing'?'<button class="btn primary sm" data-a="draw">추첨하러 가기</button>':'')+
       (o.status==='done'&&!pk.done?'<button class="btn primary sm" data-a="pack">포장하러 가기</button>':'')+
-      (pk.done&&!sh.state?'<button class="btn primary sm" data-a="ship">배송 시작 ('+won(S().cfg.ship)+')</button>':'')+
+      (pk.done&&!sh.state?'<button class="btn primary sm" data-a="ship">배송 시작 ('+won(S().cfg.ship)+')</button>':'')+(o.packing&&o.packing.done&&o.status!=='cancel'?'<button class="btn ghost sm" data-a="label">라벨 인쇄</button>':'')+
       (sh.state==='shipping'?'<button class="btn primary sm" data-a="deliv">배송 완료 처리</button>':'')+
       (!o.refunded&&o.status!=='cancel'&&sh.state!=='delivered'?'<button class="btn ghost sm" data-a="refund">환불</button>':'')+
       (o.status==='cancel'&&!m.done?'<button class="btn ghost sm" data-a="del">목록에서 숨기기</button>':'')+'</div></article>'}).join(''):'<p class="empty">'+(ordF==='todo'?'처리할 주문이 없어요. 가상 고객 받기를 눌러 손님을 불러 보세요.':'해당하는 주문이 없어요.')+'</p>';
@@ -68,7 +68,7 @@ SM.post=function(id){return S().posts.filter(function(p){return p.id===id})[0]};
 function scoreScoop(sc,P){var s=1,txt=(sc.name+' '+sc.genre+' '+sc.chars);(P.likes||[]).forEach(function(ch){if(txt.indexOf(ch)>-1)s+=4;var w=(SIM.CH[ch]||{}).work;if(w&&txt.indexOf(w)>-1)s+=3;if(sc.cand.some(function(id){var p=SM.prod(id);return p&&p.char===ch}))s+=2});return s}
 SM.visit=function(forced){var cs=S().customers,back=cs.filter(function(c){return SM.custOrders(c).some(function(o){return o.ship&&o.ship.state==='delivered'&&o.review&&o.review.again})}),c,last=null;
   var sale=SM.onSale();if(!sale.length){SM.toast('판매 중인 스쿱이 없어 손님이 그냥 돌아갔어요. 스쿱 관리에서 판매를 열어 주세요.');return null}
-  var isBack=!forced&&back.length&&SM.rnd()<.35;
+  var isBack=!forced&&back.length&&SM.rnd()<(SM.backRate?SM.backRate():.35);
   if(isBack){c=SIM.pick(back);last=SM.custOrders(c).filter(function(o){return o.review}).pop()}else{c=SIM.makeCustomer();}
   var r=SIM.makeOrder(c,S().products,{last:last}),src=forced||SM.source(c,isBack);
   /* 스쿱 고르기: 취향 점수 + 남은 수량 확인 */
