@@ -586,6 +586,15 @@ SM.INBOX=[
   it('in-sanrio-key-hellokitty-tabo','헬로키티 새해 복주머니 아크릴 키링','key',1484,'헬로키티','img/new/in-sanrio-key-hellokitty-tabo.jpg','산리오',5),
   it('in-sanrio-key-pekkle-acrylic-set','펙클 아크릴 키링 (8종)','key',594,'펙클','img/new/in-sanrio-key-pekkle-acrylic-set.jpg','산리오',5),
   it('in-sanrio-etc-pekkle-spoon','펙클 도자기 디저트 숟가락','etc',764,'펙클','img/new/in-sanrio-etc-pekkle-spoon.jpg','산리오',5),
+  it('in-sanrio-etc-piano-cardholder','피아노 전면 커버 카드홀더','etc',155,'피아노','img/new/in-sanrio-etc-piano-cardholder.jpg','산리오',5),
+  it('in-sanrio-key-piano-cardcase','피아노 카드 케이스 키링','key',491,'피아노','img/new/in-sanrio-key-piano-cardcase.jpg','산리오',5),
+  it('in-sanrio-pouch-piano-plush','피아노 양 봉제 파우치','pouch',3323,'피아노','img/new/in-sanrio-pouch-piano-plush.jpg','산리오',5),
+  it('in-sanrio-phonecase-piano-sheep','피아노 양 투명 케이스','phonecase',443,'피아노','img/new/in-sanrio-phonecase-piano-sheep.jpg','산리오',5),
+  it('in-sanrio-tee-piano-birthday','피아노 생일 반팔 티셔츠','tee',2419,'피아노','img/new/in-sanrio-tee-piano-birthday.jpg','산리오',5),
+  it('in-sanrio-note-piano-m5','피아노 M5 루즈리프 노트','note',1895,'피아노','img/new/in-sanrio-note-piano-m5.jpg','산리오',5),
+  it('in-sanrio-sticker-piano-set','피아노 힐링 스티커','sticker',588,'피아노','img/new/in-sanrio-sticker-piano-set.jpg','산리오',20),
+  it('in-sanrio-etc-piano-mousepad','피아노 멜로디 마우스패드','etc',659,'피아노','img/new/in-sanrio-etc-piano-mousepad.jpg','산리오',5),
+  it('in-sanrio-phonecase-piano-balloon','피아노 풍선 케이스','phonecase',1929,'피아노','img/new/in-sanrio-phonecase-piano-balloon.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
