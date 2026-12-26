@@ -614,6 +614,13 @@ SM.INBOX=[
   it('in-sanrio-sleep-pillowcase-charmmy','차미키티 여름 지퍼 베개커버 (48x74)','sleep',3708,'차미키티','img/new/in-sanrio-sleep-pillowcase-charmmy.jpg','산리오',5),
   it('in-sanrio-sticker-charmmy-diy','차미키티 DIY 방수 스티커','sticker',586,'차미키티','img/new/in-sanrio-sticker-charmmy-diy.jpg','산리오',20),
   it('in-sanrio-clip-charmmy-bangs','차미키티 앞머리 집게 (핑크 리본)','clip',283,'차미키티','img/new/in-sanrio-clip-charmmy-bangs.jpg','산리오',5),
+  it('in-sanrio-pholder-minnatabo-vintage','미나노타보 빈티지 카드 케이스 (사용감)','pholder',5031,'미나노타보','img/new/in-sanrio-pholder-minnatabo-vintage.jpg','산리오',5),
+  it('in-sanrio-phonecase-minnatabo-feather','미나노타보 풀스크린 깃털 실크 핸드폰 케이스','phonecase',888,'미나노타보','img/new/in-sanrio-phonecase-minnatabo-feather.jpg','산리오',5),
+  it('in-sanrio-bag-minnatabo-canvas','미나노타보 캔버스 숄더백','bag',2144,'미나노타보','img/new/in-sanrio-bag-minnatabo-canvas.jpg','산리오',5),
+  it('in-sanrio-apparel-minnatabo-scarf','미나노타보 머플러','apparel',5933,'미나노타보','img/new/in-sanrio-apparel-minnatabo-scarf.jpg','산리오',5),
+  it('in-sanrio-bracelet-minnatabo-diamond','미나노타보 블루 다이아 팔찌','bracelet',2427,'미나노타보','img/new/in-sanrio-bracelet-minnatabo-diamond.jpg','산리오',5),
+  it('in-sanrio-tee-minnatabo-red','미나노타보 반팔 티셔츠 (레드)','tee',4044,'미나노타보','img/new/in-sanrio-tee-minnatabo-red.jpg','산리오',5),
+  it('in-sanrio-key-minnatabo-acrylic','미나노타보 양면 아크릴 키링','key',1484,'미나노타보','img/new/in-sanrio-key-minnatabo-acrylic.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
