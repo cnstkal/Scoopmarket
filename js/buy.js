@@ -3,7 +3,7 @@
 'use strict';
 var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,S=function(){return SM.S},photo=null,ST={plan:['발주 예정','new'],shipping:['배송 중','ready'],done:['입고 완료','done']};
 function fill(){var f=$('#poForm');f.pid.innerHTML='<option value="">새 상품으로 등록</option>'+S().products.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ko')}).map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' (재고 '+p.stock+', 원가 '+won(p.cost)+')</option>'}).join('');
-  f.kind.innerHTML=Object.keys(SIM.KINDS).map(function(k){return '<option value="'+k+'">'+SIM.KINDS[k].g+' · '+SIM.KINDS[k].n+'</option>'}).join('');
+  f.kind.innerHTML=Object.keys(SIM.KINDS).filter(function(k){return !SIM.KINDS[k].hidden}).map(function(k){return '<option value="'+k+'">'+SIM.KINDS[k].n+'</option>'}).join('');
   f.bead.innerHTML=S().beads.map(function(b){return '<option value="'+b.id+'">'+esc(b.name)+'</option>'}).join('');
   f.size.innerHTML=Object.keys(SM.SIZES).map(function(k){return '<option value="'+k+'">'+SM.SIZES[k].n+'</option>'}).join('');sw()}
 function sw(){var f=$('#poForm'),isNew=!f.pid.value;$('#poNew').hidden=!isNew;if(!isNew){var p=SM.prod(f.pid.value);f.name.value=p.name;f.unit.value=p.cost}tot()}

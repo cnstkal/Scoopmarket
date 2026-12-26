@@ -4,7 +4,8 @@
 var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,S=function(){return SM.S},regBlob=null;
 var opts=function(o,sel){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(o[k])+'</option>'}).join('')};
 var kindMap=function(){var m={};Object.keys(SIM.KINDS).forEach(function(k){m[k]=SIM.KINDS[k].n});return m};
-var kindOpts=function(sel){return SIM.GROUPS.map(function(g){return '<optgroup label="'+g+'">'+Object.keys(SIM.KINDS).filter(function(k){return SIM.KINDS[k].g===g}).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+SIM.KINDS[k].n+'</option>'}).join('')+'</optgroup>'}).join('')};
+var kindList=function(sel){return Object.keys(SIM.KINDS).filter(function(k){return !SIM.KINDS[k].hidden||k===sel})};
+var kindOpts=function(sel){return kindList(sel).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(SIM.KINDS[k].n)+'</option>'}).join('')};
 var beadMap=function(){var m={};S().beads.forEach(function(b){m[b.id]=b.name});return m};
 var sizeMap=function(){var m={};Object.keys(SM.SIZES).forEach(function(k){m[k]=SM.SIZES[k].n});return m};
 
@@ -13,7 +14,7 @@ function charge(p,qty){var total=Math.round((+p.cost||0)*qty);return total<=0||S
 var paidNote=function(p,qty){var total=Math.round((+p.cost||0)*qty);return total>0?' 매입비 '+won(total)+'이 차감됐어요.':''};
 
 /* ---------- 등록 폼 ---------- */
-function regInit(){var f=$('#regForm');if(!f.kind.options.length)f.kind.innerHTML=kindOpts('pouch');f.bead.innerHTML=opts(beadMap(),'pink');f.size.innerHTML=opts(sizeMap(),'s');
+function regInit(){var f=$('#regForm');if(f.kind.options.length!==kindList().length){var was=f.kind.value||'pouch';f.kind.innerHTML=kindOpts(was)}f.bead.innerHTML=opts(beadMap(),'pink');f.size.innerHTML=opts(sizeMap(),'s');
   $('#charList').innerHTML=SM.chars().map(function(c){return '<option value="'+esc(c)+'">'}).join('')}
 $('#regForm').kind.onchange=function(){var K=SIM.KINDS[this.value],f=$('#regForm');if(!K)return;if(SM.bead(K.bead))f.bead.value=K.bead;f.size.value=K.size;f.size.onchange();f.cost.value=K.cost;f.price.value=K.price};
 $('#regForm').size.onchange=function(){var q=SM.SIZES[this.value].q,f=$('#regForm');f.qMin.value=q[0];f.qMax.value=q[1]};
@@ -36,7 +37,7 @@ function render(){regInit();if(SM.opt&&SM.opt.stock){$('#prodStock').value=SM.op
   var list=ps.filter(function(p){return (!q||(p.name+' '+p.char).toLowerCase().indexOf(q)>-1)&&(!w||SM.workOf(p)===w)&&(!$('#prodKind').value||p.kind===$('#prodKind').value)&&(!st||p.stock<1)});
   shown=list;var alive={};ps.forEach(function(p){alive[p.id]=1});Object.keys(picked).forEach(function(i){if(!alive[i])delete picked[i]});
   var val=ps.reduce(function(a,p){return a+p.stock*p.cost},0);
-  $('#prodCount').textContent=list.length+'종 · 재고 원가 '+won(val);var kc={};ps.forEach(function(p){kc[p.kind]=(kc[p.kind]||0)+1});var kf=$('#prodKind').value;$('#prodKind').innerHTML='<option value="">전체 카테고리 ('+Object.keys(SIM.KINDS).length+'종)</option>'+SIM.GROUPS.map(function(g){return '<optgroup label="'+g+'">'+Object.keys(SIM.KINDS).filter(function(k){return SIM.KINDS[k].g===g}).map(function(k){return '<option value="'+k+'"'+(k===kf?' selected':'')+'>'+SIM.KINDS[k].n+' '+(kc[k]||0)+'</option>'}).join('')+'</optgroup>'}).join('');
+  $('#prodCount').textContent=list.length+'종 · 재고 원가 '+won(val);var kc={};ps.forEach(function(p){kc[p.kind]=(kc[p.kind]||0)+1});var kf=$('#prodKind').value;$('#prodKind').innerHTML='<option value="">전체 카테고리 ('+kindList().length+'종)</option>'+kindList().map(function(k){return '<option value="'+k+'"'+(k===kf?' selected':'')+'>'+esc(SIM.KINDS[k].n)+' '+(kc[k]||0)+'</option>'}).join('');
   var km=kindMap(),bm=beadMap(),sm=sizeMap();
   $('#prodTable').innerHTML='<thead><tr><th>사진</th><th>상품명</th><th>캐릭터</th><th>작품</th><th>카테고리</th><th>구슬</th><th>크기</th><th class="n">스쿱당 수량</th><th class="n">원가</th><th class="n">판매가</th><th class="n">재고</th><th></th></tr></thead><tbody>'+
     (list.length?list.slice(0,300).map(function(p){var b=SM.bead(p.bead);return '<tr data-id="'+p.id+'" class="'+(p.stock<1?'out':'')+'">'+
