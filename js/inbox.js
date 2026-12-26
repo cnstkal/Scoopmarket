@@ -607,6 +607,9 @@ SM.INBOX=[
   it('in-sanrio-wallet-chococat-coin','초코캣 동전지갑','wallet',823,'초코캣','img/new/in-sanrio-wallet-chococat-coin.jpg','산리오',5),
   it('in-sanrio-plush-chococat-scarf','초코캣 스카프 인형 키링','plush',552,'초코캣','img/new/in-sanrio-plush-chococat-scarf.jpg','산리오',5),
   it('in-sanrio-clip-chococat-set','초코캣 헤어핀 세트','clip',262,'초코캣','img/new/in-sanrio-clip-chococat-set.jpg','산리오',5),
+  it('in-sanrio-clip-kirimichan-slice','키리미짱 연어 앞머리 클립','clip',410,'키리미짱','img/new/in-sanrio-clip-kirimichan-slice.jpg','산리오',5),
+  it('in-sanrio-pouch-kirimichan-canned','키리미짱 통조림 파우치 인형','pouch',9562,'키리미짱','img/new/in-sanrio-pouch-kirimichan-canned.jpg','산리오',5),
+  it('in-sanrio-plush-kirimichan-pendant','키리미짱 연어 인형 참','plush',2737,'키리미짱','img/new/in-sanrio-plush-kirimichan-pendant.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
