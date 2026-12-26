@@ -175,7 +175,6 @@ var inner=SM.drawScoop;SM.drawScoop=function(l){var r=inner.apply(this,arguments
 f.addEventListener('submit',function(){var k=K[f.kind.value]||{},q=(SM.SIZES[k.size]||{q:[1,2]}).q,b=SM.bead('k_'+f.kind.value);
   if(b)f.bead.value=b.id;if(k.size&&f.size.querySelector('option[value="'+k.size+'"]'))f.size.value=k.size;f.qMin.value=q[0];f.qMax.value=q[1];f.price.value=0},true);
 f.stock.defaultValue=f.stock.value=1;/* 재고 기본 1개, 등록하고 나면 다시 1 */
-f.addEventListener('submit',function(){setTimeout(function(){f.stock.value=1},0)});
 /* 처음 시작: 가진 돈 100만 원 (한 번만) */
 var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Date.now(),type:'capital',amt:1000000,memo:'초기 자본금'}];S.cfg.cash1m=1;SM.save()}
 })();
