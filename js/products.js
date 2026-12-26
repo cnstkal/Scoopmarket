@@ -79,14 +79,16 @@ $('#regForm').addEventListener('paste',function(e){var t=e.clipboardData&&e.clip
 
 $('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(k){return Math.max(0,Math.round(+f[k].value||0))},qMin=Math.max(1,n('qMin')),base=f.name.value.trim(),ch=f.char.value.trim();
   var make=function(o){var c=o?SM.charIn&&SM.charIn(o.n)||o.c:ch;return {id:SM.uid(),name:o?o.n.trim():base,char:c,work:f.work.value.trim()||(SIM.CH[c]||{}).work||'',kind:f.kind.value,bead:f.bead.value,size:f.size.value,qMin:qMin,qMax:Math.max(qMin,n('qMax')),cost:o?rowCost(o):n('cost'),price:n('price'),stock:o?rowStock(o):n('stock')}};
+  if(f.dataset.keep&&base===f.dataset.keep.trim()&&!rows.length){SM.toast(base+' 뒤에 상품명을 이어서 적어 주세요.');f.name.focus();return}
   if(rows.some(function(r){return !r.n.trim()})){SM.toast('따로 등록할 상품명을 모두 적어 주세요.');return}
   if(rows.some(function(r,i){return rows.some(function(q,k){return k<i&&q.n.trim()===r.n.trim()})})){SM.toast('이름이 똑같은 상품이 있어요. 서로 다르게 적어 주세요.');return}
   var list=rows.length?rows.map(function(o){return {p:make(o),blob:regBlob}}):[{p:make(null),blob:regBlob}],total=SM.regTotal();
   /* 전부 살 돈이 있을 때만 등록 (일부만 등록되지 않게) */
   if(total>SM.cash()){SM.toast('잔액이 부족해요. 매입비 '+won(total)+', 보유 현금 '+won(SM.cash())+'.');return}
   list.forEach(function(x){charge(x.p,x.p.stock)});
+  S().cfg.lastHead=SM.headChar?SM.headChar(base):'';
   S().products=list.map(function(x){return x.p}).concat(S().products);SM.save();
-  Promise.all(list.map(function(x){return x.blob?SM.putPhoto(x.p.id,x.blob):null})).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';f.photo.value='';f.stock.value=1;rows=[];rowsHtml();render();
+  Promise.all(list.map(function(x){return x.blob?SM.putPhoto(x.p.id,x.blob):null})).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';delete f.dataset.keep;/* 장르는 남기되, 다음 이름에서 다른 장르가 보이면 바뀌게 */f.dataset.autoWork=f.dataset.heldWork=f.work.value.trim();f.photo.value='';if(SM.keepChar)SM.keepChar();f.stock.value=1;rows=[];rowsHtml();render();
     SM.toast((list.length>1?'상품 '+list.length+'종을 따로따로':list[0].p.name+' 상품을')+' 창고에 등록했어요.'+(total>0?' 매입비 '+won(total)+'이 차감됐어요.':''))})};
 
 /* ---------- 창고 표 ---------- */

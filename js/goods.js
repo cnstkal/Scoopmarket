@@ -80,7 +80,7 @@ SM.genericHave=function(ch,kind){var w=workOfCh(ch);return S().products.filter(f
 /* ---------- 상품 등록: 캐릭터 대신 장르 ---------- */
 var f=$('#regForm');f.work.required=true;f.char.closest('label').hidden=true;f.char.value='';
 f.addEventListener('submit',function(){f.char.value=''},true);
-f.kind.addEventListener('change',function(){if(!f.name.value||f.dataset.auto===f.name.value){f.name.value=SM.kindName(f.kind.value);f.dataset.auto=f.name.value}});
+f.kind.addEventListener('change',function(){var pre=f.dataset.keep||'';if(!f.name.value||f.name.value===pre||f.dataset.auto===f.name.value){f.name.value=pre+SM.kindName(f.kind.value);f.dataset.auto=f.name.value}});
 
 /* ---------- 카테고리·서랍 관리 ---------- */
 var box=document.createElement('section');box.className='box kinds-box';$('#regForm').after(box);
@@ -215,12 +215,16 @@ function workIn(name){var t=norm(name),a=Object.keys(WAL).filter(function(x){ret
 function charOf(name,w){var t=norm(name),ws=String(name).split(/[\s()\[\],\/·]+/);return Object.keys(SIM.CH).filter(function(c){return (!w||SIM.CH[c].work===w)&&(c.length<2?ws.indexOf(c)>-1:t.indexOf(norm(c))>-1)}).sort(function(a,b){return b.length-a.length})[0]||''}
 function charIn(name){var w=SM.workName(f.work.value);return charOf(name,w&&f.dataset.autoWork!==f.work.value.trim()?w:workIn(name))}
 f.work.addEventListener('change',function(){f.work.value=SM.workName(f.work.value)});
+/* 이름 맨 앞의 캐릭터 이름('모몽가 아크릴 키링' → '모몽가 '). '먼작귀 모몽가 …'처럼 작품 뒤에 와도 거기까지 */
+SM.headChar=function(name){name=String(name).trim();var c=charIn(name),i=c?name.indexOf(c):-1;return i===0||(i>0&&norm(SM.workName(name.slice(0,i)))===norm(SIM.CH[c].work))?name.slice(0,i+c.length)+' ':''};
+/* 바로 직전에 등록한 캐릭터 이름을 상품명 앞에 미리 넣음 */
+SM.keepChar=function(){var h=SM.S.cfg.lastHead;if(!h||f.name.value.trim())return;f.name.value=h;f.dataset.keep=h;f.name.dispatchEvent(new Event('input',{bubbles:true}))};
 SM.charIn=charIn;SM.workIn=workIn;SM.classify=classify;
 var note=document.createElement('p');note.className='mut sm new-kind';note.hidden=true;SM.$('#multi').before(note);note.style.gridColumn='1/-1';
 var pending=null,manual=false;
 function setPending(x){pending=x;note.hidden=!x;note.textContent=x?"등록하면 새 카테고리 '"+x.n+"'이(가) 만들어져요. 원하지 않으면 카테고리를 직접 골라 주세요.":''}
-f.name.addEventListener('input',function(){if(!f.name.value.trim()){manual=false;setPending(null);return}
-  if(!f.work.value.trim()||f.dataset.autoWork===f.work.value.trim()){var c=charIn(f.name.value),w=workIn(f.name.value)||(c?SIM.CH[c].work:'');if(w||f.dataset.autoWork){f.work.value=w;f.dataset.autoWork=w}}
+f.name.addEventListener('input',function(){if(!f.name.value.trim()){manual=false;setPending(null);delete f.dataset.keep;return}
+  if(!f.work.value.trim()||f.dataset.autoWork===f.work.value.trim()){var c=charIn(f.name.value),w=workIn(f.name.value)||(c?SIM.CH[c].work:'');if(w||f.dataset.autoWork&&f.dataset.heldWork!==f.work.value.trim()){f.work.value=w;f.dataset.autoWork=w}}
   var r=classify(f.name.value,!manual);if(r&&r.k){f.kind.value=r.k;setPending(null)}else setPending(r&&r.n?r:null)});
 f.kind.addEventListener('change',function(){manual=true;setPending(null)});
 /* 품목 이름으로 적은 카테고리를 고름. 아는 품목이 아니면 '' (그때는 장르로 봄) */
@@ -239,6 +243,7 @@ f.addEventListener('submit',function(){f.work.value=SM.workName(f.work.value);f.
     if(al||WAL[norm(p.work||'')]){p.work='치이카와';p.char=charOf(p.name,'치이카와')}
     else if(p.char&&p.char.length<2&&charOf(p.name,'')!==p.char){if(p.work===(SIM.CH[p.char]||{}).work)p.work=w;p.char=charOf(p.name,w);if(!p.work&&p.char)p.work=SIM.CH[p.char].work}});S.cfg.workV=1;SM.save()})();
 
+SM.keepChar();
 /* 묶음 카테고리를 품목별로 나눔 (한 번만): 이미 등록한 상품도 이름대로 옮김 */
 (function(){var S=SM.S,cfg=S.cfg;if(cfg.splitV)return;
   ['necklace','ring','spoon'].forEach(function(k){if(cfg.drawers.indexOf(k)<0)cfg.drawers.push(k);SM.kindBead(k)});
