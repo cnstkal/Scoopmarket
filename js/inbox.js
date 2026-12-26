@@ -474,6 +474,19 @@ SM.INBOX=[
   it('in-sanrio-sticker-keroppi-60','케로피 방수 스티커 60장','sticker',643,'케로피','img/new/in-sanrio-sticker-keroppi-60.jpg','산리오',20),
   it('in-sanrio-key-keroppi-set','케로피 더블 아크릴 키링 (24종)','key',1737,'케로피','img/new/in-sanrio-key-keroppi-set.jpg','산리오',5),
   it('in-sanrio-clip-keroppi-retro','케로피 레트로 머리핀','clip',380,'케로피','img/new/in-sanrio-clip-keroppi-retro.jpg','산리오',5),
+  it('in-sanrio-tee-keroppi-v','케로피 V넥 스트라이프 티셔츠','tee',1784,'케로피','img/new/in-sanrio-tee-keroppi-v.jpg','산리오',5),
+  it('in-sanrio-sleep-pillow-keroppi','케로피 던짐 쿠션','sleep',1021,'케로피','img/new/in-sanrio-sleep-pillow-keroppi.jpg','산리오',5),
+  it('in-sanrio-bath-curtain-keroppi','케로피 샤워커튼','bath',3435,'케로피','img/new/in-sanrio-bath-curtain-keroppi.jpg','산리오',5),
+  it('in-sanrio-pencilcase-hangyodon-thankyou','항고돈 필통','pencilcase',965,'항고돈','img/new/in-sanrio-pencilcase-hangyodon-thankyou.jpg','산리오',5),
+  it('in-sanrio-pencilcase-mymelody-thankyou','마이멜로디 필통 (땡큐)','pencilcase',965,'마이멜로디','img/new/in-sanrio-pencilcase-mymelody-thankyou.jpg','산리오',5),
+  it('in-sanrio-pencilcase-keroppi-thankyou','케로피 필통 (땡큐)','pencilcase',965,'케로피','img/new/in-sanrio-pencilcase-keroppi-thankyou.jpg','산리오',5),
+  it('in-sanrio-pencilcase-cinnamoroll-thankyou','시나모롤 필통 (땡큐)','pencilcase',965,'시나모롤','img/new/in-sanrio-pencilcase-cinnamoroll-thankyou.jpg','산리오',5),
+  it('in-sanrio-phonecase-keroppi-imd','케로피 IMD 핸드폰 케이스','phonecase',461,'케로피','img/new/in-sanrio-phonecase-keroppi-imd.jpg','산리오',5),
+  it('in-sanrio-pouch-keroppi-green','케로피 초록 미니 파우치','pouch',1294,'케로피','img/new/in-sanrio-pouch-keroppi-green.jpg','산리오',5),
+  it('in-sanrio-daily-clip-keroppi-pp','케로피 PP 메모 집게','daily',327,'케로피','img/new/in-sanrio-daily-clip-keroppi-pp.jpg','산리오',5),
+  it('in-sanrio-phonecase-keroppi-clear','케로피 투명 핸드폰 케이스','phonecase',564,'케로피','img/new/in-sanrio-phonecase-keroppi-clear.jpg','산리오',5),
+  it('in-sanrio-phonecase-keroppi-pattern','케로피 풀패턴 핸드폰 케이스','phonecase',1037,'케로피','img/new/in-sanrio-phonecase-keroppi-pattern.jpg','산리오',5),
+  it('in-sanrio-pen-keroppi-press','케로피 프레스 볼펜','pen',718,'케로피','img/new/in-sanrio-pen-keroppi-press.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
