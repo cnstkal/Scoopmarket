@@ -208,29 +208,10 @@
   </section>
   <section class="view" id="v-buy">
     <div class="sect-h"><h2>발주·입고</h2><b id="poCash" class="mut"></b></div>
-    <form class="box reg" id="poForm" autocomplete="off">
-      <h3>새 발주</h3>
-      <div class="reg-in">
-        <label class="photo" id="poPh"><span>상품 사진</span><input type="file" accept="image/*" name="photo"></label>
-        <div class="grid4">
-          <label class="w2">창고 상품<select name="pid"></select></label>
-          <label class="w2">상품명<input name="name" required></label>
-          <label>매입처<input name="vendor" placeholder="예: 도매몰 A"></label>
-          <label class="w2">구매 링크<input name="link" type="url" placeholder="https://"></label>
-          <label>입고 예정일<input name="eta" type="date"></label>
-          <label>매입 수량<input name="qty" type="number" min="1" value="10"></label>
-          <label>개당 원가<input name="unit" type="number" min="0" step="10" value="0"></label>
-          <div class="po-total"><span>총 매입 비용</span><b id="poTotal">0원</b></div>
-          <div class="reg-go"><button class="btn primary">발주 예정에 추가</button></div>
-        </div>
-      </div>
-      <div class="grid4" id="poNew">
-        <label>캐릭터<input name="char"></label><label>작품·장르<input name="work"></label><label>카테고리<select name="kind"></select></label><label>구슬<select name="bead"></select></label><label>크기<select name="size"></select></label><label>판매가<input name="price" type="number" min="0" step="10"></label>
-      </div>
-    </form>
+    <p class="hint">품절된 상품은 개수만 고르고 재입고를 누르세요. 새 상품은 상품 창고에서 등록해요.</p>
     <div class="sect"><h3>재주문 알림</h3><div class="tbl-wrap" id="reorder"></div></div>
-    <div class="sect"><h3>발주 이력</h3><div class="tbl-wrap" id="poList"></div></div>
-    <div class="sect"><h3>매입처 비교</h3><div class="tbl-wrap" id="vendors"></div></div>
+    <div class="sect"><h3>재입고 이력</h3><div class="tbl-wrap" id="poList"></div></div>
+    <div class="sect" id="vendorSect"><h3>매입처 비교</h3><div class="tbl-wrap" id="vendors"></div></div>
     <div class="sect"><h3>오래 머문 재고</h3><div class="tbl-wrap" id="stale"></div></div>
     <div class="sect"><h3>매입 단가 변경 기록</h3><div class="tbl-wrap" id="priceLog"></div></div>
   </section>
@@ -326,17 +307,17 @@
 <script src="js/orders.js?v=36"></script>
 <script src="js/customers.js?v=9"></script>
 <script src="js/reviews.js?v=9"></script>
-<script src="js/products.js?v=51"></script>
+<script src="js/products.js?v=52"></script>
 <script src="js/scoops.js?v=28"></script>
 <script src="js/store.js?v=35"></script>
-<script src="js/buy.js?v=11"></script>
+<script src="js/buy.js?v=12"></script>
 <script src="js/promo.js?v=22"></script>
 <script src="js/cal.js?v=9"></script>
 <script src="js/fin.js?v=9"></script>
 <script src="js/trend.js?v=9"></script>
 <script src="js/dash.js?v=10"></script>
 <script src="js/genre.js?v=12"></script>
-<script src="js/extra.js?v=32"></script><script src="js/input.js?v=43"></script><script src="js/asmr.js?v=20"></script><script src="js/unbox.js?v=40"></script>
+<script src="js/extra.js?v=33"></script><script src="js/input.js?v=43"></script><script src="js/asmr.js?v=20"></script><script src="js/unbox.js?v=40"></script>
 <script src="js/cloud.js?v=9"></script>
 <script src="js/goods.js?v=60"></script>
 <script src="js/game.js?v=46"></script>
