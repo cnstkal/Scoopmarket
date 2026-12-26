@@ -78,9 +78,9 @@ function units(o){return SM.units(o).map(function(u,n){u.n=n;return u})}
 function openTub(u){var el=$('#tray').children[u.n];el.classList.remove('empty');el.querySelector('.tub-beads').innerHTML='';el.querySelector('.cup-items').innerHTML='';el.querySelector('.cup-f').textContent='담는 중';el.classList.add('filling');return el}
 /* 접시에 쏟아진 구슬을 하나씩 확인 */
 async function reveal(u,p,bs,fast,first,last){var el=first?openTub(u):$('#tray').children[u.n];if(!el)return;
-  for(var s=0;s<p.seq.length;s++){var e=p.seq[s],b=bs&&bs[s];if(b)SM.SC3.label(b,fast?400:800);SM.sfx&&SM.sfx(e.t==='bonus'?'bonus':'bead');
+  for(var s=0;s<p.seq.length;s++){var e=p.seq[s],b=bs&&bs[s];if(b)SM.SC3.label(b,fast?300:450);SM.sfx&&SM.sfx(e.t==='bonus'?'bonus':'bead');
     if(e.t==='bonus')pop('하나 더!');
-    addTo(el,u.r,e,true);await wait(fast?110:340)}
+    addTo(el,u.r,e,true);await wait(fast?70:190)}
   if(last)el.classList.remove('filling')}
 function pop(t){var bp=$('#bonusPop');bp.textContent=t;bp.hidden=false;bp.classList.remove('show');void bp.offsetWidth;bp.classList.add('show')}
 /* 직접 풀 때: 하나 더!가 나오면 스푼으로 한 번 더 풀 때까지 기다림 */

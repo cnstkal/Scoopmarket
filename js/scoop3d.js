@@ -131,7 +131,7 @@ const API=SM.SC3={onTake:()=>SM.scoopHooks.take(),onPour:(r,bs)=>SM.scoopHooks.p
     /* 이미 푼 스쿱은 접시에 놓아 둠 */
     if(o)SM.units(o).forEach(u=>{if(u.r)u.r.seq.forEach(e=>{const b=e.t==='bead'?SM.bead(u.r.items[e.i].bead)||{color:'#ccc'}:null,a=Math.random()*6.28,q=Math.sqrt(Math.random())*1.2;addBody(beadMesh(b),V(PL.x+Math.cos(a)*q,.3+bodies.length*.012,PL.z+Math.sin(a)*q),V(0,0,0),e).r=u.r})});
     bodies.forEach(b=>b.hit=1);for(let i=0;i<90;i++)physics(1/60);dirty=true},
-  async scoop(r,fast){speed=fast?2.2:1;working=true;if(held){load.clear();held=null}
+  async scoop(r,fast){speed=fast?3.2:1.7;working=true;if(held){load.clear();held=null}
     await move(V(MUG.x,2.6,MUG.z),420,0);await dip();fillSpoon(r);await move(V(MUG.x+.18,2.6,MUG.z+.1),300,0);await move(V(PL.x-.15,2.1,PL.z-.1),480,0);const bs=await pour(r);working=false;speed=1;return bs},
   label,test:{cam,bodies:()=>bodies,spoon,held:()=>held,working:()=>working,scr(x,y,z){const p=V(x,y,z).project(cam),r=cv.getBoundingClientRect();return {x:r.left+(p.x+1)/2*r.width,y:r.top+(1-p.y)/2*r.height}},MUG,PL}};
 
