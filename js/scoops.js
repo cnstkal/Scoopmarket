@@ -20,8 +20,8 @@ function form(){var f=$('#scForm');$('#scTitle').textContent=ed._new?'새 스쿱
   var P=ed.pity||{};f.pOn.checked=!!P.on;f.pN.value=P.n||10;f.pBead.innerHTML=S().beads.map(function(b){return '<option value="'+b.id+'"'+(b.id===P.bead?' selected':'')+'>'+SM.esc(b.name)+'</option>'}).join('');f.status.value=ed.status;f.bOn.checked=!!ed.bonus.on;f.bProb.value=ed.bonus.prob;f.bMax.value=ed.bonus.max;
   $('#scImg').innerHTML=img?'<span class="scpic has"><img src="'+URL.createObjectURL(img)+'" alt=""></span>':SM.scPic(ed);
   beads();filters();cands()}
-function beads(){var tot=S().beads.reduce(function(a,b){return a+SM.cfgOf(ed,b).prob},0)||1;
-  $('#scBeads').innerHTML='<thead><tr><th>구슬</th><th>나오는 종류</th><th class="n">비율</th><th class="n">확률</th><th class="n">스쿱당 최소</th><th class="n">최대</th></tr></thead><tbody>'+S().beads.map(function(b){var c=SM.cfgOf(ed,b);
+function beads(){var live=SM.liveBeads(),tot=live.reduce(function(a,b){return a+SM.cfgOf(ed,b).prob},0)||1;
+  $('#scBeads').innerHTML='<thead><tr><th>구슬</th><th>나오는 종류</th><th class="n">비율</th><th class="n">확률</th><th class="n">스쿱당 최소</th><th class="n">최대</th></tr></thead><tbody>'+live.map(function(b){var c=SM.cfgOf(ed,b);
     return '<tr data-b="'+b.id+'"><td><i class="dot" style="background:'+b.color+'"></i> '+esc(b.name)+'</td><td class="mut">'+esc(b.cat)+'</td><td class="n"><input type="number" min="0" data-k="prob" value="'+c.prob+'" class="w4"></td><td class="n"><b>'+Math.round(c.prob/tot*100)+'%</b></td><td class="n"><input type="number" min="0" data-k="cMin" value="'+c.cMin+'" class="w4"></td><td class="n"><input type="number" min="0" data-k="cMax" value="'+c.cMax+'" class="w4" title="0은 제한 없음"></td></tr>'}).join('')+'</tbody>'}
 $('#scBeads').addEventListener('change',function(e){var r=e.target.closest('tr[data-b]');if(!r)return;ed.beads[r.dataset.b]=ed.beads[r.dataset.b]||{};ed.beads[r.dataset.b][e.target.dataset.k]=Math.max(0,+e.target.value||0);beads();est()});
 function filters(){var ws={};S().products.forEach(function(p){ws[SM.workOf(p)]=1});

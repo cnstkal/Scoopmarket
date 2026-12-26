@@ -105,7 +105,7 @@ var SH=['star','round','flower','heart','drop'];
 function render(){var o=SM.order($('#drawOrder').value),kinds=SM.drawerKinds();
   var by={};kinds.forEach(function(k){var b=K[k].bead;(by[b]=by[b]||[]).push(K[k].n)});
   var note=o?'<div class="note-card"><div class="nc-h"><span>#'+esc(String(o.id).slice(-5).toUpperCase())+'</span><span>'+esc(o.customer)+'</span></div><p class="nc-l">'+o.lines.map(function(l){return esc(l.name)+' '+l.count+'개'}).join(' + ')+'</p><p class="nc-l">+ 사은품 '+SM.total(o)+'개 + 가챠 1회</p><p class="nc-f">♡ '+esc(SM.matchText(o))+'</p>'+(SM.favColor(o)?'<p class="nc-l">좋아하는 색: '+SIM.COLN[SM.favColor(o)]+'</p>':'')+'</div>':'';
-  top.innerHTML=note+'<details class="bead-board"'+(matchMedia('(max-width:760px)').matches?'':' open')+'><summary>구슬 안내판 · 구슬 하나 = 카테고리 하나</summary><ul>'+S().beads.filter(function(b){return !b.legacy}).map(function(b,i){return '<li><i class="bb-b sh-'+(b.shape||SH[i%SH.length])+'" style="--c:'+b.color+'"></i><div><b>'+esc(b.name)+'</b><small>'+esc(b.kind?'':(by[b.id]||[]).join(' · '))+'</small></div></li>'}).join('')+'</ul></details>'}
+  top.innerHTML=note+'<details class="bead-board"'+(matchMedia('(max-width:760px)').matches?'':' open')+'><summary>구슬 안내판 · 구슬 하나 = 카테고리 하나</summary><ul>'+SM.liveBeads().map(function(b,i){return '<li><i class="bb-b sh-'+(b.shape||SH[i%SH.length])+'" style="--c:'+b.color+'"></i><div><b>'+esc(b.name)+'</b><small>'+esc(b.kind?'':(by[b.id]||[]).join(' · '))+'</small></div></li>'}).join('')+'</ul></details>'}
 var _d=SM.views.draw;SM.views.draw=function(){_d.apply(this,arguments);render()};
 $('#drawOrder').addEventListener('change',render);
 })();
@@ -203,6 +203,7 @@ function words(name){var drop=Object.keys(SIM.CH).concat(SIM.WORKS.map(function(
   var s=String(name).replace(/\([^)]*\)|\[[^\]]*\]/g,' ');drop.forEach(function(d){s=s.split(d).join(' ')});
   return s.split(/[\s·,\/+&_-]+/).filter(function(w){return w&&!/^\d+[가-힣a-z]{0,2}$/i.test(w)})}
 function classify(name,guess){var t=norm(name),best=null;
+  if(t.indexOf('랜덤')>-1&&K.randombox)return {k:'randombox'};/* '랜덤 뱃지'처럼 랜덤이면 품목과 상관없이 랜덤박스 */
   function test(word,hit){var w=norm(word),i=t.lastIndexOf(w);if(!w||i<0)return;var end=i+w.length;if(!best||end>best.end||(end===best.end&&w.length>best.len))best={hit:hit,word:word,end:end,len:w.length}}
   Object.keys(ALIAS).forEach(function(a){if(K[ALIAS[a]])test(a,{k:ALIAS[a]})});
   Object.keys(SPEC).forEach(function(a){test(a,SPEC[a])});
@@ -246,6 +247,9 @@ f.addEventListener('submit',function(){f.char.value=charIn(f.name.value)},true);
   cfg.splitV=1;SM.save()})();
 /* '머리삔'을 못 알아보던 때 다른 카테고리로 등록된 상품은 한 번 옮김 */
 (function(){var S=SM.S;if(S.cfg.pinV||!K.clip)return;S.products.forEach(function(p){var r=classify(p.name,false);if(r&&r.k==='clip'&&p.kind!=='clip'&&/삔/.test(p.name)){p.kind='clip';p.bead='k_clip';p.size=K.clip.size;SM.kindBead('clip')}});S.cfg.pinV=1;SM.save()})();
+/* 이미 등록한 '랜덤 ○○' 상품은 한 번 랜덤박스로 옮김 */
+(function(){var S=SM.S;if(S.cfg.randomV||!K.randombox)return;S.products.forEach(function(p){if(p.kind!=='randombox'&&norm(p.name).indexOf('랜덤')>-1){
+  if(S.cfg.drawers.indexOf('randombox')<0)S.cfg.drawers.push('randombox');SM.kindBead('randombox');p.kind='randombox';p.bead='k_randombox';p.size=K.randombox.size}});S.cfg.randomV=1;SM.save()})();
 /* 상품이 없는 큰 묶음 카테고리는 서랍과 목록에서 뺌 */
 (function(){var S=SM.S;['cosmetic','clothes','digital'].forEach(function(k){if(!K[k]||S.products.some(function(p){return p.kind===k}))return;
   K[k].hidden=1;var i=S.cfg.drawers.indexOf(k);if(i>-1)S.cfg.drawers.splice(i,1);S.beads=S.beads.filter(function(b){return b.id!=='k_'+k});SM.save()})})();
@@ -270,3 +274,15 @@ var _p=SM.views.products;SM.views.products=function(){_p.apply(this,arguments);p
 /* 상품 등록·삭제, 서랍 변경은 화면 안에서만 다시 그려지므로 따로 지켜봄 */
 var mo=new MutationObserver(paint);[$('#prodTable'),$('.kinds-box')].forEach(function(el){if(el)mo.observe(el,{childList:true})});
 })();
+
+/* ---------- 돈을 차감하기 전에 등록한 재고를 한 번만 정산 ---------- */
+/* 기본 예시 상품이 모두 정리된 뒤(game.js 다음)에 돌아야 해요 */
+document.addEventListener('DOMContentLoaded',function(){
+var SM=window.SM,S=SM.S;if(S.cfg.backpayV)return;
+/* 상품별로 이미 낸 매입비 ('이름 N개 매입' 기록) */
+var paid={};S.ledger.forEach(function(t){var m=t.type==='purchase'&&/^(.*) \d+개 매입/.exec(t.memo);if(m)paid[m[1]]=(paid[m[1]]||0)-t.amt});
+var due=0;S.products.forEach(function(p){var cost=Math.round((+p.cost||0)*(+p.stock||0)),had=Math.min(cost,paid[p.name]||0);if(had>0)paid[p.name]-=had;due+=cost-had});
+if(due>0)SM.tx('purchase',-due,'기존 재고 매입비 정산');
+S.cfg.backpayV=1;SM.save();
+if(due>0)setTimeout(function(){SM.go(SM.cur,SM.opt);SM.toast('기존 재고 매입비 '+SM.won(due)+'을 차감했어요.')},1200);
+});

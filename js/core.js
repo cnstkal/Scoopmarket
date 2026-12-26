@@ -49,6 +49,8 @@ SM.fresh=!SM.S||!SM.S.scoops;
 if(SM.fresh)seed();
 SM.save=function(){try{localStorage.setItem(SM.KEY,JSON.stringify(SM.S))}catch(e){SM.toast('저장 공간이 가득 찼어요. 재무에서 데이터를 내보내 두세요.')}};
 var find=function(k){return function(id){return SM.S[k].filter(function(x){return x.id===id})[0]}};
+/* 재고 있는 상품이 연결된 구슬만 (상품이 없는 카테고리의 구슬은 안 나옴) */
+SM.liveBeads=function(){var has={};SM.S.products.forEach(function(p){if(p.stock>0)has[p.bead]=1});return SM.S.beads.filter(function(b){return !b.legacy&&has[b.id]})};
 SM.bead=find('beads');SM.prod=find('products');SM.cust=find('customers');SM.order=find('orders');SM.scoop=find('scoops');
 SM.chars=function(){var m={};SM.S.products.forEach(function(p){if(p.char)m[p.char]=1});return Object.keys(m)};
 SM.workOf=function(p){return p.work||(SIM.CH[p.char]||{}).work||'기타'};
@@ -117,8 +119,8 @@ SM.pic=function(p){var b=SM.bead(p.bead)||{color:'#C9CDD4'};
   return '<span class="pic'+(PH[p.id]?' has':'')+'" style="--tint:'+SM.tint(b.color,.18)+'">'+(PH[p.id]?'<img src="'+PH[p.id]+'" alt="" loading="lazy">':SM.art(p))+'</span>'};
 /* 스쿱 대표 이미지: 올린 사진, 없으면 구슬 더미 */
 SM.scPic=function(sc){if(PH['sc:'+sc.id])return '<span class="scpic has"><img src="'+PH['sc:'+sc.id]+'" alt=""></span>';
-  var cols=SM.S.beads.map(function(b){return b.color}),h='',n=0,cfg=sc.beads||{};
-  var w=cols.map(function(c,i){var b=SM.S.beads[i];return Math.max(1,Math.round(((cfg[b.id]||{}).prob||b.prob)/8))}),pool=[];w.forEach(function(k,i){for(var j=0;j<k;j++)pool.push(cols[i])});
+  var bs=SM.liveBeads();if(!bs.length)bs=SM.S.beads;var cols=bs.map(function(b){return b.color}),h='',n=0,cfg=sc.beads||{};
+  var w=cols.map(function(c,i){var b=bs[i];return Math.max(1,Math.round(((cfg[b.id]||{}).prob||b.prob)/8))}),pool=[];w.forEach(function(k,i){for(var j=0;j<k;j++)pool.push(cols[i])});
   var seed=0;for(var i=0;i<sc.id.length;i++)seed=(seed*31+sc.id.charCodeAt(i))%9973;
   for(var r=0;r<4;r++)for(var c=0;c<7-r;c++){seed=(seed*9301+49297)%233280;h+='<i style="left:'+(8+c*12.5+r*6.2)+'%;top:'+(70-r*14)+'%;--bc:'+pool[seed%pool.length]+'"></i>'}
   return '<span class="scpic" data-k="'+SM.esc(sc.kind)+'">'+h+'<b>'+SM.esc(sc.name)+'</b></span>'};
