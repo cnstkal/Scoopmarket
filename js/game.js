@@ -22,7 +22,7 @@ var UP={shelf:{n:'진열대 확장',d:'장르 자리 +1',c:[30000,70000,150000]}
 var SKIN={basic:{n:'기본',c:0},pastel:{n:'파스텔',c:10000},neon:{n:'네온',c:20000},wood:{n:'원목',c:20000},night:{n:'밤하늘',c:30000}};
 function buy(k){var u=UP[k],lv=G.up[k];if(lv>=u.c.length)return;if(!SM.pay('expense',u.c[lv],'업그레이드: '+u.n+' '+(lv+1)+'단계'))return;G.up[k]++;SM.save();SM.sfx&&SM.sfx('coin');SM.toast(u.n+' '+G.up[k]+'단계가 됐어요. '+u.d);render()}
 function skin(k){if(!G.skins[k]){if(!SM.pay('expense',SKIN[k].c,'스쿱대 분위기: '+SKIN[k].n))return;G.skins[k]=1}G.up.skin=k;SM.save();applyLook();render()}
-var packLimit=function(){return 90+20*G.up.table};
+var packLimit=function(){return 180+20*G.up.table};
 
 /* ---------- 일일 미션 ---------- */
 var sellOf=function(w){var n=0;S().orders.forEach(function(o){if(o.status==='cancel'||!isToday(o.created))return;o.lines.forEach(function(l){var sc=SM.scoop(l.sid);if(sc&&(sc.auto===w||sc.genre===w))n+=l.count})});return n};
@@ -114,7 +114,7 @@ function render(){if(SM.cur!=='game')return;var g=SM.grade(),L=SM.level(),ms=mis
   sec.innerHTML='<div class="head"><h1>가게 성장</h1><p class="hint">미션을 깨고 장비를 사서 가게를 키워요. 영업 시작을 누르면 시계가 흐르고 손님이 와요.</p></div>'+
   '<div class="g-top"><div class="box g-grade"><span class="hint">가게 등급</span><b>'+g.n+'</b><small>'+(g.next?'숙련도 Lv.'+g.next.lv+'이 되면 '+g.next.n+'(으)로 커져요':'최고 등급이에요')+' · 손님 x'+g.m+'</small></div>'+
   '<div class="box"><span class="hint">숙련도</span><b>Lv.'+L.lv+'</b><small>장르 자리 '+SM.slotsUsed()+' / '+L.slots+' · 다음 레벨까지 '+(L.next-L.xp)+'</small></div>'+
-  '<div class="box"><span class="hint">포장 콤보</span><b>x'+G.combo+'</b><small>최고 x'+G.best+' · 제한 시간 '+packLimit()+'초</small></div>'+
+  '<div class="box"><span class="hint">포장 콤보</span><b>x'+G.combo+'</b><small>최고 x'+G.best+' · 제한 시간 '+Math.floor(packLimit()/60)+'분'+(packLimit()%60?' '+packLimit()%60+'초':'')+'</small></div>'+
   '<div class="box'+(e&&e.t?' ev-on':'')+'"><span class="hint">오늘의 이벤트</span><b>'+(e&&e.t?EV[e.t].n:'없음')+'</b><small>'+(e&&e.t?esc(evText(e).split(': ')[1]):'하루 마감 때마다 새 이벤트가 생길 수 있어요')+'</small></div></div>'+
   '<div class="g-grid"><section class="box"><h3>오늘의 미션</h3><ul class="ms">'+ms.map(function(m,i){var p=Math.min(MT[m.t].p(m),m.n),pct=Math.round(p/m.n*100);return '<li class="'+(m.got?'got':'')+'"><div><b>'+esc(MT[m.t].t(m))+'</b><div class="bar"><i style="width:'+pct+'%"></i></div><small>'+(m.t==='sales'?won(p)+' / '+won(m.n):p+' / '+m.n)+' · 보상 '+won(m.cash)+' · 숙련도 +'+m.xp+'</small></div>'+
     (m.got?'<span class="pill st-on">받음</span>':'<button class="btn '+(mDone(m)?'primary':'ghost')+' sm" data-claim="'+i+'"'+(mDone(m)?'':' disabled')+'>보상 받기</button>')+'</li>'}).join('')+'</ul></section>'+

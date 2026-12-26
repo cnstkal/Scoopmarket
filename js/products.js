@@ -11,6 +11,9 @@ var sizeMap=function(){var m={};Object.keys(SM.SIZES).forEach(function(k){m[k]=S
 
 /* 재고를 늘린 만큼 원가 × 개수를 매입비로 차감. 돈이 모자라면 false */
 function charge(p,qty){var total=Math.round((+p.cost||0)*qty);return total<=0||SM.pay('purchase',total,p.name+' '+qty+'개 매입')}
+/* 바로 재입고: 원가만큼 현금에서 빠지고 재고가 늘어남 */
+SM.restock=function(id,qty){var p=SM.prod(id),q=Math.round(+qty||0);if(!p)return false;if(q<1){SM.toast('재입고할 개수를 1개 이상 적어 주세요.');return false}
+  if(!charge(p,q))return false;p.stock=(+p.stock||0)+q;SM.save();SM.toast(p.name+' '+q+'개를 재입고했어요.'+paidNote(p,q));return true};
 var paidNote=function(p,qty){var total=Math.round((+p.cost||0)*qty);return total>0?' 매입비 '+won(total)+'이 차감됐어요.':''};
 
 /* ---------- 등록 폼 ---------- */

@@ -154,7 +154,7 @@
 label.row{flex-direction:row;align-items:center;gap:8px}
 .totals>div .x{align-self:flex-start;margin-top:2px}
 
-@media (max-width:1100px){.pk3-wrap{grid-template-columns:1fr}.pk-check{order:2}.pk-steps{order:1}}
+@media (max-width:1100px){.pk3-wrap{grid-template-columns:minmax(0,1fr)}.pk-check{order:2}.pk-steps{order:1}}
 @media (max-width:1000px){.store-wrap,.cal-wrap{grid-template-columns:1fr}.cart{position:static}.dgrid,.drev{grid-template-columns:1fr}.rv-sum{grid-template-columns:1fr}.cd{grid-template-columns:1fr}.sc-top{grid-template-columns:1fr}.sc-img{max-width:260px}.fin-grid{grid-template-columns:1fr}}
 @media (max-width:720px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:18px}.cday{min-height:64px}.ev{display:none}.cday small{display:none}#pk3d{height:62vh;min-height:360px}.store-top h1{font-size:24px}.scgrid{grid-template-columns:1fr 1fr;gap:16px 10px}.sccard h4{font-size:14px}.scc-d{display:none}}
 .shelf-g{margin-bottom:22px;flex-wrap:wrap}
@@ -298,7 +298,7 @@ html[data-grade="3"] body{background:linear-gradient(180deg,#FBF0D8 0,var(--lil-
 .drw-chips button i{width:10px;height:10px;border-radius:50%}.drw-chips button.on{background:var(--mint-l);border-color:var(--mint-d)}
 @media(max-width:760px){
  #pk3d{height:58vh;min-height:340px}
- .drw-chips{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:8px 0;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+ .drw-dock{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom))}.drw-chips{background:var(--bg);margin:0;padding:8px 0;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
  .drw-chips button{padding:9px 13px}
  .pk-steps button,.pk-steps .btn{min-height:44px}
 }
@@ -352,3 +352,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .bulk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px;position:sticky;top:64px;z-index:4;background:var(--bg,#fff);padding:6px 0}
 .pickc{display:flex;align-items:center;gap:8px}.pickc input[type=checkbox],.bulk input{width:22px;height:22px;flex:none}
 .bulk .chk{display:flex;align-items:center;gap:8px;font-weight:600}
+
+/* 포장: 열린 서랍 속 상품 크게 보기 */
+.drw-dock{position:relative;z-index:5}
+.drw-tray{position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:6px;z-index:3;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 4px 16px rgba(60,50,90,.16)}
+.drw-tray[hidden]{display:none}
+.dt-h{display:flex;align-items:center;gap:7px;font-size:13px}.dt-h i{flex:none;width:11px;height:11px;border-radius:50%}.dt-h b{font-size:15px;white-space:nowrap}.dt-h span{flex:1;min-width:0;color:var(--mut)}
+.dt-h button{flex:none;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;padding:8px 6px;margin:-6px 0}
+.dt-l{display:flex;gap:8px;overflow-x:auto;margin-top:6px}
+.dt-i{position:relative;flex:none;width:104px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:5px;text-align:center}
+.dt-i .pic{width:92px;height:92px;margin:0 auto;aspect-ratio:auto}
+.dt-i span:not(.pic):not(.pic *){display:block;font-size:12px;font-weight:600;line-height:1.25;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-i em{position:absolute;top:4px;right:4px;background:#FFE680;color:#1F2126;font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 7px}
+.dt-i.no{opacity:.55}
+@media (max-width:720px){.drw-dock{position:sticky}}
+/* 재주문 알림: 개수만 고르고 바로 재입고 */
+.re-l{list-style:none;margin:0;padding:0}
+.re-l li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.re-l .re-m{flex:1;min-width:0}.re-l .re-m b{display:block;font-size:15px;overflow-wrap:anywhere}
+.re-l .re-m small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;color:var(--mut);font-size:13px;margin-top:3px}
+.re-l .re-m label{display:inline-flex;flex-direction:row;white-space:nowrap;align-items:center;gap:5px;margin:0;font-size:13px}.re-l .re-m label input{width:52px!important;min-width:0;height:32px!important;padding:0 6px!important;text-align:center}
+.re-l .re-b{flex:none;display:flex;align-items:center;gap:6px}.re-l .re-b input{width:58px!important;min-width:0;text-align:center;padding:0 4px!important}
+.re-l .re-b .btn{white-space:nowrap}
+.btn.danger{background:#FBE9E8;color:#B3261E}html[data-theme=dark] .btn.danger{background:#4A2523;color:#FFB4AB}
+.drw-dock[hidden]{display:none}#openBtn{font-variant-numeric:tabular-nums}@media (max-width:720px){.top-in{flex-wrap:nowrap}.top-r{flex:none}.top-r .btn{padding-left:10px;padding-right:10px;white-space:nowrap}}

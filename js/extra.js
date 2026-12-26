@@ -104,7 +104,8 @@ function lastOut(){var m={};S().orders.forEach(function(o){SM.units(o).forEach(f
 SM.staleList=function(){var t=Date.now(),lo=lastOut(),ended={},live={};S().scoops.forEach(function(sc){var st=SM.scState(sc).st;sc.cand.forEach(function(id){if(st==='end')ended[id]=1;else live[id]=1})});
   return S().products.filter(function(p){if(p.stock<4)return false;var season=ended[p.id]&&!live[p.id],idle=t-(lo[p.id]||p.created||cfg.started)>=21*DAY;p._why=season?'시즌 종료':idle?Math.floor((t-(lo[p.id]||p.created||cfg.started))/DAY)+'일째 안 나감':'';return season||idle}).sort(function(a,b){return b.stock*b.cost-a.stock*a.cost})};
 function buyExtra(){var low=S().products.filter(function(p){return p.stock<=minOf(p)}).sort(function(a,b){return a.stock-b.stock});
-  $('#reorder').innerHTML=low.length?'<table class="tbl"><thead><tr><th>상품</th><th class="n">재고</th><th class="n">알림 기준</th><th class="n">최근 원가</th><th></th></tr></thead><tbody>'+low.slice(0,60).map(function(p){return '<tr><td>'+esc(p.name)+'</td><td class="n '+(p.stock<1?'neg':'')+'">'+(p.stock<1?'품절':p.stock+'개')+'</td><td class="n"><input type="number" min="0" class="w5" data-min="'+p.id+'" value="'+minOf(p)+'"></td><td class="n">'+won(p.cost)+'</td><td class="n"><button class="btn sub sm" data-reo="'+p.id+'">발주서에 넣기</button></td></tr>'}).join('')+'</tbody></table>'+(low.length>60?'<p class="hint">'+(low.length-60)+'종 더 있어요.</p>':''):'<p class="empty">알림 기준 아래로 떨어진 상품이 없어요.</p>';
+  $('#reorder').innerHTML=low.length?'<ul class="re-l">'+low.slice(0,60).map(function(p){return '<li><div class="re-m"><b>'+esc(p.name)+'</b><small><span class="'+(p.stock<1?'neg':'')+'">'+(p.stock<1?'품절':'재고 '+p.stock+'개')+'</span><span>원가 '+won(p.cost)+'</span><label>알림 기준 <input type="number" min="0" inputmode="numeric" data-min="'+p.id+'" value="'+minOf(p)+'"></label></small></div>'+
+    '<div class="re-b"><input type="number" min="1" inputmode="numeric" value="1" data-req="'+p.id+'" aria-label="재입고 개수"><button type="button" class="btn sub sm" data-reo="'+p.id+'">재입고</button></div></li>'}).join('')+'</ul>'+(low.length>60?'<p class="hint">'+(low.length-60)+'종 더 있어요.</p>':''):'<p class="empty">알림 기준 아래로 떨어진 상품이 없어요.</p>';
   var V={};S().pos.forEach(function(p){var k=p.vendor||'매입처 미기재',v=V[k]=V[k]||{n:0,qty:0,total:0,lead:[],last:0,items:{}};v.n++;v.qty+=p.qty;v.total+=p.total;v.last=Math.max(v.last,p.at);v.items[p.name]=1;if(p.status==='done'&&p.doneAt)v.lead.push((p.doneAt-p.at)/DAY)});
   var vk=Object.keys(V).sort(function(a,b){return V[b].total-V[a].total});
   $('#vendors').innerHTML=vk.length?'<table class="tbl"><thead><tr><th>매입처</th><th class="n">발주</th><th class="n">평균 단가</th><th class="n">실제 배송 기간</th><th class="n">최소 주문 수량</th><th>메모</th></tr></thead><tbody>'+vk.map(function(k){var v=V[k],I=S().vendorInfo[k]||{};
@@ -113,7 +114,7 @@ function buyExtra(){var low=S().products.filter(function(p){return p.stock<=minO
   $('#stale').innerHTML=st.length?'<p class="hint">재고가 오래 머물거나 시즌이 끝난 상품이에요. 초안을 만들면 스쿱 관리에서 후보를 확인하고 직접 저장해요.</p><table class="tbl"><thead><tr><th>상품</th><th>이유</th><th class="n">재고</th><th class="n">묶인 원가</th></tr></thead><tbody>'+st.slice(0,20).map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+p._why+'</td><td class="n">'+p.stock+'개</td><td class="n">'+won(p.stock*p.cost)+'</td></tr>'}).join('')+'</tbody></table><div class="row-end"><button class="btn sub" id="staleDraft">할인 스쿱 초안 만들기</button></div>':'<p class="empty">오래 머문 재고가 없어요.</p>'}
 $('#v-buy').addEventListener('change',function(e){var t=e.target;if(t.dataset.min){var p=SM.prod(t.dataset.min);p.minStock=Math.max(0,+t.value||0);SM.save()}
   if(t.dataset.vmin!=null||t.dataset.vmemo!=null){var k=t.dataset.vmin||t.dataset.vmemo,I=S().vendorInfo[k]=S().vendorInfo[k]||{};if(t.dataset.vmin!=null)I.min=+t.value||0;else I.memo=t.value;SM.save()}});
-$('#v-buy').addEventListener('click',function(e){var t=e.target;if(t.dataset.reo){var f=$('#poForm'),p=SM.prod(t.dataset.reo);f.pid.value=p.id;f.pid.dispatchEvent(new Event('change'));f.qty.value=Math.max(10,minOf(p)*3);f.qty.dispatchEvent(new Event('input'));f.scrollIntoView({behavior:'smooth',block:'start'});SM.toast(p.name+'을(를) 발주서에 넣었어요. 매입처와 날짜를 적고 추가하세요.')}
+$('#v-buy').addEventListener('click',function(e){var t=e.target;if(t.dataset.reo){var q=t.parentNode.querySelector('[data-req]').value;if(SM.restock(t.dataset.reo,q))SM.views.buy()}
   if(t.id==='staleDraft'){var st=SM.staleList().slice(0,30);SM.scoopDraft({name:'재고 정리 할인 스쿱',kind:'가격대 특별',genre:'할인',desc:'오래 머문 재고를 모은 할인 스쿱이에요.',price:Math.max(5000,Math.round(cfg.price*.7/1000)*1000),status:'pause',cand:st.map(function(p){return p.id})});SM.toast('초안을 열었어요. 후보를 확인하고 저장해야 판매돼요.')}});
 
 /* ---------- 결과 카드 ---------- */
@@ -171,4 +172,25 @@ var _rv=SM.views.reviews;SM.views.reviews=function(){_rv.apply(this,arguments);$
 var _buy=SM.views.buy;SM.views.buy=function(){_buy.apply(this,arguments);buyExtra()};
 var _pr=SM.views.promo;SM.views.promo=function(){_pr.apply(this,arguments);couponView()};
 SM.save();
+
+/* ---------- 가게 리셋: 상품·재고·스쿱은 두고 0일차로 ---------- */
+var UNDO='scoopmarket-before-reset',START=1000000;
+function restart(){var w=SM.cloudPush?Promise.race([SM.cloudPush(),new Promise(function(r){setTimeout(r,6000)})]):Promise.resolve();w.then(function(){location.reload()},function(){location.reload()})}
+SM.resetShop=function(){var s=S(),shift=window.SHOPCLOCK.shift(),stockCost=s.products.reduce(function(a,p){return a+Math.round((+p.cost||0)*(+p.stock||0))},0);
+  if(!confirm('가게를 0일차로 되돌릴까요?\n\n그대로: 상품, 사진, 재고, 카테고리, 스쿱, 쿠폰\n지워짐: 주문, 고객, 후기, 문의, 발주, 홍보, 돈 기록, 숙련도, 업적, 장비\n\n시작 돈: '+won(START)+' - 재고 '+won(stockCost)+' = '+won(START-stockCost)))return false;
+  try{localStorage.removeItem(UNDO);localStorage.setItem(UNDO,JSON.stringify({shift:shift,data:s}))}catch(e){if(!confirm('저장 공간이 부족해서 리셋하면 되돌릴 수 없어요. 그래도 할까요?'))return false}
+  window.SHOPCLOCK.reset();try{sessionStorage.removeItem('scoopmarket-open')}catch(e){}
+  var now=Date.now(),d=SM.day(),c=s.cfg;
+  ['customers','orders','pos','posts','claims','archived'].forEach(function(k){s[k]=[]});s.trend={};s.ach={};
+  if(c.g&&c.g.ev&&c.g.ev.shipOld)c.ship=c.g.ev.shipOld;delete c.g;delete c.lvSeen;c.days=0;c.started=now;c.lastBackup=now;c.capital=START;c.backpayV=1;
+  s.products.forEach(function(p){if(p.created>now)p.created=now});
+  s.scoops.forEach(function(sc){delete sc.pityCount;if(sc.created>now)sc.created=now;if(sc.status==='on'&&sc.start&&sc.start>d)sc.start=d});
+  s.ledger=[];SM.tx('capital',START,'초기 자본금');if(stockCost>0)SM.tx('purchase',-stockCost,'시작 재고 매입비');
+  localStorage.setItem(SM.KEY,JSON.stringify(s));try{sessionStorage.setItem('scoopmarket-msg','0일차로 다시 시작해요. 보유 현금 '+won(SM.cash())+'.');sessionStorage.setItem('scoopmarket:page','dash')}catch(e){}
+  restart();return true};
+$('#resetBtn').onclick=SM.resetShop;
+var ub=$('#undoReset');ub.hidden=!localStorage.getItem(UNDO);
+ub.onclick=function(){var u=JSON.parse(localStorage.getItem(UNDO)||'null');if(!u)return;if(!confirm('리셋하기 전 상태로 되돌릴까요? 리셋한 뒤에 한 일은 사라져요.'))return;
+  window.SHOPCLOCK.reset();window.SHOPCLOCK.add(u.shift);SM.S=u.data;localStorage.setItem(SM.KEY,JSON.stringify(u.data));localStorage.removeItem(UNDO);try{sessionStorage.removeItem('scoopmarket-open');sessionStorage.setItem('scoopmarket-msg','리셋 전으로 되돌렸어요.')}catch(e){}restart()};
+try{var rm=sessionStorage.getItem('scoopmarket-msg');if(rm){sessionStorage.removeItem('scoopmarket-msg');setTimeout(function(){SM.toast(rm)},900)}}catch(e){}
 })();

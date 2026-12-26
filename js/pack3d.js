@@ -3,7 +3,7 @@ import * as THREE from './vendor/three.module.min.js';
 const SM=window.SM,$=SM.$,esc=SM.esc;
 const wrap=$('#pk3d');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(3,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 wrap.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#F3F1EC');
 const cam=new THREE.PerspectiveCamera(38,1,.1,100);
@@ -79,17 +79,28 @@ const fillGeo=new THREE.IcosahedronGeometry(.09,0),fillMats=[M('#ffffff'),M('#F1
 /* 서랍장 */
 const cab=new THREE.Group();scene.add(cab);let drawers=[];
 const CAB={z:-4.15,d:1.5,h:.75};
-function buildCabinet(groups){cab.clear();drawers=[];const n=Math.max(1,groups.length),rows=n<=6?1:n<=14?2:n<=27?3:4,cols=Math.ceil(n/rows),W=Math.min(10,cols*1.02),dw=W/cols,H=CAB.h*rows,Y0=1.75;
+/* 서랍 이름표: 앞판 비율에 맞춰 크게, 담을 서랍은 노랗게 */
+function frontTex(g,w,h){const cv=document.createElement('canvas'),K=400;cv.width=Math.round(w*K);cv.height=Math.round(h*K);const c=cv.getContext('2d'),X=cv.width,Y=cv.height,need=!g.decoy&&g.left>0,F=n=>'800 '+n+'px Pretendard, -apple-system, sans-serif';
+  c.fillStyle=need?'#FFE680':'#FFFFFF';c.fillRect(0,0,X,Y);c.fillStyle=g.color;c.fillRect(0,0,X,Y*.13);c.textAlign='center';c.textBaseline='middle';
+  const nm=g.name,cuts=[[nm]];if(nm.length>2){const sp=[...nm].map((x,i)=>x===' '||x==='/'?i:-1).filter(i=>i>0);if(sp.length)sp.forEach(i=>cuts.push([nm.slice(0,nm[i]==='/'?i+1:i),nm.slice(i+1)]));else if(nm.length>3)cuts.push([nm.slice(0,Math.ceil(nm.length/2)),nm.slice(Math.ceil(nm.length/2))])}
+  const top=Y*.15,bot=Y*.74,H=bot-top;let best=null;c.font=F(100);cuts.forEach(l=>{const f=Math.min(X*.92/Math.max(...l.map(t=>c.measureText(t).width))*100,H/l.length/1.08,Y*.34);if(!best||f>best.f*1.05)best={f,l}});
+  c.fillStyle='#1F2126';c.font=F(best.f);best.l.forEach((t,i)=>c.fillText(t,X/2,top+H/2+(i-(best.l.length-1)/2)*best.f*1.08));
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+/* 폰에서는 줄을 늘려 모든 서랍이 한 화면에 들어오게 */
+const isSmall=()=>wrap.clientWidth>0&&wrap.clientWidth<600;let cabSmall=false,cabBox=null,nearBox=false;
+/* 폰: 서랍장 윗줄과 상자가 함께 보이는 가장 가까운 시점 */
+function fitSmall(){const F=CAB.z+CAB.d/2,pts=(nearBox?[[-2.3,B.h,B.z-B.d/2],[3.9,B.h,B.z-B.d/2],[-2.3,0,B.z+B.d/2+.5],[3.9,0,B.z+B.d/2+.5]]:[[-cabBox.w,cabBox.top,F],[cabBox.w,cabBox.top,F],[-1.9,0,B.z+B.d/2+.5],[1.9,0,B.z+B.d/2+.5]]).map(a=>new THREE.Vector3(...a)),v=new THREE.Vector3();let best=null;orbit.tx=nearBox?.8:0;
+  for(let ty=nearBox?-1.5:.5;ty<=4.5;ty+=.25)for(let r=6;r<=20;r+=.25){if(best&&r>=best.r)break;orbit.ty=ty;orbit.r=r;placeCam();if(pts.every(p=>{v.copy(p).project(cam);return Math.abs(v.x)<.985&&Math.abs(v.y)<.97})){best={ty,r};break}}
+  if(best)Object.assign(orbit,best);else Object.assign(orbit,{ty:1.5,r:14.5})}
+function buildCabinet(groups){cab.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.map&&m.map.dispose())});cabSmall=isSmall();cab.clear();drawers=[];const n=Math.max(1,groups.length),rows=cabSmall?Math.ceil(n/9):n<=6?1:n<=14?2:n<=27?3:n<=44?4:5,cols=Math.ceil(n/rows),W=Math.min(cabSmall?7.6:10,cols*1.02),dw=W/cols,H=CAB.h*rows,Y0=cabSmall?1:1.75;cabBox={w:W/2+.1,top:Y0+H};
   const top=mesh(BOX(W+.2,.06,CAB.d+.1),M('#F5F2EC')),back=mesh(BOX(W+.2,H,.06),M('#EDE8E0'));top.position.set(0,Y0+H,CAB.z);back.position.set(0,Y0+H/2,CAB.z-CAB.d/2);const bot=mesh(BOX(W+.2,.08,CAB.d+.1),M('#EDE8E0'));bot.position.set(0,Y0-.04,CAB.z);cab.add(top,back,bot);[-1,1].forEach(sx=>[-1,1].forEach(sz=>{const lg=mesh(BOX(.1,Y0,.1),M('#D9D2C6'));lg.position.set(sx*(W/2+.02),Y0/2,CAB.z+sz*(CAB.d/2-.05));cab.add(lg)}));
   [-1,1].forEach(s=>{const sd=mesh(BOX(.06,H,CAB.d),M('#EDE8E0'));sd.position.set(s*(W/2+.07),Y0+H/2,CAB.z);cab.add(sd)});
   groups.forEach((g,i)=>{const d=new THREE.Group(),col=i%cols,row=Math.floor(i/cols),x=-W/2+dw*(col+.5);d.position.set(x,Y0+row*CAB.h,CAB.z);d.userData.col=col;
     const trayM=M('#EFEBE4'),wood=M('#FBFAF7');const fl=mesh(BOX(dw-.1,.05,CAB.d-.1),trayM);fl.position.y=.08;d.add(fl);
     [[-(dw-.1)/2,0],[(dw-.1)/2,0]].forEach(([xx])=>{const s=mesh(BOX(.04,.3,CAB.d-.1),wood);s.position.set(xx,.2,0);d.add(s)});
     const bk=mesh(BOX(dw-.1,.3,.04),wood);bk.position.set(0,.2,-(CAB.d-.1)/2);d.add(bk);
-    const cv=document.createElement('canvas');cv.width=256;cv.height=96;const c=cv.getContext('2d');c.fillStyle='#FBFAF7';c.fillRect(0,0,256,96);c.fillStyle=g.color;c.fillRect(0,86,256,10);c.beginPath();c.arc(26,40,11,0,7);c.fill();
-    c.fillStyle='#2B2D33';const nm=g.name;c.font='700 '+(nm.length>6?24:30)+'px Pretendard, sans-serif';c.fillText(nm,46,50);c.fillStyle=g.decoy?'#A0A4AD':'#4E9E6A';c.font='700 20px Pretendard, sans-serif';c.fillText(g.decoy?'재고':'담을 것 '+g.left+'개',46,80);
-    const ft=new THREE.CanvasTexture(cv);ft.colorSpace=THREE.SRGBColorSpace;
-    const front=mesh(BOX(dw-.06,CAB.h-.08,.08),[wood,wood,wood,wood,M('#fff',{map:ft}),wood]);front.position.set(0,CAB.h/2,CAB.d/2-.02);front.userData={k:'drawer',i};d.add(front);
+    const ft=frontTex(g,dw-.06,CAB.h-.08);
+    const front=mesh(BOX(dw-.06,CAB.h-.08,.08),[wood,wood,wood,wood,new THREE.MeshBasicMaterial({map:ft}),wood]);front.position.set(0,CAB.h/2,CAB.d/2-.02);front.userData={k:'drawer',i};d.add(front);
     const handle=mesh(new THREE.CapsuleGeometry(.035,.32,4,8),M('#CFC8BC',{roughness:.4}));handle.rotation.z=Math.PI/2;handle.position.set(0,.16,CAB.d/2+.06);d.add(handle);
     d.userData={g,col,open:0,v:0,w:dw-.1,items:new THREE.Group()};d.add(d.userData.items);cab.add(d);drawers.push(d)})}
 
@@ -146,7 +157,7 @@ function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();units=[];la
   ui();need()}
 function remaining(){const n=SM.packNeed(O),c={};P(O).placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});return {n,c}}
 function fillDrawer(i){const d=drawers[i],grp=d.userData.items;grp.clear();const {n,c}=remaining();const list=[];d.userData.g.list.forEach(x=>{const k=Math.max(0,x.n-(c[x.pid]||0));for(let j=0;j<Math.min(k,8);j++)list.push(x)});
-  const w=d.userData.w,cols=Math.max(2,Math.floor(w/.55)),rows=Math.ceil(list.length/cols);
+  const w=d.userData.w,cols=Math.max(1,Math.min(list.length,Math.max(2,Math.floor(w/.55)))),rows=Math.ceil(list.length/cols);
   list.slice(0,cols*4).forEach((x,j)=>{const p=SM.prod(x.pid)||x,m=makeItem(p),D=m.userData.D,sc=Math.min(1,(w/cols-.06)/Math.max(D.w,D.d),(1.25/Math.max(1,Math.min(4,rows)))/Math.max(D.w,D.d),.5/D.h);
     m.scale.setScalar(sc);m.position.set(-w/2+(w/cols)*(j%cols+.5),.105,-.55+Math.floor(j/cols)*(1.25/Math.max(1,Math.min(4,rows)))+.15);m.userData.src={pid:x.pid,drawer:i};if(x.decoy)m.userData.decoy=1;grp.add(m)});need()}
 function addFill(instant){const m=new THREE.Mesh(fillGeo,fillMats[Math.floor(SM.rnd()*3)]);m.castShadow=true;const x=B.in.x0+.1+SM.rnd()*(B.in.x1-B.in.x0-.2)-B.x,z=B.in.z0+.1+SM.rnd()*(B.in.z1-B.in.z0-.2)-B.z;
@@ -224,7 +235,7 @@ function back(m,src){if(src){itemsGrp.remove(m);if(m.userData.ghostOf)m.userData
 function settle(m,y){tween(m.position,'y',y,260,t=>1-Math.pow(1-t,3)+Math.sin(t*Math.PI)*.04)}
 function refreshDrawers(){const {n,c}=remaining();drawers.forEach((d,i)=>{d.userData.g.left=d.userData.g.list.reduce((a,x)=>a+Math.max(0,x.n-(c[x.pid]||0)),0);fillDrawer(i)});
   /* 서랍 앞판 숫자 갱신 */const gl=drawers.map(d=>d.userData.g),open=drawers.map(d=>d.userData.v);buildCabinet(gl);drawers.forEach((d,i)=>{d.userData.v=open[i];d.position.z=CAB.z+open[i]*1.25;fillDrawer(i)})}
-function toggleDrawer(i){const d=drawers[i],to=d.userData.v>.5?0:1;if(to)drawers.forEach((o,j)=>{if(j!==i&&o.userData.col===d.userData.col&&o.userData.v>.5)toggleDrawer(j)});const st=d.userData.v,t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/380),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;d.userData.v=st+(to-st)*e;if(k>=1)drawChips();d.position.z=CAB.z+d.userData.v*1.25;return k>=1})}
+function toggleDrawer(i){const d=drawers[i],to=d.userData.v>.5?0:1;if(to)trayI=i;if(to)drawers.forEach((o,j)=>{if(j!==i&&o.userData.col===d.userData.col&&o.userData.v>.5)toggleDrawer(j)});const st=d.userData.v,t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/380),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;d.userData.v=st+(to-st)*e;if(k>=1)drawChips();d.position.z=CAB.z+d.userData.v*1.25;return k>=1})}
 function closeFlap(i){if(!P(O).deco){SM.toast('덮개를 닫기 전에 포장 꾸미기를 골라 주세요.');return}SM.sfx&&SM.sfx('card');const pk=P(O),order=[0,1,2,3],next=order[pk.flaps||0];if(i!==next&&!(pk.flaps<2&&i<2)&&!(pk.flaps>=2&&i>=2)){SM.toast('양옆 덮개를 먼저 닫아 주세요.');return}
   const f=flaps[i];if(f.userData.v===0)return;const t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/520);f.userData.v=1-(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);flapAngle(f);return k>=1});
   pk.flaps=(pk.flaps||0)+1;if(pk.flaps>=4){pk.step=4;itemsGrp.children.forEach(m=>{if(m.userData.u&&m.userData.u.where==='box')m.visible=false});fillGrp.visible=false;SM.sfx&&SM.sfx(P(O).deco.ribbon?'ribbon':'seal')}showDeco();SM.save();ui()}
@@ -235,9 +246,22 @@ function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0)+SM
 
 /* ---------- 오른쪽 패널 ---------- */
 const STEPS=['상자 안 확인','완충재 넣기','내부 정리','덮개 닫기','테이프 붙이기','배송 라벨 붙이기','상자 내보내기'];
-const chips=document.createElement('div');chips.className='drw-chips';wrap.after(chips);chips.addEventListener('click',e=>{const t=e.target.closest('[data-drw]');if(t)toggleDrawer(+t.dataset.drw)});
-function drawChips(){if(!O){chips.innerHTML='';return}chips.innerHTML='<span class="mut sm">담을 서랍</span>'+drawers.map((d,i)=>[d,i]).filter(([d])=>!d.userData.g.decoy&&d.userData.g.left>0).map(([d,i])=>'<button data-drw="'+i+'" class="'+(d.userData.v>.5?'on':'')+'"><i style="background:'+d.userData.g.color+'"></i>'+esc(d.userData.g.name)+' '+d.userData.g.left+'</button>').join('')}
-function ui(){drawChips();if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
+const chips=document.createElement('div');chips.className='drw-chips';const dock=document.createElement('div');dock.className='drw-dock';dock.appendChild(chips);wrap.after(dock);chips.addEventListener('click',e=>{const t=e.target.closest('[data-drw]');if(t)toggleDrawer(+t.dataset.drw)});
+/* 열린 서랍 속 상품을 큰 사진으로: 누르면 상자에 담김 */
+const tray=document.createElement('div');tray.className='drw-tray';tray.hidden=true;dock.prepend(tray);let trayI=-1;
+function drawTray(){const isOpen=d=>d&&d.userData.v>.5;if(!isOpen(drawers[trayI]))trayI=drawers.findIndex(isOpen);const d=drawers[trayI],pk=O&&P(O);if(!d||!pk||pk.done||pk.step>=3){tray.hidden=true;return}
+  const {n,c}=remaining(),g=d.userData.g,L=g.list.map(x=>({x,k:Math.max(0,x.n-(c[x.pid]||0))})).filter(a=>a.k>0);tray.hidden=false;
+  tray.innerHTML='<div class="dt-h"><i style="background:'+g.color+'"></i><b>'+esc(g.name)+'</b><span>'+(g.decoy?'이 주문에 없는 서랍이에요':L.length?'누르면 상자에 담겨요':'다 담았어요')+'</span><button type="button" data-tclose aria-label="서랍 닫기">닫기</button></div>'+
+    (L.length?'<div class="dt-l">'+L.map(({x,k})=>{const q=SM.prod(x.pid)||x;return '<button type="button" class="dt-i'+(x.decoy?' no':'')+'" data-tput="'+esc(x.pid)+'">'+SM.pic(q)+'<span>'+esc(q.name||'상품')+'</span>'+(x.decoy?'':'<em>'+k+'묶음</em>')+'</button>'}).join('')+'</div>':'')}
+tray.addEventListener('click',e=>{if(e.target.closest('[data-tclose]')){if(trayI>-1)toggleDrawer(trayI);tray.hidden=true;return}
+  const t=e.target.closest('[data-tput]'),d=drawers[trayI];if(!t||!d||!O||P(O).done||P(O).step>=3)return;const pid=t.dataset.tput,x=d.userData.g.list.find(y=>String(y.pid)===pid),{c}=remaining();if(!x)return;
+  if(x.decoy){SM.toast('이 주문에 들어가는 상품이 아니에요. 다른 서랍을 찾아보세요.');SM.sfx&&SM.sfx('pop');return}
+  if(x.n-(c[x.pid]||0)<1)return;const i=trayI,m=makeItem(SM.prod(x.pid)||x);m.userData.from={pid:x.pid,drawer:i};m.position.set(B.x,B.h+.8,B.z);itemsGrp.add(m);drop(m);
+  if(drawers[i]&&drawers[i].userData.g.left<1&&drawers[i].userData.v>.5)toggleDrawer(i)});
+function drawChips(){drawTray();if(!O){chips.innerHTML='';return}chips.innerHTML='<span class="mut sm">담을 서랍</span>'+drawers.map((d,i)=>[d,i]).filter(([d])=>!d.userData.g.decoy&&d.userData.g.left>0).map(([d,i])=>'<button data-drw="'+i+'" class="'+(d.userData.v>.5?'on':'')+'"><i style="background:'+d.userData.g.color+'"></i>'+esc(d.userData.g.name)+' '+d.userData.g.left+'</button>').join('')}
+/* 폰: 다 담으면 상자 쪽으로 다가감 */
+function viewMode(){const v=!!(cabSmall&&O&&!P(O).done&&all());if(v!==nearBox){nearBox=v;if(!orbit.user)resize()}dock.hidden=!!(O&&all())}
+function ui(){drawChips();viewMode();if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
   const pk=P(O),n=SM.packNeed(O),c={},t={};pk.placed.forEach(u=>{if(u.where==='box')c[u.pid]=(c[u.pid]||0)+1;else t[u.pid]=(t[u.pid]||0)+1});const u=SM.packUnits(O),ok=all();
   $('#packProg').innerHTML='<span>'+esc(O.customer)+' 님</span><div class="bar"><i style="width:'+Math.round(u.got/(u.need||1)*100)+'%"></i></div><b>'+u.got+' / '+u.need+'묶음</b>';
   const miss=Object.values(n).filter(x=>(c[x.pid]||0)<x.n),extra=Object.keys(c).filter(k=>!n[k]||c[k]>n[k].n);
@@ -266,7 +290,7 @@ $('#packSteps').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s||!
   SM.save();ui()});
 
 /* ---------- 그리기: 바뀐 게 있을 때만 ---------- */
-function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?50:38;cam.updateProjectionMatrix();const fit=14.5*Math.max(1,1.15/cam.aspect)*(w<600?.56:1);if(!orbit.user)orbit.r=Math.min(24,fit);placeCam()}
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?50:38;cam.updateProjectionMatrix();const fit=14.5*Math.max(1,1.15/cam.aspect)*(w<600?.56:1);if(O&&drawers.length&&cabSmall!==isSmall())refreshDrawers();if(!orbit.user){if(cabSmall&&cabBox)fitSmall();else{orbit.r=Math.min(24,fit);orbit.ty=1.5;orbit.tx=0}}placeCam()}
 new ResizeObserver(resize).observe(wrap);
 function loop(t){requestAnimationFrame(loop);if(anims.length){anims=anims.filter(f=>!f(t));dirty=true}if(dirty&&wrap.offsetParent){renderer.render(scene,cam);dirty=false}}
 placeCam();requestAnimationFrame(loop);

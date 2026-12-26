@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/admin.css?v=10">
 <link rel="stylesheet" href="css/machine.css?v=30">
 <link rel="stylesheet" href="css/pack.css?v=9">
-<link rel="stylesheet" href="css/ops.css?v=47">
+<link rel="stylesheet" href="css/ops.css?v=48">
 </head>
 <body>
 <header class="top">
@@ -36,7 +36,7 @@
     <div class="top-r"><span id="shopDate" class="mut"></span><button class="btn sub sm" id="dayBtn">하루 마감</button><button class="icon-btn" id="setBtn" aria-label="화면 설정"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
 </header>
-<div class="set-panel" id="setPanel" hidden><form><h3>화면 설정</h3><label>테마<select name="theme"><option value="light">밝게</option><option value="dark">어둡게</option><option value="auto">기기 설정 따르기</option></select></label><label>추첨 연출<select name="speed"><option value="normal">보통</option><option value="fast">빠르게</option></select></label><label class="chk"><input type="checkbox" name="sound"> 효과음</label><label>소리 크기<input type="range" name="vol" min="0" max="1" step="0.05"></label><label>백업 알림 (일마다)<input type="number" name="backup" min="1" max="30"></label><button class="btn primary">닫기</button></form><form id="cloudForm" class="cloud" autocomplete="off" onsubmit="return false"><h3>클라우드 저장</h3><label class="chk"><input type="checkbox" name="on"> 클라우드에 자동 저장</label><label>가게 코드<input name="shop" spellcheck="false"></label><p class="hint">다른 기기에서 같은 가게 코드를 넣으면 같은 데이터를 써요. 코드를 아는 사람은 누구나 볼 수 있으니 남에게 알려 주지 마세요.</p><div class="filters"><button type="button" class="btn sub sm" id="cloudPush">지금 저장</button><button type="button" class="btn ghost sm" id="cloudPull">불러오기</button></div><p class="hint" id="cloudSt"></p></form></div>
+<div class="set-panel" id="setPanel" hidden><form><h3>화면 설정</h3><label>테마<select name="theme"><option value="light">밝게</option><option value="dark">어둡게</option><option value="auto">기기 설정 따르기</option></select></label><label>추첨 연출<select name="speed"><option value="normal">보통</option><option value="fast">빠르게</option></select></label><label class="chk"><input type="checkbox" name="sound"> 효과음</label><label>소리 크기<input type="range" name="vol" min="0" max="1" step="0.05"></label><label>백업 알림 (일마다)<input type="number" name="backup" min="1" max="30"></label><button class="btn primary">닫기</button></form><form id="cloudForm" class="cloud" autocomplete="off" onsubmit="return false"><h3>클라우드 저장</h3><label class="chk"><input type="checkbox" name="on"> 클라우드에 자동 저장</label><label>가게 코드<input name="shop" spellcheck="false"></label><p class="hint">다른 기기에서 같은 가게 코드를 넣으면 같은 데이터를 써요. 코드를 아는 사람은 누구나 볼 수 있으니 남에게 알려 주지 마세요.</p><div class="filters"><button type="button" class="btn sub sm" id="cloudPush">지금 저장</button><button type="button" class="btn ghost sm" id="cloudPull">불러오기</button></div><p class="hint" id="cloudSt"></p></form><div class="cloud"><h3>처음부터 다시 시작</h3><p class="hint">등록한 상품·사진·재고와 스쿱은 그대로 두고 0일차로 돌아가요. 돈은 100만원에서 지금 재고의 원가를 뺀 금액이 돼요.</p><button type="button" class="btn danger" id="resetBtn">가게 리셋</button><button type="button" class="btn ghost sm" id="undoReset" hidden>리셋 전으로 되돌리기</button></div></div>
 <div class="modal" id="dayModal" hidden><div class="modal-in" role="dialog" aria-labelledby="dayT"><h2 id="dayT">하루를 마감했어요</h2><div id="dayBody"></div><div class="row-end"><button class="btn primary" id="dayOk">새 하루 시작</button></div></div></div>
 <main>
   <section class="view on" id="v-dash">
@@ -326,7 +326,7 @@
 <script src="js/orders.js?v=36"></script>
 <script src="js/customers.js?v=9"></script>
 <script src="js/reviews.js?v=9"></script>
-<script src="js/products.js?v=50"></script>
+<script src="js/products.js?v=51"></script>
 <script src="js/scoops.js?v=28"></script>
 <script src="js/store.js?v=35"></script>
 <script src="js/buy.js?v=11"></script>
@@ -336,12 +336,12 @@
 <script src="js/trend.js?v=9"></script>
 <script src="js/dash.js?v=10"></script>
 <script src="js/genre.js?v=12"></script>
-<script src="js/extra.js?v=31"></script><script src="js/input.js?v=43"></script><script src="js/asmr.js?v=20"></script><script src="js/unbox.js?v=40"></script>
+<script src="js/extra.js?v=32"></script><script src="js/input.js?v=43"></script><script src="js/asmr.js?v=20"></script><script src="js/unbox.js?v=40"></script>
 <script src="js/cloud.js?v=9"></script>
 <script src="js/goods.js?v=60"></script>
-<script src="js/game.js?v=45"></script>
+<script src="js/game.js?v=46"></script>
 <script src="js/mobile.js?v=13"></script>
 <script src="js/main.js?v=23"></script>
-<script type="module" src="js/scoop3d.js?v=41"></script><script type="module" src="js/pack3d.js?v=40"></script>
+<script type="module" src="js/scoop3d.js?v=41"></script><script type="module" src="js/pack3d.js?v=41"></script>
 </body>
 </html>
