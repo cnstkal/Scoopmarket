@@ -218,7 +218,7 @@ html[data-theme=dark] .toast{background:#2E323B;color:#fff}
 .kpi.lvk{background:var(--lil-l);border-color:transparent}
 .kpis{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 #openBtn.live{background:var(--mint);color:var(--ink)}
-#dayBtn.pulse{animation:pls 1s ease-in-out infinite alternate}@keyframes pls{to{box-shadow:0 0 0 6px var(--lil-l)}}
+#dayBtn:disabled{opacity:.5}#dayBtn.pulse,#openBtn.pulse{animation:pls 1s ease-in-out infinite alternate}@keyframes pls{to{box-shadow:0 0 0 6px var(--lil-l)}}
 .tabs button.has-dot{position:relative}.tabs button.has-dot::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--lil-d)}
 .pk-hud{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 18px;box-shadow:0 6px 20px rgba(60,50,90,.12)}
 .pk-hud b{font-size:20px;font-variant-numeric:tabular-nums}.pk-hud span{font-size:13px;color:var(--mut)}.pk-hud.warn b{color:#D98A2B}.pk-hud.late b{color:#D0524F}

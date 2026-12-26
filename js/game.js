@@ -49,14 +49,15 @@ var HW=function(h){return h>=12&&h<14?6:h>=18&&h<21?6:h>=9&&h<12?2:3};
 var top=$('.top-r'),ob=document.createElement('button');ob.className='btn sub sm';ob.id='openBtn';top.insertBefore(ob,top.firstChild);
 SM.shopOpen=function(){return open};
 var _visit0=SM.visit;SM.visit=function(){if(!open)return null;return _visit0.apply(this,arguments)};
-function obText(){keepOpen();var d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');ob.textContent=open?'영업 중 '+hm:'영업 시작';ob.classList.toggle('live',open)}
-ob.onclick=function(){if(!open&&new Date().getHours()>=21){SM.toast('오늘 영업은 끝났어요. 하루 마감을 눌러 정산해 주세요.');return}open=!open;if(open){var d=new Date();if(d.getHours()<9){d.setHours(9,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now())}SM.toast(SM.onSale().length?'가게 문을 열었어요. 점심(12~14시)과 저녁(18~21시)에 손님이 몰려요.':SM.noSaleWhy())}obText()};
+function obText(){keepOpen();var d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');ob.textContent=open?'영업 중 '+hm:'영업 시작';ob.classList.toggle('live',open);var b=$('#dayBtn');b.disabled=!!cfg.closed;b.textContent=cfg.closed?'마감 완료':'하루 마감';ob.classList.toggle('pulse',!!cfg.closed)}
+ob.onclick=function(){if(cfg.closed){/* 마감한 뒤 첫 영업 시작: 이때 다음 날로 넘어감 */var ns=SM.nextDay(),e=rollEvent();if(e&&e.t)ns.push('오늘의 이벤트 · '+evText(e));open=true;SM.save();obText();var nd=new Date();SM.toast((nd.getMonth()+1)+'월 '+nd.getDate()+'일 영업을 시작해요.'+(ns.length?' '+ns.join(' · '):SM.onSale().length?'':' '+SM.noSaleWhy()));if(SM.cur!=='pack'&&SM.cur!=='draw'&&SM.views[SM.cur])SM.views[SM.cur]();return}
+  if(!open&&new Date().getHours()>=21){SM.toast('오늘 영업은 끝났어요. 하루 마감을 눌러 정산해 주세요.');return}open=!open;if(open){var d=new Date();if(d.getHours()<9){d.setHours(9,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now())}SM.toast(SM.onSale().length?'가게 문을 열었어요. 점심(12~14시)과 저녁(18~21시)에 손님이 몰려요.':SM.noSaleWhy())}obText()};
 function speed(){try{var s=JSON.parse(localStorage.getItem('scoopmarket-ui')||'{}').speed;return s==='fast'?2:s==='slow'?.5:1}catch(e){return 1}}
-function tick(){if(!open)return;var sp=speed();window.SHOPCLOCK.add(60000*sp-1000);var h=new Date().getHours();
+function tick(){if(cfg.closed)SM.holdDay();if(!open)return;var sp=speed();window.SHOPCLOCK.add(60000*sp-1000);var h=new Date().getHours();
   if(h>=21){open=false;obText();SM.toast('밤 9시, 영업이 끝났어요. 하루 마감을 눌러 정산해 주세요.');$('#dayBtn').classList.add('pulse');return}
   if(!SM.onSale().length){obText();return}var ev=G.ev.day===today()?G.ev.t:'',m=SM.grade().m*(1+.25*G.up.ad)*(ev==='inf'?2:1)*(.6+SM.rep().v/100),p=HW(h)/60*m*sp*.5;
   if(SM.rnd()<p){SM.visit()}obText()}
-setInterval(tick,1000);obText();
+if(cfg.closed){open=false;SM.holdDay()}setInterval(tick,1000);obText();
 
 /* ---------- 포장 제한 시간 · 콤보 ---------- */
 var hud=document.createElement('div');hud.className='pk-hud';hud.hidden=true;document.body.appendChild(hud);
@@ -93,7 +94,7 @@ var _mc=SIM.makeCustomer;SIM.makeCustomer=function(){var c=_mc.apply(this,argume
 var RIV=[{n:'몽글 구슬상점',b:45000},{n:'캔디스쿱',b:70000},{n:'별빛가챠',b:100000}];
 var wk=function(){return Math.floor((cfg.days||0)/7)};if(!G.week)G.week={n:wk(),start:Date.now()};
 function seed(a){var x=Math.sin(a*9301+49297)*233280;return x-Math.floor(x)}
-function ranking(){var dIn=(cfg.days||0)%7+Math.min(1,Math.max(0,(new Date().getHours()-9)/12)),me=S().ledger.filter(function(x){return x.type==='sale'&&x.at>=G.week.start}).reduce(function(a,x){return a+x.amt},0);
+function ranking(){var dIn=(cfg.days||0)%7+(cfg.closed?0:1)*Math.min(1,Math.max(0,(new Date().getHours()-9)/12)),me=S().ledger.filter(function(x){return x.type==='sale'&&x.at>=G.week.start}).reduce(function(a,x){return a+x.amt},0);
   var L=RIV.map(function(r,i){return {n:r.n,v:Math.round(r.b*(1+G.week.n*.18)*dIn*(.8+seed(G.week.n*7+i)*.45)/100)*100}});L.push({n:cfg.shopName||'우리 가게',v:me,me:1});return L.sort(function(a,b){return b.v-a.v})}
 function weekEnd(){if(wk()===G.week.n)return '';var L=ranking(),i=L.findIndex(function(x){return x.me}),rw=[30000,15000,5000,0][i],xp=[60,30,10,0][i];if(rw)bonus(rw,'주간 랭킹 '+(i+1)+'위 보상',xp);G.week={n:wk(),start:Date.now()};SM.save();
   return '이번 주 랭킹 '+(i+1)+'위로 마감했어요.'+(rw?' 보상 '+won(rw)+' · 숙련도 +'+xp:'')}
@@ -103,9 +104,9 @@ var db=$('#dayBtn'),oc=db.onclick;db.onclick=function(){db.classList.remove('pul
     md=G.ms.day===t0?G.ms.list.filter(mDone).length:0,left=S().orders.filter(function(o){return o.status!=='cancel'&&!o.ship}).length;
   open=false;obText();oc.apply(this,arguments);if(cfg.days===d0)return;
   var sc=Math.min(sale/20000,5)+avg+md*1.5+Math.min(G.best,5)*.3-left*.4,gr=sc>=10?'S':sc>=7?'A':sc>=4?'B':'C',rw={S:10000,A:5000,B:0,C:0}[gr];if(rw)bonus(rw,'하루 정산 '+gr+' 등급 보상',gr==='S'?20:10);
-  var e=rollEvent(),we=weekEnd();SM.save();
+  var we=weekEnd();SM.save();obText();
   var box=document.createElement('div');box.className='day-grade';box.innerHTML='<div class="gr g'+gr+'">'+gr+'</div><div><b>오늘의 정산 등급</b><small>매출 '+won(sale)+' · 리뷰 평균 '+avg.toFixed(1)+' · 미션 '+md+'/3 · 남은 주문 '+left+'</small>'+(rw?'<small>보상 '+won(rw)+'</small>':'')+'</div>';
-  var bd=$('#dayBody');bd.prepend(box);var ex=[];if(e&&e.t)ex.push('오늘의 이벤트 · '+evText(e));if(we)ex.push(we);if(ex.length){var p=document.createElement('p');p.className='day-ev';p.innerHTML=ex.map(esc).join('<br>');bd.appendChild(p)}};
+  var bd=$('#dayBody');bd.prepend(box);var ex=[];if(we)ex.push(we);if(ex.length){var p=document.createElement('p');p.className='day-ev';p.innerHTML=ex.map(esc).join('<br>');bd.appendChild(p)}};
 
 /* ---------- 게임 화면 ---------- */
 var nav=$('.tabs'),tb=document.createElement('button');tb.dataset.v='game';tb.textContent='가게 성장';nav.insertBefore(tb,nav.querySelector('[data-v="orders"]'));

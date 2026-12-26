@@ -153,15 +153,21 @@ $('#exportBtn').addEventListener('click',function(){cfg.lastBackup=Date.now();SM
 function dayClose(){var t0=SM.day(),led=S().ledger.filter(function(x){return SM.day(x.at)===t0}),sale=led.filter(function(x){return x.type==='sale'}).reduce(function(a,x){return a+x.amt},0),spend=led.filter(function(x){return x.amt<0}).reduce(function(a,x){return a-x.amt},0),
     n=S().orders.filter(function(o){return SM.day(o.created)===t0}).length,shipped=S().orders.filter(function(o){return o.ship&&SM.day(o.ship.at)===t0}).length,left=S().orders.filter(function(o){return o.status!=='cancel'&&!o.ship}).length;
   if(left>6&&!confirm('처리하지 않은 주문이 '+left+'건 있어요. 오래 두면 평판이 떨어져요. 그래도 하루를 마감할까요?'))return;
-  var d=new Date();d.setDate(d.getDate()+1);d.setHours(10,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now());cfg.days=(cfg.days||0)+1;
-  var ev=[],dl=0;S().orders.forEach(function(o){if(o.ship&&o.ship.state==='shipping'){o.ship.state='delivered';o.ship.deliveredAt=Date.now();SM.makeReview(o);dl++}});if(dl)ev.push('배송 '+dl+'건이 도착해 리뷰가 달렸어요.');
-  var arr=S().pos.filter(function(p){return p.status==='shipping'&&p.eta&&p.eta<=SM.day()});if(arr.length)ev.push('발주 '+arr.length+'건이 도착했어요. 발주·입고에서 입고 처리하세요.');
-  var rp=SM.rep(),k=Math.max(1,Math.round(1+rp.v/22+SM.rnd()*2)),got=0;ev.push('내일도 영업 시작을 누르면 손님이 찾아와요. (평판 '+rp.v+'점)');
+  /* 날짜는 여기서 넘기지 않음. 다음 '영업 시작'을 누를 때 SM.nextDay가 넘김 */
+  cfg.days=(cfg.days||0)+1;cfg.closed=t0;var nx=new Date();nx.setDate(nx.getDate()+1);
+  var ev=['영업 시작을 누르면 '+(nx.getMonth()+1)+'월 '+nx.getDate()+'일로 넘어가요. 그 전에는 남은 포장과 재입고를 천천히 해도 돼요. (평판 '+SM.rep().v+'점)'];
   var oc=S().claims.filter(function(c){return c.state==='open'}).length;if(oc)ev.push('답을 기다리는 손님 문의가 '+oc+'건 있어요.');
   if(bDays()>=UI.backup)ev.push('마지막 백업 후 '+bDays()+'일이 지났어요. 재무에서 데이터를 내보내 두세요.');
   SM.snapTrend&&SM.snapTrend();SM.save();SM.badge();SM.sfx('done');
-  $('#dayBody').innerHTML='<p class="mut">'+t0+' 결산</p><dl class="money"><dt>새 주문</dt><dd>'+n+'건</dd><dt>결제 금액</dt><dd>'+won(sale)+'</dd><dt>나간 돈</dt><dd>−'+won(spend)+'</dd><dt>보낸 상자</dt><dd>'+shipped+'건</dd><dt class="em">보유 현금</dt><dd class="em">'+won(SM.cash())+'</dd></dl><h3 class="mt">'+SM.date(Date.now())+' 아침</h3><ul class="todo">'+ev.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  $('#dayBody').innerHTML='<p class="mut">'+t0+' 결산</p><dl class="money"><dt>새 주문</dt><dd>'+n+'건</dd><dt>결제 금액</dt><dd>'+won(sale)+'</dd><dt>나간 돈</dt><dd>−'+won(spend)+'</dd><dt>보낸 상자</dt><dd>'+shipped+'건</dd><dt class="em">보유 현금</dt><dd class="em">'+won(SM.cash())+'</dd></dl><h3 class="mt">다음 영업 전에</h3><ul class="todo">'+ev.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
   $('#dayModal').hidden=false;clock()}
+/* 마감한 뒤에는 영업 시작 전까지 그날에 머묾 (자정이 지나도 날짜가 넘어가지 않음) */
+SM.holdDay=function(){if(!cfg.closed||SM.day()===cfg.closed)return;var p=cfg.closed.split('-'),t=new Date(+p[0],p[1]-1,+p[2],23,59,0);window.SHOPCLOCK.add(t.getTime()-Date.now())};
+/* 마감한 다음 영업 시작: 다음 날 아침 9시로. 밤사이 일어난 일을 돌려줌 */
+SM.nextDay=function(){SM.holdDay();var d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now());delete cfg.closed;
+  var ev=[],dl=0;S().orders.forEach(function(o){if(o.ship&&o.ship.state==='shipping'){o.ship.state='delivered';o.ship.deliveredAt=Date.now();SM.makeReview(o);dl++}});if(dl)ev.push('배송 '+dl+'건 도착');
+  var arr=S().pos.filter(function(p){return p.status==='shipping'&&p.eta&&p.eta<=SM.day()});if(arr.length)ev.push('발주 '+arr.length+'건 도착 (발주·입고에서 입고 처리)');
+  SM.save();SM.badge();clock();return ev};
 $('#dayBtn').onclick=dayClose;$('#dayOk').onclick=function(){$('#dayModal').hidden=true;SM.go('dash')};
 function clock(){var d=new Date();$('#shopDate').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일'}clock();setInterval(clock,6e4);
 
@@ -185,7 +191,7 @@ SM.resetShop=function(){var s=S(),shift=window.SHOPCLOCK.shift(),stockCost=s.pro
   window.SHOPCLOCK.reset();try{sessionStorage.removeItem('scoopmarket-open')}catch(e){}
   var now=Date.now(),d=SM.day(),c=s.cfg;
   ['customers','orders','pos','posts','claims','archived'].forEach(function(k){s[k]=[]});s.trend={};s.ach={};
-  if(c.g&&c.g.ev&&c.g.ev.shipOld)c.ship=c.g.ev.shipOld;delete c.g;delete c.lvSeen;c.days=0;c.started=now;c.lastBackup=now;c.capital=START;c.backpayV=1;
+  if(c.g&&c.g.ev&&c.g.ev.shipOld)c.ship=c.g.ev.shipOld;delete c.g;delete c.lvSeen;delete c.closed;c.days=0;c.started=now;c.lastBackup=now;c.capital=START;c.backpayV=1;
   s.products.forEach(function(p){if(p.created>now)p.created=now});
   s.scoops.forEach(function(sc){delete sc.pityCount;if(sc.created>now)sc.created=now;if(sc.status==='on'&&sc.start&&sc.start>d)sc.start=d});
   s.ledger=[];SM.tx('capital',START,'초기 자본금');if(stockCost>0)SM.tx('purchase',-stockCost,'시작 재고 매입비');
