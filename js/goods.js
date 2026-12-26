@@ -104,7 +104,7 @@ var v=$('#v-draw'),top=document.createElement('div');top.className='draw-top';v.
 var SH=['star','round','flower','heart','drop'];
 function render(){var o=SM.order($('#drawOrder').value),kinds=SM.drawerKinds();
   var by={};kinds.forEach(function(k){var b=K[k].bead;(by[b]=by[b]||[]).push(K[k].n)});
-  var note=o?'<div class="note-card"><div class="nc-h"><span>#'+esc(String(o.id).slice(-5).toUpperCase())+'</span><span>'+esc(o.customer)+'</span></div><p class="nc-l">'+o.lines.map(function(l){return esc(l.name)+' '+l.count+'개'}).join(' + ')+'</p><p class="nc-l">+ 사은품 '+SM.total(o)+'개 + 가챠 1회</p><p class="nc-f">♡ '+esc(SM.matchText(o))+'</p>'+(SM.favColor(o)?'<p class="nc-l">좋아하는 색: '+SIM.COLN[SM.favColor(o)]+'</p>':'')+'</div>':'';
+  var note=o?'<div class="note-card"><div class="nc-h"><span>#'+esc(String(o.id).slice(-5).toUpperCase())+'</span><span>'+esc(o.customer)+'</span></div><p class="nc-l">'+o.lines.map(function(l){return esc(l.name)+' '+l.count+'개'}).join(' + ')+'</p><p class="nc-f">♡ '+esc(SM.matchText(o))+'</p>'+(SM.favColor(o)?'<p class="nc-l">좋아하는 색: '+SIM.COLN[SM.favColor(o)]+'</p>':'')+'</div>':'';
   top.innerHTML=note+'<details class="bead-board"'+(matchMedia('(max-width:760px)').matches?'':' open')+'><summary>구슬 안내판 · 구슬 하나 = 카테고리 하나</summary><ul>'+SM.liveBeads().map(function(b,i){return '<li><i class="bb-b sh-'+(b.shape||SH[i%SH.length])+'" style="--c:'+b.color+'"></i><div><b>'+esc(b.name)+'</b><small>'+esc(b.kind?'':(by[b.id]||[]).join(' · '))+'</small></div></li>'}).join('')+'</ul></details>'}
 var _d=SM.views.draw;SM.views.draw=function(){_d.apply(this,arguments);render()};
 $('#drawOrder').addEventListener('change',render);

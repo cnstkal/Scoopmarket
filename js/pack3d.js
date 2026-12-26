@@ -61,17 +61,12 @@ const CARDS=['고마워요','좋은 하루 보내요','최애가 많이 나왔�
 function noteTex(msg,name){const c=document.createElement('canvas');c.width=512;c.height=320;const x=c.getContext('2d');x.fillStyle='#FFFDF7';x.fillRect(0,0,512,320);x.strokeStyle='#F2C9D4';x.lineWidth=10;x.strokeRect(14,14,484,292);
   x.fillStyle='#8A6F9E';x.font='600 30px Pretendard,sans-serif';x.fillText((name||'')+' 님께',44,84);x.fillStyle='#3B3340';x.font='700 44px Pretendard,sans-serif';x.fillText(msg,44,170);x.fillStyle='#E58FA6';x.font='40px sans-serif';x.fillText('♡',430,270);x.fillStyle='#8A8290';x.font='500 24px Pretendard,sans-serif';x.fillText('scoop market',44,268);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-const gifts=new THREE.Group();gifts.visible=false;box.add(gifts);let giftKey='';
-function buildGifts(n,t,cap){const key=n+'|'+t+'|'+cap+'|'+B.w;if(key===giftKey)return;giftKey=key;gifts.clear();const col=['#F4A7B9','#F7D774','#A8DCCB','#9EC4EC'][t];
-  for(let i=0;i<Math.min(n,8);i++){const g=new THREE.Group();g.add(mesh(BOX(.28,.16,.28),M(col,{roughness:.5})));g.add(mesh(BOX(.3,.17,.07),M('#ffffff')));g.add(mesh(BOX(.07,.17,.3),M('#ffffff')));g.position.set(B.w/2-.3-(i%4)*.36,B.h-.3,-B.d/2+.3+Math.floor(i/4)*.36);g.rotation.y=(i%3-1)*.25;gifts.add(g)}
-  const cp=new THREE.Group(),half=(c,up)=>new THREE.Mesh(new THREE.SphereGeometry(.22,24,12,0,Math.PI*2,up?0:Math.PI/2,Math.PI/2),M(c,{roughness:.25,side:THREE.DoubleSide}));cp.add(half('#ffffff',true),half('#B7A2D8',false));cp.position.set(-B.w/2+.42,B.h-.2,B.d/2-.42);cp.rotation.z=.5;gifts.add(cp)}
 const decoCard=mesh(BOX(1.3,.01,.82),M('#ffffff'),false,true);decoCard.visible=false;box.add(decoCard);
 const seal=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.02,40),M('#F4A7B9',{roughness:.3}));seal.visible=false;box.add(seal);
 const ribbon=new THREE.Group();ribbon.visible=false;box.add(ribbon);
 const rM=M('#F4A7B9',{roughness:.45});[[B.w+.08,.025,.16],[.16,.025,B.d+.08]].forEach(s=>ribbon.add(mesh(BOX(...s),rM,false,false)));
 [-1,1].forEach(sg=>{const lp=new THREE.Mesh(new THREE.TorusGeometry(.17,.05,10,24),rM);lp.rotation.set(Math.PI/2,0,sg*.5);lp.scale.set(1.3,1,.7);lp.position.set(sg*.2,.06,0);ribbon.add(lp)});
-function showDeco(){const pk=O&&P(O),d=pk&&pk.deco,top=B.h+.11+.035;decoCard.visible=seal.visible=ribbon.visible=gifts.visible=false;if(!d)return;
-  if(d.gift!=null&&(pk.flaps||0)<4){buildGifts(SM.total(O),d.gift,pk.cap||0);gifts.visible=true}
+function showDeco(){const pk=O&&P(O),d=pk&&pk.deco,top=B.h+.11+.035;decoCard.visible=seal.visible=ribbon.visible=false;if(!d)return;
   if(d.card!=null&&(pk.flaps||0)<4){const ck=d.card+'|'+O.id;if(decoCard.userData.ck!==ck){decoCard.userData.ck=ck;decoCard.material=M('#ffffff',{map:noteTex(CARDS[d.card],O.customer)})}decoCard.position.set(-.3,B.h-.18,.15);decoCard.rotation.y=.12;decoCard.visible=true}
   if((pk.flaps||0)>=4){if(d.ribbon){rM.color.set(RIBBONS[d.ribbon]);ribbon.position.set(0,top-.02,0);ribbon.visible=true}if(d.seal!=null){seal.material.color.set(SEALS[d.seal]);seal.position.set(d.ribbon?.55:0,top+.012,B.d/2-.5);seal.visible=true}}}
 function labelTex(o){const cv=document.createElement('canvas');cv.width=320;cv.height=200;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,320,200);g.fillStyle='#A8DCCB';g.fillRect(0,0,320,34);
@@ -263,7 +258,7 @@ function closeFlap(){if(!P(O).deco){SM.toast('덮개를 닫기 전에 포장 꾸
   pk.flaps=(pk.flaps||0)+1;if(pk.flaps>=4){pk.step=4;itemsGrp.children.forEach(m=>{if(m.userData.u&&m.userData.u.where==='box')m.visible=false});fillGrp.visible=false;SM.sfx&&SM.sfx(P(O).deco.ribbon?'ribbon':'seal')}showDeco();SM.save();ui()}
 function tween(obj,k,to,ms,ease){const from=obj[k],t0=performance.now();ease=ease||(t=>1-Math.pow(1-t,3));anims.push(t=>{const p=Math.min(1,(t-t0)/ms);obj[k]=from+(to-from)*ease(p);return p>=1})}
 function all(){const u=SM.packUnits(O);return u.got>=u.need&&!P(O).placed.some(x=>x.where!=='box')}
-function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0)+SM.giftFee(O);if(!SM.pay('pack',fee,O.customer+' 님 포장재',O.id)){tween(box.position,'x',B.x,250);return}
+function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0);if(!SM.pay('pack',fee,O.customer+' 님 포장재',O.id)){tween(box.position,'x',B.x,250);return}
   tween(box.position,'x',B.x+9,600);tween(label.position,'x',B.x+9.6,600);pk.done=true;pk.doneAt=Date.now();SM.sfx&&SM.sfx('done');SM.save();SM.toast(SM.cash()<SM.S.cfg.ship?'배송비가 모자라 아직 못 보냈어요. 돈이 생기면 알아서 보내요.':O.customer+' 님 상자를 보냈어요. 곧 도착해요.');if(SM.cash()>=SM.S.cfg.ship)SM.shipOut(O);setTimeout(()=>{SM.views.pack()},900);ui()}
 
 /* ---------- 오른쪽 패널 ---------- */
@@ -301,14 +296,11 @@ function decoHtml(){const dd=decoPick;return '<div class="deco"><b>포장 꾸미
   '<div class="deco-row"><span>손편지</span>'+['없음',...CARDS].map((c,i)=>'<button data-dk="card" data-dv="'+(i-1)+'" class="'+(dd.card===i-1?'on':'')+'">'+c+'</button>').join('')+'</div>'+
   '<div class="deco-row"><span>씰 스티커</span><button data-dk="seal" data-dv="-1" class="'+(dd.seal===-1?'on':'')+'">없음</button>'+SEALS.map((c,i)=>'<button data-dk="seal" data-dv="'+i+'" class="sw '+(dd.seal===i?'on':'')+'" style="--c:'+c+'" aria-label="씰 '+(i+1)+'"></button>').join('')+'</div>'+
   '<div class="deco-row"><span>리본</span>'+RIBBONS.map((c,i)=>'<button data-dk="ribbon" data-dv="'+i+'" class="'+(c?'sw ':'')+(dd.ribbon===i?'on':'')+'"'+(c?' style="--c:'+c+'" aria-label="리본 '+i+'"':'')+'>'+(c?'':'없음')+'</button>').join('')+'</div>'+
-  '<div class="deco-row"><span>사은품</span>'+SM.GIFTS.map((c,i)=>'<button data-dk="gift" data-dv="'+i+'" class="'+((dd.gift||0)===i?'on':'')+'">'+c+'</button>').join('')+'<small class="mut">스쿱마다 1개, '+SM.total(O)+'개</small></div>'+
-  '<div class="deco-row"><span>가챠 1회</span>'+(P(O).cap==null?'<button data-s="cap" class="cap-b">캡슐 열기</button>':'<b class="cap-r">'+SM.CAPS[P(O).cap]+' 당첨!</b>')+'</div>'+
-  '<button class="btn primary" data-s="deco"'+(P(O).cap==null?' disabled':'')+'>이렇게 꾸미기</button></div>'}
+  '<button class="btn primary" data-s="deco">이렇게 꾸미기</button></div>'}
 let decoPick={card:0,seal:0,ribbon:1};
 $('#packSteps').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;decoPick[b.dataset.dk]=+b.dataset.dv;SM.sfx&&SM.sfx(b.dataset.dk==='card'?'card':b.dataset.dk==='seal'?'seal':'ribbon');ui()});
 $('#packSteps').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s||!O)return;const pk=P(O);
-  if(s==='cap'){if(pk.cap==null){pk.cap=SM.rint(0,SM.CAPS.length-1);SM.sfx&&SM.sfx('pop');setTimeout(()=>SM.sfx&&SM.sfx('bonus'),120);SM.toast('캡슐에서 '+SM.CAPS[pk.cap]+'이(가) 나왔어요!')}}
-  if(s==='deco'){if(pk.cap==null)return;pk.deco={gift:decoPick.gift||0,card:decoPick.card<0?null:decoPick.card,seal:decoPick.seal<0?null:decoPick.seal,ribbon:decoPick.ribbon||0};SM.toast('예쁘게 꾸몄어요. 이제 덮개를 닫아 주세요.');decoPick={card:SM.rint(0,3),seal:SM.rint(0,4),ribbon:SM.rint(1,4)}}
+  if(s==='deco'){pk.deco={card:decoPick.card<0?null:decoPick.card,seal:decoPick.seal<0?null:decoPick.seal,ribbon:decoPick.ribbon||0};SM.toast('예쁘게 꾸몄어요. 이제 덮개를 닫아 주세요.');decoPick={card:SM.rint(0,3),seal:SM.rint(0,4),ribbon:SM.rint(1,4)}}
   if(s==='check')pk.step=1;
   if(s==='tidy'){boxItems().forEach(m=>{tween(m.rotation,'y',Math.round(m.rotation.y/(Math.PI/2))*(Math.PI/2),300)});pk.step=3;pk.tidy=1}
   if(s==='send'){finish();return}
