@@ -305,3 +305,34 @@ html[data-grade="3"] body{background:linear-gradient(180deg,#FBF0D8 0,var(--lil-
  .pk-steps button,.pk-steps .btn{min-height:44px}
  #drawBtn{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;width:100%}
 }
+/* 구슬 접시 */
+.plate-m{position:fixed;inset:0;z-index:60;background:rgba(40,34,48,.38);display:grid;place-items:center;padding:16px}
+.plate-m[hidden]{display:none}
+.pl-in{background:var(--bg,#fff);border-radius:22px;width:min(460px,100%);max-height:94vh;overflow:auto;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(40,30,60,.25)}
+.pl-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.pl-h b{font-size:17px}.pl-h span{font-size:13px;color:var(--mut,#857c8c)}
+.pl-stage{position:relative;aspect-ratio:1;width:min(320px,100%);margin:4px auto 0}
+.pl-svg{width:100%;height:100%;display:block}
+.pl-cup{position:absolute;left:58%;top:-6%;width:34%;height:26%;background:linear-gradient(#fff,#EEF3F8);border:3px solid #DCE6EF;border-radius:10px 10px 40% 40%;transform-origin:20% 90%;animation:cupTip 1.1s ease-in-out forwards;z-index:2}
+@keyframes cupTip{0%{transform:translate(30%,-40%) rotate(0)}45%{transform:translate(0,0) rotate(-115deg)}80%{transform:translate(0,0) rotate(-115deg);opacity:1}100%{transform:translate(40%,-60%) rotate(-30deg);opacity:0}}
+.pl-beads{position:absolute;inset:0}
+.pl-bead{position:absolute;left:var(--x);top:var(--y);width:34px;height:34px;margin:-17px 0 0 -17px;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 32% 28%,#fff 0 12%,transparent 30%),var(--c);border-radius:50%;box-shadow:inset -4px -5px 8px rgba(0,0,0,.12),0 3px 5px rgba(60,40,80,.18);opacity:0;animation:beadIn .55s cubic-bezier(.3,1.5,.5,1) var(--d) forwards}
+@keyframes beadIn{0%{opacity:0;transform:translate(70px,-150px) rotate(0) scale(.7)}70%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(var(--r)) scale(1)}}
+.pl-bead.sh-star{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.pl-bead.sh-heart{clip-path:path('M17 31 C5 22 0 15 3 9 C6 3 13 3 17 9 C21 3 28 3 31 9 C34 15 29 22 17 31Z')}
+.pl-bead.sh-flower{border-radius:42% 58% 45% 55%/55% 45% 58% 42%}
+.pl-bead.sh-drop{border-radius:50% 50% 50% 0}.pl-bead.sh-cube{border-radius:8px}
+.pl-bead.pearl{background:radial-gradient(circle at 32% 28%,#fff 0 20%,#F4F1F8 45%,#DCD3E8)}
+.pl-bead:focus-visible{outline:3px solid var(--lilac,#B7A2D8);outline-offset:3px}
+.pl-bead.open{animation:none;opacity:1;transform:rotate(var(--r)) scale(1.08)}
+.pl-tag{position:absolute;transform:translate(-50%,-44px);pointer-events:none;z-index:3;white-space:nowrap;background:#fff;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;color:#3b3340;box-shadow:0 2px 6px rgba(0,0,0,.12);animation:tagIn .3s ease-out}
+@keyframes tagIn{from{opacity:0;margin-top:6px}to{opacity:1;margin-top:0}}
+.pl-hint{text-align:center;font-size:13.5px;color:var(--mut,#857c8c);margin:6px 0}
+.pl-list{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}.pl-list li{display:flex;gap:8px;align-items:center;font-size:14px}.pl-list li span{color:var(--mut,#857c8c);font-size:12.5px}
+.pl-in .row-end{display:flex;gap:8px;justify-content:flex-end}
+.pour-b{margin-left:auto;border:0;background:var(--lilac-l,#EEE7F7);color:#6E5A8E;font-weight:700;font-size:12.5px;padding:5px 10px;border-radius:999px;cursor:pointer}
+.cup-h{display:flex;align-items:center;gap:6px}
+/* 포장 꾸미기 */
+.deco{display:grid;gap:8px;margin-top:10px}.deco-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.deco-row span{width:64px;font-size:13px;font-weight:600}
+.deco-row button{border:1px solid var(--line,#e8e4ec);background:#fff;border-radius:999px;padding:6px 10px;font-size:12.5px;cursor:pointer;min-height:34px}
+.deco-row button.sw{width:34px;padding:0;background:var(--c)}.deco-row button.on{outline:2px solid #6E5A8E;outline-offset:1px;background-color:var(--mint-l,#E6F5EF)}.deco-row button.sw.on{background:var(--c)}
+@media (prefers-reduced-motion:reduce){.pl-bead,.pl-cup{animation:none;opacity:1}.pl-cup{display:none}}
