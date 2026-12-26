@@ -13,7 +13,7 @@ function rrShape(w,h,r){r=Math.min(r,w/2-.001,h/2-.001);const n=r<.03?2:r<.08?5:
   if(Math.hypot(P[0].x-P[P.length-1].x,P[0].y-P[P.length-1].y)<.004)P.pop();return new THREE.Shape(P)}
 const extr=(key,shape,d,b)=>geo('e'+key+'|'+d+'|'+b,()=>{b=Math.min(b,d/2-.001);const g=new THREE.ExtrudeGeometry(shape(),{depth:d-2*b,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:b>.04?6:2,curveSegments:14});g.translate(0,0,-(d-2*b)/2);return g});
 function kit(g){const add=(ge,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(ge,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=!m.transparent;o.receiveShadow=true;g.add(o);return o};
-  const t={spots:[],add,
+  const t={g,spots:[],add,
     slab:(w,h,d,r,m,x,y,z,b=.025)=>{b=Math.min(b,d/2-.001);/* 모서리를 둥글린 만큼 안쪽에서 시작해 겹치지 않게 */return add(geo('r'+[w,h,d,r,b],()=>{const g=new THREE.ExtrudeGeometry(rrShape(w-2*b,h-2*b,Math.max(r-b,.02)),{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:b>.04?7:2,curveSegments:14});g.translate(0,0,-(d-2*b)/2);return g}),m,x,y,z)},
     shape:(key,f,d,m,x,y,z,b=.025)=>add(extr(key,f,d,b),m,x,y,z),
     box:(w,h,d,m,...p)=>add(geo('b'+[w,h,d],()=>new THREE.BoxGeometry(w,h,d)),m,...p),
@@ -63,7 +63,6 @@ const M={
   badge:{flat:1,f(t,c){t.cyl(.5,.47,.06,METAL,0,0,-.03,PI/2);t.ball(.5,c.C,0,0,-.01,1,1,.13);t.round(.47,0,0,.056)}},
   grip:{flat:1,f(t,c){t.cyl(.36,.36,.05,W,0,0,-.22,PI/2);[.3,.24,.3,.24].forEach((r,i)=>t.cyl(r,i%2?.3:.24,.05,c.L,0,0,-.17+i*.05,PI/2));t.cyl(.5,.5,.06,c.C,0,0,.05,PI/2);t.round(.475,0,0,.082)}},
   mirror:{flat:1,f(t,c){t.cyl(.44,.44,.08,c.C,0,.16,0,PI/2);t.tor(.43,.035,c.D,0,.16,.02);t.cap(.07,.4,c.C,0,-.52,0);t.ball(.085,c.D,0,-.78,0);t.round(.405,0,.16,.043)}},
-  figure:{f(t,c){t.cyl(.46,.5,.34,c.C,0,.17,0);t.cyl(.47,.47,.03,c.D,0,.345,0);t.cyl(.15,.2,.24,c.L,0,.5,0);t.ball(.24,mat('#FBE6D6'),0,.8,.01,1.05,.95,.95);t.ball(.255,c.D,0,.85,-.04,1.05,.9,.95);[-1,1].forEach(s=>{t.ball(.09,c.D,s*.22,1,-.04);t.ball(.055,mat('#FBE6D6'),s*.2,.55,.04,.8,1.5,.8).rotation.z=s*.6;t.ball(.03,EYE,s*.09,.77,.222,1,1.4,.5);t.ball(.035,PINK,s*.14,.71,.2,1.2,.7,.4)});t.wrap(.46,.5,.32,.17,{th:1.9})}},
   camera:{flat:1,f(t,c){t.slab(1.05,.66,.3,.1,c.C,0,0,0,.04);t.box(1.055,.11,.302,c.D,0,.2,0);t.cyl(.24,.25,.1,DARK,.24,-.04,.19,PI/2);t.cyl(.2,.2,.08,METAL,.24,-.04,.26,PI/2);t.ball(.15,mat('#2E3440',{roughness:.1,metalness:.3}),.24,-.04,.28,1,1,.35);t.ball(.03,W,.19,.02,.33);t.slab(.2,.09,.04,.02,W,-.32,.2,.16);t.cyl(.07,.07,.06,PINK,-.34,.36,0);t.slab(.26,.1,.2,.03,c.D,.24,.35,0);t.pic(.5,.46,-.26,-.09,.153)}},
   digital:{flat:1,f(t,c){t.slab(.64,1.08,.12,.12,c.C,0,0,0,.035);t.slab(.54,.7,.02,.05,DARK,0,.13,.06,.006);t.pic(.52,.68,0,.13,.073,{r:.03});t.cyl(.12,.12,.02,W,0,-.37,.062,PI/2);t.cyl(.05,.05,.03,c.D,0,-.37,.064,PI/2);[.2,.05].forEach(y=>t.box(.02,.1,.05,c.D,.325,y,0))}},
   airpod:{flat:1,f(t,c){t.slab(.86,.78,.38,.3,c.C,0,0,0,.14);t.box(.865,.014,.385,c.D,0,.14,0);t.ball(.02,mat('#8FE3A8',{emissive:'#4FC777'}),0,.09,.19);t.box(.2,.09,.03,METAL,0,.14,-.19);t.tor(.07,.02,METAL,.47,.2,0,0,PI/2);t.pic(.66,.46,0,-.1,.193)}},
@@ -175,7 +174,61 @@ const NAME=[[/신분증|사원증/,'idcard'],[/인형\s*카드/,'cardbear'],[/�
 /* 이름으로 못 고르는 새 카테고리의 기본 모형 */
 const BYKIND={stationery:'pen',watch:'watch',umbrella:'umbrella',table:'table',toy:'cube',bath:'rinse',sleep:'eyemask',shoes:'sneaker',electronics:'speaker',dish:'bowl'};
 const nameHit=n=>{const h=n&&NAME.find(b=>b[0].test(n));return h&&h[1]};
-export function typeOf(p){return nameHit(p.name)||BYKIND[p.kind]||modelType(p.kind)}
+export function typeOf(p){const k=nameHit(p.name)||BYKIND[p.kind]||modelType(p.kind);return k==='figure'?figType(p):k}
+
+/* ---------- 피규어: 캐릭터 생김새 × 자세를 짝지어 만듦 (종류 이름은 fig|캐릭터|자세) ---------- */
+const sub=(t,x,y,z,s=1,rx=0,ry=0,rz=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.set(rx,ry,rz);g.scale.setScalar(s);t.g.add(g);return kit(g)};
+const bow=(t,m,x,y,z,s=1,rz=0)=>{const b=sub(t,x,y,z,s,0,0,rz);[-1,1].forEach(q=>b.ball(.085,m,q*.085,0,0,1.05,.85,.55));b.ball(.04,m,0,0,.03)};
+const horn=(t,m,x,y,z,a,h,rz)=>t.cyl(.012,a,h,m,x,y,z,0,0,rz);
+/* b: 몸 색, w: 옷 색, head: 머리(중심이 원점) */
+const hood=(t,m)=>{t.ball(.3,m,0,.01,-.03,1.12,1,.98);t.ball(.27,W,0,-.06,.1,1.04,.74,.78)};
+const FIG={
+  kitty:{b:'#FFFFFF',w:'#F7A9C4',g:'#BFE3D2',f(t){t.ball(.3,W,0,0,0,1.2,.94,.95);[-1,1].forEach(s=>{horn(t,W,s*.22,.25,0,.11,.2,-s*.4);[-.03,.03].forEach(y=>t.box(.12,.01,.01,EYE,s*.33,-.04+y*1.3,.15,0,s*.6,s*y*4))});t.ball(.03,mat('#F6CF4F'),0,-.06,.285,1.3,.9,.5);bow(t,mat('#EF7FA2'),.21,.24,.1,1.1,-.35)},ez:.27,ey:0,ex:.17},
+  kuromi:{b:'#FFFFFF',w:'#7B68B8',g:'#C3B4EA',f(t){const P=mat('#6A58A6');hood(t,P);[-1,1].forEach(s=>{horn(t,P,s*.27,.33,-.03,.13,.36,-s*.45);t.ball(.04,P,s*.35,.5,-.03);bow(t,mat('#F3A6C6'),s*.24,.23,.09,.5,-s*.45)});t.ball(.055,mat('#F3A6C6'),0,.185,.245,1.1,.9,.45);[-1,1].forEach(s=>t.ball(.012,EYE,s*.022,.185,.272))},ez:.3,ey:-.05,ex:.12},
+  melody:{b:'#FFFFFF',w:'#F6A8BE',g:'#F9CBDD',f(t){const P=mat('#F39DB6');hood(t,P);t.cap(.085,.24,P,-.17,.38,-.03,0,0,.15);t.cap(.085,.14,P,.17,.33,-.03,0,0,-.2);t.cap(.08,.13,P,.29,.36,.02,0,0,.55);bow(t,mat('#FFF3C4'),-.2,.22,.14,.8,.35);t.ball(.022,mat('#F6CF4F'),0,-.09,.312,1.2,.9,.5)},ez:.3,ey:-.05,ex:.13},
+  cinna:{b:'#FFFFFF',w:'#A9D3F2',g:'#BEE3F8',f(t){t.ball(.3,W,0,0,0,1.16,.9,.95);[-1,1].forEach(s=>t.cap(.095,.32,W,s*.48,.1,-.02,0,0,PI/2+s*.22))},ez:.27,ey:-.02,ex:.15,eye:'#5AA7DD',ck:1},
+  purin:{b:'#FBE08A',w:'#F2B441',g:'#F6E6A8',f(t){const P=mat('#FBE08A'),B=mat('#8A5636');t.ball(.3,P,0,0,0,1.16,.95,.95);[-1,1].forEach(s=>t.cap(.08,.16,P,s*.36,-.02,0,0,0,s*.4));t.ball(.19,B,0,.26,-.01,1.1,.38,1.1);t.ball(.025,B,0,.345,-.01);t.ball(.03,B,0,-.07,.285,1.3,.85,.5)},ez:.27,ey:0,ex:.14},
+  pocha:{b:'#FFFFFF',w:'#9CCBEF',g:'#BDEBD9',f(t){const K=mat('#3E4148');t.ball(.3,W,0,0,0,1.05,1.02,.95);t.cap(.075,.2,K,-.32,.13,0,0,0,-.75);t.cap(.075,.2,K,.33,.08,0,0,0,.45);t.ball(.04,K,0,-.05,.29,1.3,.9,.6)},ez:.275,ey:.03,ex:.12},
+  chii:{b:'#FFFFFF',w:'#F7C6D4',g:'#FBDDE6',f(t){t.ball(.3,W,0,0,0,1.15,.95,.95);[-1,1].forEach(s=>t.ball(.08,W,s*.23,.25,0,1,1,.7))},ez:.27,ey:0,ex:.13,ck:1},
+  hachi:{b:'#FFFFFF',w:'#A9C8EE',g:'#C9DDF6',f(t){const B=mat('#7FA6D9');t.ball(.3,W,0,-.01,.015,1.15,.95,.95);t.ball(.3,B,0,.035,-.035,1.16,.95,.93);[-1,1].forEach(s=>horn(t,B,s*.22,.27,-.03,.1,.2,-s*.35))},ez:.285,ey:-.01,ex:.13,ck:1},
+  usagi:{b:'#FBE7A6',w:'#F6B7C4',g:'#FDF0C8',f(t){const Y=mat('#FBE7A6');t.ball(.3,Y,0,0,0,1.12,.95,.95);[-1,1].forEach(s=>{t.cap(.065,.28,Y,s*.13,.4,-.02,0,0,-s*.1);t.cap(.03,.2,PINK,s*.13,.4,.035,0,0,-s*.1)})},ez:.27,ey:0,ex:.13,ck:1},
+  bear:{f(t,c){t.ball(.3,c.L,0,0,0,1.14,.95,.95);[-1,1].forEach(s=>{t.ball(.1,c.L,s*.25,.24,0,1,1,.7);t.ball(.06,c.C,s*.25,.24,.05,1,1,.5)});t.ball(.09,W,0,-.08,.24,1.2,.85,.6);t.ball(.028,EYE,0,-.05,.298)},ez:.27,ey:.02,ex:.13},
+  bunny:{f(t,c){t.ball(.3,W,0,0,0,1.12,.95,.95);[-1,1].forEach(s=>{t.cap(.07,.24,W,s*.14,.38,-.02,0,0,-s*.12);t.cap(.032,.17,c.C,s*.14,.38,.04,0,0,-s*.12)});t.ball(.02,PINK,0,-.05,.285)},ez:.27,ey:0,ex:.13,ck:1},
+  cat:{f(t,c){t.ball(.3,c.L,0,0,0,1.18,.92,.95);[-1,1].forEach(s=>horn(t,c.L,s*.22,.25,0,.11,.22,-s*.35));t.ball(.02,PINK,0,-.05,.285);bow(t,c.D,0,-.29,.17,.7)},ez:.27,ey:0,ex:.14}};
+const FCH=[[/헬로\s*키티|키티/,'kitty'],[/쿠로미/,'kuromi'],[/마이\s*멜로디|멜로디|마멜/,'melody'],[/시나모롤|시나모/,'cinna'],[/폼폼푸린|푸린/,'purin'],[/포차코/,'pocha'],[/하치와레/,'hachi'],[/우사기/,'usagi'],[/치이카와/,'chii']];
+/* 몸 하나: arm 팔 각도, sit 앉기, coat 우비 */
+function toy(t,ch,c,o={}){const F=FIG[ch],B=F.b?mat(F.b):c.L,Q=F.w?mat(F.w):c.C,a=o.arm||[.6,.6];
+  if(o.coat){t.cyl(.15,.27,.34,Q,0,.3,0);t.tor(.265,.016,W,0,.135,0,PI/2);[.36,.25].forEach((y,i)=>t.ball(.022,W,0,y,.19+i*.045));bow(t,W,0,.43,.17,.55)}else{t.ball(.2,B,0,.28,0,1,1.05,.9);t.ball(.205,Q,0,.33,0,1.02,.78,.94)}
+  [-1,1].forEach((s,i)=>{const r=a[i],l=t.cap(.058,.13,o.coat?Q:B,s*(.2+Math.sin(r)*.07),.4-Math.cos(r)*.07,.04,0,0,s*r);if(o.coat)t.ball(.056,B,s*(.2+Math.sin(r)*.18),.4-Math.cos(r)*.18,.04);
+    if(o.sit)t.cap(.075,.12,B,s*.13,.14,.2,PI/2-.15);else t.cap(.075,.05,B,s*.1,.1,.02)});
+  const h=sub(t,0,.74,0,1.06,0,0,o.tilt||0);F.f(h,c);const E=F.eye?mat(F.eye,{roughness:.3}):EYE;
+  [-1,1].forEach(s=>{h.ball(.034,E,s*F.ex,F.ey,F.ez,1,1.45,.5);h.ball(.011,W,s*F.ex+.01,F.ey+.02,F.ez+.017);if(F.ck||ch==='melody'||ch==='kitty')h.ball(.032,PINK,s*(F.ex+.08),F.ey-.075,F.ez-.03,1.25,.75,.5)})}
+const glow=F=>mat(F.g||'#CFE8F6',{transparent:true,opacity:.6,roughness:.1,emissive:F.g||'#CFE8F6',emissiveIntensity:.25});
+/* 받침 앞 작은 사진 표 */
+const tag=(t,x,y,z,r=.13)=>{t.cyl(r+.02,r+.02,.03,W,x,y,z,PI/2);t.round(r,x,y,z+.018)};
+const POSE={
+  rain(t,c,ch){t.cyl(.5,.52,.07,mat('#C9D2DC'),0,.035,0);t.ball(.4,mat('#9CCDEB',{roughness:.08}),.03,.07,.06,1,.05,.85);
+    if(ch==='kuromi'||ch==='pocha'){const m=mat(ch==='pocha'?'#F6D365':'#8E7CC8');toy(sub(t,-.06,.06,0),ch,c,{coat:1,arm:[.7,.5],tilt:.06});const u=sub(t,.37,.33,.1,1,0,0,.12);u.cyl(.075,.012,.34,m,0,0,0);u.cap(.014,.4,W,0,.1,0);u.tor(.04,.014,W,.04,.32,0,0,0,0,PI)}
+    else{toy(sub(t,.02,.06,0),ch,c,{coat:1,arm:[2.3,.7],tilt:-.06});const u=sub(t,-.3,.72,.06,1,0,0,.1),m=ch==='melody'?W:c.C;u.cap(.016,.82,mat('#8CCB86'),0,.12,0);for(let i=0;i<8;i++){const a=i/8*PI*2;u.ball(.17,i%2?m:c.L,Math.cos(a)*.25,.6,Math.sin(a)*.25,1.1,.28,1.1)}u.ball(.16,ch==='melody'?mat('#F6CF4F'):m,0,.63,0,1,.45,1)}
+    tag(t,.3,.15,.42,.12)},
+  nature(t,c,ch){const G=glow(FIG[ch]);[[-.25,.1,0,.2],[.22,.1,.05,.21],[0,.13,-.12,.24],[-.02,.08,.2,.18]].forEach(a=>t.ball(a[3],W,a[0],a[1],a[2],1.1,.65,1));
+    t.tube('fig-swirl',[[.12,.1,-.1],[.4,.32,-.2],[.2,.62,-.36],[-.3,.8,-.36],[-.55,1.15,-.25],[-.38,1.55,-.12],[-.05,1.6,0],[.02,1.46,.02]],.075,G);t.ball(.035,GOLD,.02,1.41,.02);
+    toy(sub(t,0,.28,.06,.92,0,0,ch==='purin'?-.15:.06),ch,c,{sit:ch!=='pocha',arm:ch==='cinna'?[1.5,1.5]:[.35,.35]});
+    if(ch==='kitty'||ch==='purin'){const m=mat(ch==='kitty'?'#E9695F':'#F0A63A');t.cyl(.11,.085,.17,m,0,.53,.3);t.tor(.1,.012,W,0,.62,.3)}
+    else if(ch==='kuromi'){t.cap(.022,.7,mat('#A9764B'),0,.4,.1,0,0,PI/2-.12);t.ball(.11,mat('#F6D365'),.42,.36,.1,1.4,.9,.9)}
+    else if(ch==='pocha')t.cyl(.3,.3,.045,mat('#F6E27A'),0,.3,.08);
+    tag(t,-.02,.13,.36,.12)},
+  surf(t,c,ch){const S=mat('#8FD0EC',{roughness:.15});t.cyl(.46,.5,.08,S,0,.04,0);[[-.3,.13,.05],[0,.17,-.05],[.27,.12,.02]].forEach(([x,y,z])=>t.ball(.17,S,x,y,z,1.1,.9,1));[-.36,-.1,.2].forEach((x,i)=>t.ball(.05,W,x,.27-i*.02,.12));
+    const b=sub(t,0,.33,0,1,0,.25,.13);b.ball(.52,mat('#F9B9CB'),0,0,0,1.15,.07,.45);b.ball(.52,W,0,.012,0,.95,.062,.3);toy(sub(b,0,-.02,-.02),ch,c,{sit:1,arm:[.9,1.3]});tag(t,.02,.16,.42,.13)},
+  stand(t,c,ch){t.cyl(.42,.45,.13,c.C,0,.065,0);t.cyl(.43,.43,.025,c.D,0,.135,0);toy(sub(t,0,.13,0),ch,c,{arm:[.5,2.5],tilt:.08});tag(t,0,.14,.43,.13)},
+  sit(t,c,ch){t.ball(.42,c.C,0,.13,0,1.15,.34,1);t.tor(.46,.022,c.D,0,.13,0,PI/2);[-1,1].forEach(s=>t.ball(.045,GOLD,s*.49,.13,0));toy(sub(t,0,.17,0),ch,c,{sit:1,arm:[.4,.4],tilt:-.07});t.ball(.1,PINK,-.05,.47,.24,.8,.8,.5);t.ball(.1,PINK,.05,.47,.24,.8,.8,.5);tag(t,.32,.17,.38,.12)},
+  cheer(t,c,ch){t.shape('fstar',()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.34:.58,a=i/10*PI*2-PI/2;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}s.closePath();return s},.13,c.C,0,.065,0,.03).rotation.x=PI/2;toy(sub(t,0,.12,0),ch,c,{arm:[2.6,2.6]});tag(t,0,.17,.4,.13)},
+  dome(t,c,ch){t.cyl(.5,.54,.14,c.D,0,.07,0);t.tor(.49,.025,GOLD,0,.14,0,PI/2);toy(sub(t,0,.14,0,/kuromi|melody|usagi|bunny/.test(ch)?.6:.7),ch,c,{arm:[.8,.8],tilt:.06});t.add(geo('fdome',()=>new THREE.SphereGeometry(.47,36,20,0,PI*2,0,PI/2)),mat('#EAF4FB',{transparent:true,opacity:.22,roughness:.05,depthWrite:false}),0,.52,0);t.add(geo('fdome2',()=>new THREE.CylinderGeometry(.47,.47,.38,36,1,true)),mat('#EAF4FB',{transparent:true,opacity:.22,roughness:.05,depthWrite:false}),0,.33,0);[[-.3,.15],[.3,.1],[-.2,-.25]].forEach(([x,z],i)=>t.ball(.05,i%2?PINK:W,x,.18,z));tag(t,0,.15,.53,.13)}};
+const FK=.62;/* 피규어는 다른 상품 옆에서 튀지 않게 작게 */
+Object.keys(FIG).forEach(ch=>Object.keys(POSE).forEach(ps=>{M['fig|'+ch+'|'+ps]={k:FK,f(t,c){POSE[ps](t,c,ch)}}}));
+const hash=s=>{let h=7;for(const x of String(s||''))h=(h*31+x.charCodeAt(0))>>>0;return h};
+function figType(p){const n=(p.name||'')+' '+(p.char||''),h=hash(p.id||p.name),a=FCH.find(b=>b[0].test(p.name||''))||FCH.find(b=>b[0].test(p.char||'')),ch=a?a[1]:['bear','bunny','cat'][h%3];
+  const ps=/비\s*오는|우비|우산|레인/.test(n)?'rain':/정령|발광|자연|요정/.test(n)?'nature':/휴일|서핑|바다|여름|해변/.test(n)?'surf':/스노우볼|돔|유리/.test(n)?'dome':['stand','sit','cheer','dome'][(h>>>3)%4];return 'fig|'+ch+'|'+ps}
 
 /* ---------- 사진 ---------- */
 const texCache={};
