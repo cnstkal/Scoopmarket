@@ -19,11 +19,14 @@ var hasCos=S().kindsCustom.some(function(c){return c.n==='화장품'});
 if(!hasCos)addKind('cosmetic',['화장품','생활 잡화','green','s',2000,6000,'box','cosmetic']);
 var hasBlanket=S().kindsCustom.some(function(c){return c.n==='담요'});
 if(!hasBlanket)addKind('blanket',['담요','생활 잡화','purple','l',4000,11000,'soft','blanket']);
-var DEF=['plush','plushkey','pouch','cushion','pencilcase','bag','backpack','wallet','pen','note','memo','sticker','tape','fileholder','key','badge','clip','hairband','bracelet','cup','tumbler','plate','lunchbox','mirror','lamp','figure','acryl','mousepad','phonecase','pcard','randombox','postcard','poster','cosmetic','blanket'];
+var hasKeycap=S().kindsCustom.some(function(c){return c.n==='키캡'});
+if(!hasKeycap)addKind('keycap',['키캡','캐릭터 굿즈','blue','s',1500,4500,'small','keycap']);
+var DEF=['plush','plushkey','pouch','cushion','pencilcase','bag','backpack','wallet','pen','note','memo','sticker','tape','fileholder','key','badge','clip','hairband','bracelet','cup','tumbler','plate','lunchbox','mirror','lamp','figure','acryl','mousepad','phonecase','pcard','randombox','postcard','poster','cosmetic','blanket','keycap'];
 if(!cfg.drawers)cfg.drawers=DEF.slice();
 /* 이미 쓰던 가게에도 화장품 서랍을 한 번만 추가 */
 if(!cfg.cosmeticV&&K.cosmetic){if(cfg.drawers.indexOf('cosmetic')<0)cfg.drawers.push('cosmetic');cfg.cosmeticV=1;SM.save()}
 if(!cfg.blanketV&&K.blanket){if(cfg.drawers.indexOf('blanket')<0)cfg.drawers.push('blanket');cfg.blanketV=1;SM.save()}
+if(!cfg.keycapV&&K.keycap){if(cfg.drawers.indexOf('keycap')<0)cfg.drawers.push('keycap');cfg.keycapV=1;SM.save()}
 /* 카테고리 합치기: 목걸이·반지 → 악세사리(팔찌 자리), 수저 → 식기(그릇 자리) */
 var MERGE={necklace:'bracelet',ring:'bracelet',spoon:'plate'};
 if(!cfg.mergeV){
@@ -123,7 +126,7 @@ if(!cfg.beadKind){
   var legacy=S().beads.filter(function(b){return b.legacy}),fresh=S().beads.filter(function(b){return !b.legacy});S().beads=fresh.concat(legacy);
   cfg.beadKind=1;SM.save()}
 else S().beads.forEach(function(b){if(b.kind&&K[b.kind])K[b.kind].bead=b.id});
-['cosmetic','blanket'].forEach(function(k){if(K[k]&&!SM.bead('k_'+k)){SM.kindBead(k);SM.save()}});
+['cosmetic','blanket','keycap'].forEach(function(k){if(K[k]&&!SM.bead('k_'+k)){SM.kindBead(k);SM.save()}});
 ['bracelet','plate'].forEach(function(k){if(S().products.some(function(p){return p.kind===k})&&!SM.bead('k_'+k)){SM.kindBead(k);SM.save()}});
 /* 새로 만든 카테고리에도 구슬이 생김 */
 var _push=S().kindsCustom.push;
@@ -173,7 +176,7 @@ var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Dat
 
 /* 상품명을 읽고 카테고리 자동 선택 (예: '시사 미니 파우치' → 파우치). 뒤에 나오는 말, 같으면 긴 말이 우선 */
 (function(){var f=window.SM.$('#regForm'),K=SIM.KINDS,norm=function(s){return s.replace(/[\s·]/g,'')};
-var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',폰케이스:'phonecase',케이스:'phonecase',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리띠:'헤어밴드',토트:'미니 토트백',슬리퍼:'실내화·슬리퍼',실내화:'실내화·슬리퍼',수납함:'미니 수납함',숟가락:'plate',젓가락:'plate',접시:'plate',그릇:'plate',수저:'plate',포크:'plate',식기:'plate',목걸이:'bracelet',반지:'bracelet',팔찌:'bracelet',악세사리:'bracelet',액세서리:'bracelet',악세서리:'bracelet',무드램프:'lamp',담요:'담요',블랭킷:'담요',블랑켓:'담요',무릎담요:'담요'};
+var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',폰케이스:'phonecase',케이스:'phonecase',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리띠:'헤어밴드',토트:'미니 토트백',슬리퍼:'실내화·슬리퍼',실내화:'실내화·슬리퍼',수납함:'미니 수납함',숟가락:'plate',젓가락:'plate',접시:'plate',그릇:'plate',수저:'plate',포크:'plate',식기:'plate',목걸이:'bracelet',반지:'bracelet',팔찌:'bracelet',악세사리:'bracelet',액세서리:'bracelet',악세서리:'bracelet',무드램프:'lamp',담요:'담요',블랭킷:'담요',블랑켓:'담요',무릎담요:'담요',키캡:'키캡'};
 /* 화장품 낱말: 하나라도 이름에 들어가면 화장품 ('립 파우치'처럼 뒤에 다른 상품 말이 오면 그쪽이 우선) */
 '화장품 코스메틱 뷰티템 립스틱 립틴트 틴트 립밤 립글로스 글로스 립오일 립라이너 립펜슬 립마스크 파운데이션 파데 쿠션팩트 에어쿠션 커버쿠션 파우더 파우더팩트 컨실러 프라이머 선크림 선스틱 선쿠션 비비크림 톤업크림 블러셔 치크 쉐딩 섀도우 섀도 쉐도우 아이라이너 펜라이너 아이펜슬 마스카라 아이브로우 아이브로우펜슬 눈썹펜슬 속눈썹 뷰러 스킨 토너 토너패드 로션 에센스 세럼 앰플 수분크림 영양크림 보습크림 재생크림 아이크림 핸드크림 풋크림 바디크림 바디로션 바디워시 바디미스트 미스트 마스크팩 수면팩 아이패치 클렌징 클렌저 폼클렌징 리무버 화장솜 퍼프 메이크업브러시 메이크업브러쉬 매니큐어 네일 네일팁 네일스티커 향수 퍼퓸 샴푸 린스 트리트먼트 헤어오일 헤어에센스 헤어왁스 페이스오일'.split(' ').forEach(function(w){ALIAS[w]='화장품'});
 function find(name){var t=norm(name),best=null,keys=[].map.call(f.kind.options,function(o){return o.value});

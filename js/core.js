@@ -101,6 +101,7 @@ var ART={
   cup:'<path d="M22 24h30v34a6 6 0 0 1-6 6H28a6 6 0 0 1-6-6z" fill="C" '+L+'/><path d="M52 32h6a6 6 0 0 1 0 14h-6" '+L+'/>',
   plush:'<circle cx="26" cy="26" r="8" fill="C" '+L+'/><circle cx="54" cy="26" r="8" fill="C" '+L+'/><ellipse cx="40" cy="46" rx="22" ry="20" fill="C" '+L+'/><circle cx="33" cy="44" r="2.2" fill="#3A3D45"/><circle cx="47" cy="44" r="2.2" fill="#3A3D45"/><path d="M37 51q3 3 6 0" '+L+'/>',
   blanket:'<rect x="14" y="22" width="52" height="40" rx="6" fill="C" '+L+'/><path d="M14 36h52" '+L+'/><path d="M26 36v26M40 36v26M54 36v26" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M20 62v7M30 62v7M40 62v7M50 62v7M60 62v7" '+L+'/>',
+  keycap:'<path d="M14 62l8-36a6 6 0 0 1 6-5h24a6 6 0 0 1 6 5l8 36a4 4 0 0 1-4 5H18a4 4 0 0 1-4-5z" fill="C" '+L+'/><rect x="26" y="26" width="28" height="28" rx="7" fill="#fff" opacity=".55" '+L+'/>',
   cosmetic:'<path d="M20 36V22l14-10v24z" fill="C" '+L+'/><path d="M18 36h18v10H18z" fill="#fff" '+L+'/><path d="M16 46h22v22H16z" fill="C" '+L+'/><circle cx="56" cy="54" r="13" fill="C" '+L+'/><circle cx="56" cy="54" r="7" fill="#fff" opacity=".55"/>',
   bag:'<path d="M18 30h44l-3 36H21z" fill="C" '+L+'/><path d="M30 30v-6a10 10 0 0 1 20 0v6" '+L+'/>'
 };
