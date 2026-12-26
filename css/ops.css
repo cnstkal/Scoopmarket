@@ -376,3 +376,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .re-l .re-b .btn{white-space:nowrap}
 .btn.danger{background:#FBE9E8;color:#B3261E}html[data-theme=dark] .btn.danger{background:#4A2523;color:#FFB4AB}
 .drw-dock[hidden]{display:none}#openBtn{font-variant-numeric:tabular-nums}@media (max-width:720px){.top-in{flex-wrap:nowrap}.top-r{flex:none}.top-r .btn{padding-left:10px;padding-right:10px;white-space:nowrap}}
+/* 포장: 손님 메모 · 상품 고르기 */
+.pk-memo{background:var(--lil-l);border-radius:14px;padding:12px 16px;margin:-6px 0 16px}.pk-memo[hidden]{display:none}
+.pk-memo b{font-size:13px;color:var(--mut)}.pk-memo p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.pk-memo .tags{margin-top:8px}
+.dt-i small{display:block;font-size:12px;color:var(--mut)}.dt-i em.no{background:#FBE9E8;color:#B3261E}
+.dt-n{padding:6px 0 2px;font-size:14px}.dt-n p{margin:0 0 8px}

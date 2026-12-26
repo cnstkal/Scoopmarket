@@ -13,7 +13,7 @@ function fillCup(o){if(!SM.SC3)return;var m={};(o?o.lines:[]).forEach(function(l
 SM.views.draw=function(){
   if(hold){hold=null;busy=false}/* 푸다 말고 나갔다 오면 결과는 이미 저장돼 있음 */
   var s=$('#drawOrder'),os=SM.S.orders.filter(drawable).sort(function(a,b){return (SM.done(a)>=SM.total(a))-(SM.done(b)>=SM.total(b))||b.created-a.created}),want=running||SM.opt.id||s.value;
-  s.innerHTML=os.length?os.map(function(o){return '<option value="'+o.id+'">'+esc(o.customer)+' · '+o.lines.map(function(l){return esc(l.name)+' '+l.count}).join(', ')+(SM.done(o)>=SM.total(o)?' (완료)':'')+'</option>'}).join(''):'<option value="">구성이 끝난 주문이 없어요</option>';
+  s.innerHTML=os.length?os.map(function(o){return '<option value="'+o.id+'">'+esc(o.customer)+' · '+o.lines.map(function(l){return esc(l.name)+' '+l.count}).join(', ')+(SM.done(o)>=SM.total(o)?' (완료)':'')+'</option>'}).join(''):'<option value="">뽑을 주문이 없어요</option>';
   var p=os.filter(function(o){return o.id===want})[0]||os[0];if(p)s.value=p.id;sel=null;state();
 };
 $('#drawOrder').onchange=function(){sel=null;state()};
@@ -21,7 +21,8 @@ function setBusy(b){busy=b;$('#drawOrder').disabled=b}
 
 function state(){
   var o=cur(),btn=$('#drawBtn');
-  if(!o){$('#drawInfo').innerHTML='주문 관리에서 주문의 스쿱 구성을 확인하면 여기서 추첨할 수 있어요.';$('#drawReq').hidden=true;btn.disabled=true;btn.textContent='스쿱 푸기';$('#tray').innerHTML='';$('#trayHead').innerHTML='';$('#doneSum').hidden=true;if(!busy)fillCup(null);return}
+  if(!o){$('#drawInfo').innerHTML='주문이 들어오면 여기서 바로 스쿱을 뽑을 수 있어요.';$('#drawReq').hidden=true;btn.disabled=true;btn.textContent='스쿱 푸기';$('#tray').innerHTML='';$('#trayHead').innerHTML='';$('#doneSum').hidden=true;if(!busy)fillCup(null);return}
+  if(!SM.done(o))SM.freshCand(o);
   var left=SM.total(o)-SM.done(o),c=SM.cust(o.custId);
   if(o.request){$('#drawReq').hidden=false;$('#drawReq').innerHTML='<q>'+esc(o.request)+'</q>'+(c?'<small class="by">'+esc(c.nick)+'</small>':'')}else $('#drawReq').hidden=true;
   $('#drawInfo').innerHTML='<table class="tbl lines"><thead><tr><th>스쿱</th><th class="n">개수</th><th class="n">구슬</th><th class="n">하나 더!</th><th>컵 안 구슬</th></tr></thead><tbody>'+o.lines.map(function(l){var el=SM.eligible(l);
@@ -34,7 +35,7 @@ function state(){
 function cupEl(o,u,n){var el=document.createElement('div');el.className='cup'+(u.r?'':' empty')+(sel===n?' on':'');el.dataset.n=n;
   var r=u.r,cost=r?SM.scoopCost(r)+(r.pack||0):0;
   el.innerHTML='<div class="cup-h"><b>'+esc(u.l.name)+'</b><span>'+(u.l.count>1?(u.i+1)+'번째':'')+'</span></div><div class="tub"><div class="tub-beads"></div></div><ol class="cup-items"></ol>'+
-    (r?'<div class="cup-f"><span>원가 '+won(cost)+'</span><b>수익 '+won(r.price-cost)+'</b></div>':'<div class="cup-f mut">아직 안 펐어요</div>');
+    (r?'<div class="cup-f"><span>'+(r.items.some(function(x){return x.open})?'예상 ':'')+'원가 '+won(cost)+'</span><b>수익 '+won(r.price-cost)+'</b></div>':'<div class="cup-f mut">아직 안 펐어요</div>');
   if(r)r.seq.forEach(function(e){addTo(el,r,e,false)});return el}
 function addTo(el,r,e,anim){var tb=el.querySelector('.tub-beads'),b=document.createElement('i');
   if(e.t==='bonus'){b.className='tb pearl';b.textContent='+1';b.title=e.lost?'하나 더! (한도 도달)':'하나 더!'}else{var x=r.items[e.i],bd=SM.bead(x.bead)||{color:'#ccc'};b.className='tb';b.style.setProperty('--bc',bd.color);
@@ -42,7 +43,7 @@ function addTo(el,r,e,anim){var tb=el.querySelector('.tub-beads'),b=document.cre
     li.innerHTML=SM.pic(p)+'<span><b>'+esc(x.name)+'</b><small>'+x.qty+'개'+(x.bonus?' · 하나 더!':'')+'</small></span>';el.querySelector('.cup-items').appendChild(li)}
   if(anim)b.classList.add('in');tb.appendChild(b)}
 function cups(o,anim){var t=$('#tray');t.innerHTML='';var us=SM.units(o);
-  $('#trayHead').innerHTML='<h3>스쿱 '+us.length+'개</h3><span>'+(SM.done(o)?'통을 누르면 구슬과 원가를 자세히 볼 수 있어요':'스쿱을 푸면 나온 상품이 여기에 적혀요')+'</span>';
+  $('#trayHead').innerHTML='<h3>스쿱 '+us.length+'개</h3><span>'+(SM.done(o)?'통을 누르면 구슬과 원가를 자세히 볼 수 있어요':'스쿱을 푸면 나온 카테고리가 여기에 적혀요')+'</span>';
   us.forEach(function(u,n){t.appendChild(cupEl(o,u,n))});
   if(sel==null&&SM.done(o))sel=us.map(function(u){return !!u.r}).lastIndexOf(true);
   if(sel!=null&&us[sel]&&us[sel].r){t.children[sel].classList.add('on');summary(o,us[sel])}else $('#doneSum').hidden=true}
@@ -54,8 +55,8 @@ function summary(o,u){
   var dots=function(m){var k=Object.keys(m);return k.length?'<div class="beads">'+k.map(function(id){var b=SM.bead(id)||{color:'#ccc',name:'삭제된'};return '<span><i class="dot" style="background:'+b.color+'"></i>'+esc(b.name)+' '+m[id]+'</span>'}).join('')+'</div>':'<p class="mut">없음</p>'};
   var h='<h3>'+esc(u.l.name)+(u.l.count>1?' '+(u.i+1)+'번째':'')+' 통</h3><div class="sum-grid"><div><h4>기본 추첨 구슬</h4>'+dots(base)+'</div><div><h4>하나 더! 구슬</h4><p>'+r.bonusBeads+'개 등장 · 추가 추첨 '+r.bonusUsed+'회'+(r.bonusLost?' · 넘어간 보너스 '+r.bonusLost+'개':'')+'</p></div><div><h4>보너스 추가 결과</h4>'+dots(ex)+'</div></div>'+
     (r.soldOut?'<p class="warn">후보 상품 재고가 바닥나 계획한 구슬을 다 뽑지 못했어요.</p>':'')+
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>상품</th><th class="n">수량</th><th class="n">개당 원가</th><th class="n">원가</th></tr></thead><tbody>'+r.items.map(function(x){return '<tr><td>'+esc(x.name)+(x.bonus?' <em class="pill lil">보너스</em>':'')+'</td><td class="n">'+x.qty+'</td><td class="n">'+won(x.cost)+'</td><td class="n">'+won(x.cost*x.qty)+'</td></tr>'}).join('')+'</tbody></table></div>'+
-    '<dl class="money"><dt>상품 원가</dt><dd>'+won(goods)+'</dd><dt>포장비</dt><dd>'+won(r.pack)+'</dd><dt>스쿱 원가</dt><dd>'+won(cost)+'</dd><dt>판매가</dt><dd>'+won(r.price)+'</dd><dt class="em">수익</dt><dd class="em">'+won(profit)+' <small>원가 대비 '+SM.pct(profit,cost)+'</small></dd></dl>';
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>나온 것</th><th class="n">수량</th><th class="n">개당 원가</th><th class="n">원가</th></tr></thead><tbody>'+r.items.map(function(x){return '<tr><td>'+esc(x.name)+(x.bonus?' <em class="pill lil">보너스</em>':'')+'</td><td class="n">'+x.qty+'</td><td class="n">'+won(x.cost)+'</td><td class="n">'+won(x.cost*x.qty)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+    ''+(r.items.some(function(x){return x.open})?'<p class="hint">어떤 상품을 넣을지는 포장할 때 직접 골라요. 원가는 카테고리 평균으로 어림한 값이에요.</p>':'')+'<dl class="money"><dt>상품 원가</dt><dd>'+won(goods)+'</dd><dt>포장비</dt><dd>'+won(r.pack)+'</dd><dt>스쿱 원가</dt><dd>'+won(cost)+'</dd><dt>판매가</dt><dd>'+won(r.price)+'</dd><dt class="em">수익</dt><dd class="em">'+won(profit)+' <small>원가 대비 '+SM.pct(profit,cost)+'</small></dd></dl>';
   if(SM.done(o)>=SM.total(o)){var m=SM.money(o);h+='<p class="fin">주문 확정 · 상품 원가 '+won(m.goods)+' · 포장비 '+won(m.pack)+' · 매출 '+won(m.rev)+' · 예상 수익 '+won(m.rev-m.goods-m.pack)+'</p><div class="row-end"><button class="btn ghost" data-card="'+o.id+'|'+u.li+'|'+u.i+'">결과 카드 저장</button><button class="btn primary" data-go-pack>포장하러 가기</button></div>'}
   $('#doneSum').hidden=false;$('#doneSum').innerHTML=h}
 $('#doneSum').addEventListener('click',function(e){if(e.target.hasAttribute('data-go-pack'))SM.go('pack',{id:cur().id})});
@@ -84,7 +85,7 @@ async function run(){
 $('#drawBtn').onclick=run;
 
 /* 직접 푸기: 스푼이 컵에 들어가는 순간 한 스쿱이 정해지고, 접시에 쏟으면 확인 */
-SM.scoopHooks={take:function(){var o=cur();if(!o||busy){if(!o)SM.toast('풀 주문이 없어요. 주문 관리에서 스쿱 구성을 먼저 확인하세요.');return null}
+SM.scoopHooks={take:function(){var o=cur();if(!o||busy){if(!o)SM.toast('풀 주문이 없어요. 손님이 주문하면 바로 뽑을 수 있어요.');return null}
     var u=units(o).filter(function(x){return !x.r})[0];if(!u){SM.toast('이 주문은 스쿱을 다 펐어요.');return null}
     if(!drawUnit(o,u)){SM.toast('나올 수 있는 상품이 없어요. 후보 상품의 재고를 확인하세요.');return null}
     setBusy(true);hold=u;state();return u.r},

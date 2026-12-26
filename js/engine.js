@@ -4,7 +4,7 @@
 var SM=window.SM,rnd=SM.rnd,rint=SM.rint;
 var cfgOf=function(l,b){var c=(l.beads||{})[b.id]||{};return {prob:c.prob!=null?+c.prob:+b.prob,cMin:c.cMin!=null?+c.cMin:+b.cMin||0,cMax:c.cMax!=null?+c.cMax:+b.cMax||0}};
 SM.cfgOf=cfgOf;
-SM.avail=function(l){return l.cand.map(SM.prod).filter(function(p){return p&&p.stock>0&&SM.bead(p.bead)})};
+SM.avail=function(l){var f=SM.freeKinds(l);return l.cand.map(SM.prod).filter(function(p){return p&&p.stock>0&&f[p.kind]>0&&SM.bead(p.bead)})};
 SM.eligible=function(l){var ps=SM.avail(l);return SM.S.beads.filter(function(b){return cfgOf(l,b).prob>0&&ps.some(function(p){return p.bead===b.id})})};
 
 /* 원가가 높은 상품(6,000원 이상)은 뜨는 횟수를 절반으로 */
@@ -16,11 +16,11 @@ function pickW(list,w){var ws=list.map(w),r=rnd()*ws.reduce(function(a,x){return
 function weighted(l,list){var ps=SM.avail(l);return pickW(list,function(b){return beadW(l,b,ps)})}
 function pickBead(l,counts){var el=SM.eligible(l);if(!el.length)return null;var ok=el.filter(function(b){var m=cfgOf(l,b).cMax;return !m||(counts[b.id]||0)<m});return weighted(l,ok.length?ok:el)}
 function take(l,b,bonus){var ps=SM.avail(l).filter(function(p){return p.bead===b.id});if(!ps.length)return null;
-  var p=pickW(ps,costW),lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,q=Math.max(1,Math.min(p.stock,rint(lo,hi)));
-  p.stock-=q;
-  return {bead:b.id,pid:p.id,name:p.name,char:p.char,work:SM.workOf(p),kind:p.kind,size:p.size,qty:q,cost:+p.cost||0,price:+p.price||0,bonus:!!bonus}}
+  var p=pickW(ps,costW),lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,same=ps.filter(function(y){return y.kind===p.kind}),q=Math.max(1,Math.min(p.stock,SM.freeKinds(l)[p.kind]||1,rint(lo,hi)));
+  /* 상품은 아직 안 정함: 원가는 그 카테고리 평균으로 어림 */
+  var x={bead:b.id,pid:null,name:SM.kindName(p.kind),char:'',work:'',kind:p.kind,size:p.size,qty:q,cost:Math.round(same.reduce(function(a,y){return a+(+y.cost||0)},0)/same.length),price:0,bonus:!!bonus,open:1};SM.pendOpen(x);return x}
 
-/* 스쿱 하나 추첨. 재고는 바로 차감된다. */
+/* 스쿱 하나 추첨. 카테고리와 개수만 정하고, 재고는 포장에서 상품을 고를 때 차감된다. */
 SM.drawScoop=function(l){
   var B=l.bonus||{},n=Math.max(1,rint(l.bMin,l.bMax)),counts={},items=[],seq=[],queue=0,R={bonusBeads:0,bonusUsed:0,bonusLost:0,soldOut:false};
   var slots=new Array(n).fill(null),free=slots.map(function(_,i){return i});

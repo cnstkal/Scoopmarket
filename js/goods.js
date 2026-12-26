@@ -70,7 +70,7 @@ var _mo=SIM.makeOrder;SIM.makeOrder=function(c){var r=_mo.apply(this,arguments),
 
 /* ---------- 추첨: 운영자가 손님 최애 캐릭터로 맞춰 담음 ---------- */
 var _ds=SM.drawScoop;SM.drawScoop=function(l){var r=_ds.apply(this,arguments);if(!r||!r.items)return r;var o=S().orders.filter(function(x){return x.lines.indexOf(l)>-1})[0],P=(o&&o.prefs)||{},i=0;
-  r.items.forEach(function(x){if(x.char)return;var p=SM.prod(x.pid)||{},w=SM.workOf(p),pool=(P.likes||[]).filter(function(c){return workOfCh(c)===w});
+  r.items.forEach(function(x){if(x.char||x.open)return;var p=SM.prod(x.pid)||{},w=SM.workOf(p),pool=(P.likes||[]).filter(function(c){return workOfCh(c)===w});
     if(P.must&&P.must.kind===p.kind&&workOfCh(P.must.char)===w)x.char=P.must.char;else x.char=pool.length?pool[i++%pool.length]:SIM.pick(chOf(w).length?chOf(w):['']);});return r};
 SM.matchText=function(o){var P=o.prefs||{};return (P.likes||[]).length?P.likes.join(', '):'손님 지정 없음 · 사장님 마음대로'};
 
@@ -158,12 +158,12 @@ var SM=window.SM,S=function(){return SM.S};
 var inner=SM.drawScoop;SM.drawScoop=function(l){var r=inner.apply(this,arguments);if(!r||!r.items)return r;
   var o=S().orders.filter(function(x){return x.lines.indexOf(l)>-1})[0],av=(o&&o.prefs&&o.prefs.avoid)||[];if(!av.length)return r;
   var bad=r.items.filter(function(x){return av.indexOf(x.kind)>-1});if(!bad.length)return r;
-  bad.forEach(function(x){var p=SM.prod(x.pid);if(p)p.stock+=x.qty});
+  bad.forEach(function(x){var p=SM.prod(x.pid);if(p)p.stock+=x.qty;delete x.open});
   var map={},keep=[];r.items.forEach(function(x,i){if(av.indexOf(x.kind)<0){map[i]=keep.length;keep.push(x)}});
   r.seq=r.seq.filter(function(e){return e.t!=='bead'||map[e.i]!=null}).map(function(e){return e.t==='bead'?{t:'bead',i:map[e.i]}:e});
   var tmp=Object.assign({},l,{bMin:bad.length,bMax:bad.length,bonus:{on:false},cand:l.cand.filter(function(id){var p=SM.prod(id);return p&&av.indexOf(p.kind)<0})}),r2=tmp.cand.length?inner(tmp):null;
   var likes=(o.prefs.likes||[]),j=0;
-  (r2&&r2.items||[]).forEach(function(x){x.redraw=1;if(!(SM.prod(x.pid)||{}).char&&(!x.char||likes.indexOf(x.char)<0))x.char=likes.length?likes[j++%likes.length]:x.char;keep.push(x);r.seq.push({t:'bead',i:keep.length-1})});
+  (r2&&r2.items||[]).forEach(function(x){x.redraw=1;if(!x.open&&!(SM.prod(x.pid)||{}).char&&(!x.char||likes.indexOf(x.char)<0))x.char=likes.length?likes[j++%likes.length]:x.char;keep.push(x);r.seq.push({t:'bead',i:keep.length-1})});
   r.items=keep;r.redone=bad.map(function(x){return SM.kindName(x.kind)});r.base=keep.filter(function(x){return !x.bonus}).length;
   if((r2&&r2.items||[]).length<bad.length)r.soldOut=true;SM.toast(r.redone.filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+'은(는) 손님이 빼 달라고 해서 '+bad.length+'번 다시 뽑았어요.');return keep.length?r:null};
 })();

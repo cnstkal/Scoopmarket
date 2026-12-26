@@ -6,7 +6,7 @@ var SHIPL={5:['배송이 정말 빨랐어요.','주문하고 금방 받았어요
 var PACKL={5:['포장이 꼼꼼해서 하나도 안 상했어요.'],2:['상자 안에서 물건이 좀 흔들렸어요.'],1:['상자가 찌그러져서 왔어요.']};
 var clamp=function(v){return Math.max(1,Math.min(5,Math.round(v)))};
 SM.makeReview=function(o){var c=SM.cust(o.custId);if(!c||o.review)return;
-  var base=SIM.review({results:SM.units(o).map(function(u){return u.r&&u.r.items}),prefs:o.prefs},c,S().products);
+  var base=SIM.review({results:SM.units(o).map(function(u){return u.r&&u.r.items.filter(function(x){return !x.skip})}),prefs:o.prefs},c,S().products);
   var pk=o.packing||{},packQ=clamp(3.6+(pk.fill>=3?.6:0)+(pk.label?.2:0)+(SM.rnd()-.5)*1.6),days=SM.rint(1,5),shipQ=clamp(5.4-days*.6+(SM.rnd()-.5));
   var txt=base.text;if(shipQ!==4&&SM.rnd()<.6)txt+=' '+SIM.pick(SHIPL[shipQ]);if(PACKL[packQ]&&SM.rnd()<.5)txt+=' '+SIM.pick(PACKL[packQ]);
   var stars=clamp(base.stars*.7+((packQ+shipQ)/2)*.3);

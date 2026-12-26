@@ -139,7 +139,7 @@ var tt;SM.toast=function(m){var t=$('#toast');t.textContent=m;t.hidden=false;cle
 /* ---------- 탭 ---------- */
 SM.views={};
 SM.go=function(v,opt){SM.opt=opt||{};SM.$$('.tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});SM.$$('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)});SM.cur=v;if(SM.views[v])SM.views[v]();window.scrollTo(0,0)};
-SM.badge=function(){var n=SM.S.orders.filter(function(o){return o.status==='new'}).length,e=$('#newCnt');e.hidden=!n;e.textContent=n};
+SM.badge=function(){var n=SM.S.orders.filter(function(o){return o.status==='ready'}).length,e=$('#newCnt');e.hidden=!n;e.textContent=n};
 })();
 /* 포장 수량 (3D 포장 화면과 주문 관리가 함께 씀) */
 (function(){var SM=window.SM;

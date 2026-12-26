@@ -11,5 +11,5 @@ function fill(){sh.querySelector('.mgrid').innerHTML=SM.$$('.tabs button[data-v]
 document.addEventListener('click',function(e){var t=e.target.closest('[data-mv]');if(t){var v=t.dataset.mv;if(v==='_menu'){fill();sh.hidden=false;return}sh.hidden=true;SM.go(v);return}if(e.target.closest('[data-mclose]')||e.target===sh)sh.hidden=true});
 var _go=SM.go;SM.go=function(v){_go.apply(this,arguments);SM.$$('.mbar button').forEach(function(b){b.classList.toggle('on',b.dataset.mv===v||(b.dataset.mv==='_menu'&&!MAIN.some(function(m){return m[0]===v})))})};
 /* 주문 배지 */
-setInterval(function(){var n=SM.S.orders.filter(function(o){return o.status==='new'}).length,b=bar.querySelector('[data-mv="orders"]'),c=b.querySelector('i');if(n){if(!c){c=document.createElement('i');b.appendChild(c)}c.textContent=n}else if(c)c.remove()},1500);
+setInterval(function(){var n=SM.S.orders.filter(function(o){return o.status==='ready'}).length,b=bar.querySelector('[data-mv="orders"]'),c=b.querySelector('i');if(n){if(!c){c=document.createElement('i');b.appendChild(c)}c.textContent=n}else if(c)c.remove()},1500);
 })();
