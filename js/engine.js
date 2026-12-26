@@ -7,10 +7,16 @@ SM.cfgOf=cfgOf;
 SM.avail=function(l){return l.cand.map(SM.prod).filter(function(p){return p&&p.stock>0&&SM.bead(p.bead)})};
 SM.eligible=function(l){var ps=SM.avail(l);return SM.S.beads.filter(function(b){return cfgOf(l,b).prob>0&&ps.some(function(p){return p.bead===b.id})})};
 
-function weighted(l,list){var t=list.reduce(function(a,b){return a+cfgOf(l,b).prob},0),r=rnd()*t;for(var i=0;i<list.length;i++){r-=cfgOf(l,list[i]).prob;if(r<0)return list[i]}return list[list.length-1]}
+/* 원가가 높은 상품(6,000원 이상)은 뜨는 횟수를 절반으로 */
+SM.HIGH_COST=6000;SM.HIGH_RATE=.5;
+var costW=function(p){return (+p.cost||0)>=SM.HIGH_COST?SM.HIGH_RATE:1},sumW=function(ps){return ps.reduce(function(a,p){return a+costW(p)},0)};
+/* 구슬 확률: 설정값에 그 구슬에 담긴 상품들의 원가 가중치 평균을 곱함 */
+function beadW(l,b,ps){var mine=ps.filter(function(p){return p.bead===b.id});return cfgOf(l,b).prob*(mine.length?sumW(mine)/mine.length:1)}
+function pickW(list,w){var ws=list.map(w),r=rnd()*ws.reduce(function(a,x){return a+x},0);for(var i=0;i<list.length;i++){r-=ws[i];if(r<0)return list[i]}return list[list.length-1]}
+function weighted(l,list){var ps=SM.avail(l);return pickW(list,function(b){return beadW(l,b,ps)})}
 function pickBead(l,counts){var el=SM.eligible(l);if(!el.length)return null;var ok=el.filter(function(b){var m=cfgOf(l,b).cMax;return !m||(counts[b.id]||0)<m});return weighted(l,ok.length?ok:el)}
 function take(l,b,bonus){var ps=SM.avail(l).filter(function(p){return p.bead===b.id});if(!ps.length)return null;
-  var p=ps[Math.floor(rnd()*ps.length)],lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,q=Math.max(1,Math.min(p.stock,rint(lo,hi)));
+  var p=pickW(ps,costW),lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,q=Math.max(1,Math.min(p.stock,rint(lo,hi)));
   p.stock-=q;
   return {bead:b.id,pid:p.id,name:p.name,char:p.char,work:SM.workOf(p),kind:p.kind,size:p.size,qty:q,cost:+p.cost||0,price:+p.price||0,bonus:!!bonus}}
 
@@ -31,10 +37,10 @@ SM.drawScoop=function(l){
 /* 판매 전 예상 원가 (설정값 cfg: cand, bMin, bMax, beads, bonus, price, pack) */
 SM.estimate=function(c){
   var ps=c.cand.map(SM.prod).filter(function(p){return p&&p.stock>0&&SM.bead(p.bead)}),B=c.bonus||{};
-  var beads=SM.S.beads.filter(function(b){return cfgOf(c,b).prob>0&&ps.some(function(p){return p.bead===b.id})}),tot=beads.reduce(function(a,b){return a+cfgOf(c,b).prob},0);
+  var beads=SM.S.beads.filter(function(b){return cfgOf(c,b).prob>0&&ps.some(function(p){return p.bead===b.id})}),tot=beads.reduce(function(a,b){return a+beadW(c,b,ps)},0);
   var nBase=((+c.bMin||1)+(+c.bMax||+c.bMin||1))/2,q=B.on?Math.min(.9,(+B.prob||0)/100):0,extra=q?Math.min(nBase*q/(1-q),+B.max||0):0,nAll=nBase+extra;
-  var rows=[];beads.forEach(function(b){var mine=ps.filter(function(p){return p.bead===b.id}),P=cfgOf(c,b).prob/tot;
-    mine.forEach(function(p){var lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,aq=Math.min(p.stock,(lo+hi)/2),times=nAll*P/mine.length;rows.push({p:p,b:b,times:times,qty:times*aq,unit:+p.cost||0,line:times*aq*(+p.cost||0)})})});
+  var rows=[];beads.forEach(function(b){var mine=ps.filter(function(p){return p.bead===b.id}),P=beadW(c,b,ps)/tot,mw=sumW(mine);
+    mine.forEach(function(p){var lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,aq=Math.min(p.stock,(lo+hi)/2),times=nAll*P*costW(p)/mw;rows.push({p:p,b:b,times:times,qty:times*aq,unit:+p.cost||0,line:times*aq*(+p.cost||0)})})});
   var goods=rows.reduce(function(a,r){return a+r.line},0),pack=+c.pack||0,price=+c.price||0,cost=goods+pack,profit=price-cost;
   return {rows:rows,nBase:nBase,extra:extra,goods:goods,pack:pack,cost:cost,price:price,profit:profit,margin:cost?profit/cost:0,beads:beads,tot:tot};
 };
