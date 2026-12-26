@@ -520,7 +520,7 @@ SM.INBOX=[
   it('in-sanrio-lamp-diary-hangyodon','한교동 생활일기 야간등','lamp',3663,'한교동','img/new/in-sanrio-lamp-diary-hangyodon.jpg','산리오',5),
   it('in-sanrio-slipper-keroppi-parent','케로피 부모·아이 커플 슬리퍼','slipper',4746,'케로피','img/new/in-sanrio-slipper-keroppi-parent.jpg','산리오',5),
   it('in-sanrio-figure-keroppi-desk','케로피 미니 테이블·의자 세트','figure',1021,'케로피','img/new/in-sanrio-figure-keroppi-desk.jpg','산리오',5),
-  it('in-sanrio-sleep-pajama-tuxedosam','턱시도샘 파자마 세트','sleep',3857,'턱시도샘','img/new/in-sanrio-sleep-pajama-tuxedosam.jpg','산리오',5),
+  it('in-sanrio-sleep-pajama-tuxedosam','바츠마루 파자마 세트','sleep',3857,'바츠마루','img/new/in-sanrio-sleep-pajama-tuxedosam.jpg','산리오',5),
   it('in-sanrio-blanket-tuxedosam-bedding','턱시도샘 4종 침구 세트','blanket',7030,'턱시도샘','img/new/in-sanrio-blanket-tuxedosam-bedding.jpg','산리오',5),
   it('in-sanrio-pouch-tuxedosam-jelly','턱시도샘 투명 파우치','pouch',3991,'턱시도샘','img/new/in-sanrio-pouch-tuxedosam-jelly.jpg','산리오',5),
   it('in-sanrio-tumbler-tuxedosam','턱시도샘 스테인리스 텀블러','tumbler',4865,'턱시도샘','img/new/in-sanrio-tumbler-tuxedosam.jpg','산리오',5),
@@ -667,6 +667,13 @@ var pic=function(x){return x.img+'?c=2'};
 SM.recutPhotos=function(){var done=SM.S.cfg.inboxCut=SM.S.cfg.inboxCut||{},n=0,L=SM.INBOX.filter(function(x){var b=SM.BL[x.id];if(!CUT[x.id]||done[x.id]||!b)return false;if(b.size!==CUT[x.id]){done[x.id]=1;return false}return true});
   function next(){var x=L.shift();if(!x)return Promise.resolve();return fetch(pic(x)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return SM.putPhoto(x.id,b)}).then(function(){done[x.id]=1;n++}).catch(function(){}).then(next)}
   return Promise.all([next(),next(),next(),next(),next(),next()]).then(function(){if(n){SM.save();SM.go(SM.cur,SM.opt)}return n})};
+/* 잘못 적었던 캐릭터 이름을 이미 들어간 상품에서도 고침 (직접 바꾼 이름은 그대로) */
+var TYPO=[['바쯔마루','바츠마루'],['항고돈','한교동'],['코기뮨','코기뮹']],RENAME={'in-sanrio-sleep-pajama-tuxedosam':['턱시도샘','바츠마루']};
+SM.fixNames=function(){var n=0,cur={};SM.INBOX.forEach(function(x){cur[x.id]=x});
+  SM.S.products.forEach(function(p){var x=cur[p.id];if(!x)return;var L=RENAME[p.id]?TYPO.concat([RENAME[p.id]]):TYPO,nm=p.name||'',ch=p.char||'';
+    L.forEach(function(t){nm=nm.replace(t[0],t[1]);if(ch===t[0])ch=t[1]});
+    if(nm!==p.name&&nm===x.name){p.name=nm;n++}if(ch!==(p.char||'')&&ch===x.char){p.char=ch;n++}});
+  if(n)SM.save();return n};
 SM.takeInbox=function(){var S=SM.S,seen=S.cfg.inbox=S.cfg.inbox||{},added=[],spent=0,short=0;
   SM.INBOX.forEach(function(x){
     var old=SM.prod(x.id);if(old&&!old.price&&SIM.KINDS[x.kind])old.price=SIM.KINDS[x.kind].price;/* 앞서 판매가 0으로 들어간 상품 바로잡기 */
@@ -682,5 +689,5 @@ SM.takeInbox=function(){var S=SM.S,seen=S.cfg.inbox=S.cfg.inbox||{},added=[],spe
   if(!added.length)return Promise.resolve(0);
   SM.toast('새 상품 '+added.length+'개를 등록했어요. 매입비 '+SM.won(spent)+'이 차감됐어요.');
   return Promise.all(added.map(function(x){return fetch(pic(x)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return SM.putPhoto(x.id,b)}).catch(function(){})})).then(function(){SM.go(SM.cur,SM.opt);return added.length})};
-document.addEventListener('DOMContentLoaded',function(){SM.loadPhotos().then(function(){if(SM.moveInbox())SM.go(SM.cur,SM.opt);return SM.takeInbox()}).then(function(){return SM.recutPhotos()})});
+document.addEventListener('DOMContentLoaded',function(){SM.loadPhotos().then(function(){var fixed=SM.fixNames();if(SM.moveInbox()||fixed)SM.go(SM.cur,SM.opt);return SM.takeInbox()}).then(function(){return SM.recutPhotos()})});
 })();
