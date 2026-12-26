@@ -595,6 +595,9 @@ SM.INBOX=[
   it('in-sanrio-sticker-piano-set','피아노 힐링 스티커','sticker',588,'피아노','img/new/in-sanrio-sticker-piano-set.jpg','산리오',20),
   it('in-sanrio-etc-piano-mousepad','피아노 멜로디 마우스패드','etc',659,'피아노','img/new/in-sanrio-etc-piano-mousepad.jpg','산리오',5),
   it('in-sanrio-phonecase-piano-balloon','피아노 풍선 케이스','phonecase',1929,'피아노','img/new/in-sanrio-phonecase-piano-balloon.jpg','산리오',5),
+  it('in-sanrio-tee-wishmemell-congrats','위시미멜 축하 반팔 티셔츠','tee',3855,'위시미멜','img/new/in-sanrio-tee-wishmemell-congrats.jpg','산리오',5),
+  it('in-sanrio-key-wishmemell-acrylic-set','위시미멜 아크릴 양면 키링 (9종)','key',1335,'위시미멜','img/new/in-sanrio-key-wishmemell-acrylic-set.jpg','산리오',5),
+  it('in-sanrio-sticker-wishmemell-set','위시미멜 DIY 방수 스티커','sticker',627,'위시미멜','img/new/in-sanrio-sticker-wishmemell-set.jpg','산리오',20),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
