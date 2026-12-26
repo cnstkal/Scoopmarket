@@ -215,7 +215,7 @@ function workIn(name){var t=norm(name),a=Object.keys(WAL).filter(function(x){ret
 function charOf(name,w){var t=norm(name),ws=String(name).split(/[\s()\[\],\/·]+/);return Object.keys(SIM.CH).filter(function(c){return (!w||SIM.CH[c].work===w)&&(c.length<2?ws.indexOf(c)>-1:t.indexOf(norm(c))>-1)}).sort(function(a,b){return b.length-a.length})[0]||''}
 function charIn(name){var w=SM.workName(f.work.value);return charOf(name,w&&f.dataset.autoWork!==f.work.value.trim()?w:workIn(name))}
 f.work.addEventListener('change',function(){f.work.value=SM.workName(f.work.value)});
-SM.charIn=charIn;SM.workIn=workIn;
+SM.charIn=charIn;SM.workIn=workIn;SM.classify=classify;
 var note=document.createElement('p');note.className='mut sm new-kind';note.hidden=true;SM.$('#multi').before(note);note.style.gridColumn='1/-1';
 var pending=null,manual=false;
 function setPending(x){pending=x;note.hidden=!x;note.textContent=x?"등록하면 새 카테고리 '"+x.n+"'이(가) 만들어져요. 원하지 않으면 카테고리를 직접 골라 주세요.":''}
@@ -223,6 +223,11 @@ f.name.addEventListener('input',function(){if(!f.name.value.trim()){manual=false
   if(!f.work.value.trim()||f.dataset.autoWork===f.work.value.trim()){var c=charIn(f.name.value),w=workIn(f.name.value)||(c?SIM.CH[c].work:'');if(w||f.dataset.autoWork){f.work.value=w;f.dataset.autoWork=w}}
   var r=classify(f.name.value,!manual);if(r&&r.k){f.kind.value=r.k;setPending(null)}else setPending(r&&r.n?r:null)});
 f.kind.addEventListener('change',function(){manual=true;setPending(null)});
+/* 품목 이름으로 적은 카테고리를 고름. 아는 품목이 아니면 '' (그때는 장르로 봄) */
+SM.setKindText=function(t){t=String(t).trim();var k=SM.findKind(t),r=k&&!K[k].hidden?{k:k}:classify(t,false);if(!r||!r.k)return '';
+  f.kind.value=r.k;f.kind.dispatchEvent(new Event('change',{bubbles:true}));manual=true;setPending(null);return K[r.k].n};
+/* 이미 아는 장르 이름인지 */
+SM.isWork=function(t){var w=norm(SM.workName(t));return SIM.WORKS.some(function(x){return norm(x.w)===w})||SM.S.products.some(function(p){return p.work&&norm(p.work)===w})};
 function addOption(sel,v,text){if(!sel.querySelector('option[value="'+v+'"]')){var o=document.createElement('option');o.value=v;o.textContent=text;sel.appendChild(o)}}
 /* 다른 등록 처리보다 먼저: 새 품목이면 카테고리를 만들고 고름 */
 document.addEventListener('submit',function(e){if(e.target!==f)return;

@@ -55,6 +55,28 @@ $('#multi').addEventListener('click',function(e){var b=e.target.closest('button'
   else if(d.madd!=null)rows.push({c:'',auto:false,n:$('#regForm').name.value.trim(),stock:null,cost:null});else return;
   rowsHtml();if(d.madd!=null){var n=$('[data-mn="'+(rows.length-1)+'"]');n.focus();n.setSelectionRange(0,0)}});
 
+/* 붙여넣기로 채우기: '이름: … 가격: … 카테고리: …' 글을 읽어 칸에 넣음 */
+var PK={'캐릭터 이름':'','캐릭터명':'','캐릭터':'','상품명':'name','상품 이름':'name','제품명':'name','제품 이름':'name','이름':'name','매입 원가':'cost','매입가':'cost','원가':'cost','가격':'cost','카테고리':'kind','분류':'kind','종류':'kind','재고':'stock','수량':'stock','개수':'stock','작품':'work','장르':'work'};
+function won2n(t){t=t.replace(/[,\s]/g,'');var m=t.match(/^\D*?(?:(\d+(?:\.\d+)?)만)?(?:(\d+(?:\.\d+)?)천)?(\d+)?/),v=m?(+m[1]||0)*1e4+(+m[2]||0)*1e3+(+m[3]||0):0;return m&&(m[1]||m[2]||m[3])?Math.round(v):null}
+function pasteParse(t){var re=new RegExp('(^|[\\s\\-•*·,/\\[])('+Object.keys(PK).join('|')+')\\]?\\s*[:：]','g'),at=[],m,o={};t=String(t||'');
+  while(m=re.exec(t))at.push({k:PK[m[2]],s:m.index,e:re.lastIndex});
+  at.forEach(function(x,i){var v=t.slice(x.e,at[i+1]?at[i+1].s:t.length).trim().split(/\n/)[0].replace(/[\s,\/]+$/,'').trim();if(!x.k||!v)return;if(o[x.k]!=null){if(x.k==='name')o.more=1;return}if(!o.more)o[x.k]=v});return o}
+function pasteFill(t){var f=$('#regForm'),o=pasteParse(t),done=[],fire=function(el){el.dispatchEvent(new Event('input',{bubbles:true}))};
+  if(!['name','cost','kind','stock','work'].some(function(k){return o[k]})){SM.toast("복사한 글에서 '이름:', '가격:', '장르:'를 찾지 못했어요.");return false}
+  /* 장르를 '카테고리:'로 적어도 알아들음: 아는 장르이거나, 아는 품목이 아니면 장르 */
+  if(o.kind&&!o.work&&(SM.isWork(o.kind)||!SM.findKind(o.kind)&&!(SM.classify(o.kind,false)||{}).k)){o.work=o.kind;delete o.kind}
+  /* 새 상품 글이면 앞 상품의 장르·카테고리 선택이 남지 않게 비우고 시작 */
+  if(o.name){f.name.value='';f.work.value='';delete f.dataset.autoWork;fire(f.name)}
+  if(o.work){f.work.value=SM.workName(o.work);delete f.dataset.autoWork;fire(f.work);done.push('장르')}
+  if(o.name){f.name.value=o.name;fire(f.name);done.unshift('이름')}
+  if(o.kind&&SM.setKindText(o.kind))done.push('카테고리');/* 카테고리를 고르면 원가가 기본값으로 바뀌므로 가격은 그다음 */
+  var c=o.cost&&won2n(o.cost),q=o.stock&&won2n(o.stock);if(c!=null&&o.cost){f.cost.value=c;fire(f.cost);done.push('가격')}if(q!=null&&o.stock){f.stock.value=q;fire(f.stock);done.push('재고')}
+  $('#pasteBox').hidden=true;$('#pasteBox').value='';SM.toast(done.join('·')+' 칸을 채웠어요.'+(o.more?' 상품이 여러 개라 첫 번째 것만 넣었어요.':''));return true}
+function pasteBox(){var b=$('#pasteBox');b.hidden=false;b.focus();SM.toast('자동으로 읽지 못했어요. 아래 칸을 길게 눌러 붙여넣어 주세요.')}
+$('#pasteBtn').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){pasteBox();return}navigator.clipboard.readText().then(function(t){if(t.trim())pasteFill(t);else SM.toast('복사한 글이 없어요. 상품 정보를 먼저 복사해 주세요.')},pasteBox)};
+/* 칸에 직접 붙여넣어도 양식이면 나눠 넣음 */
+$('#regForm').addEventListener('paste',function(e){var t=e.clipboardData&&e.clipboardData.getData('text')||'',o=pasteParse(t);if(e.target.id!=='pasteBox'&&Object.keys(o).length<2)return;e.preventDefault();pasteFill(t)});
+
 $('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(k){return Math.max(0,Math.round(+f[k].value||0))},qMin=Math.max(1,n('qMin')),base=f.name.value.trim(),ch=f.char.value.trim();
   var make=function(o){var c=o?SM.charIn&&SM.charIn(o.n)||o.c:ch;return {id:SM.uid(),name:o?o.n.trim():base,char:c,work:f.work.value.trim()||(SIM.CH[c]||{}).work||'',kind:f.kind.value,bead:f.bead.value,size:f.size.value,qMin:qMin,qMax:Math.max(qMin,n('qMax')),cost:o?rowCost(o):n('cost'),price:n('price'),stock:o?rowStock(o):n('stock')}};
   if(rows.some(function(r){return !r.n.trim()})){SM.toast('따로 등록할 상품명을 모두 적어 주세요.');return}

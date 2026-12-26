@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/admin.css?v=10">
 <link rel="stylesheet" href="css/machine.css?v=31">
 <link rel="stylesheet" href="css/pack.css?v=9">
-<link rel="stylesheet" href="css/ops.css?v=58">
+<link rel="stylesheet" href="css/ops.css?v=59">
 </head>
 <body>
 <header class="top">
@@ -157,7 +157,8 @@
   </section>
   <section class="view" id="v-products">
     <form class="box reg" id="regForm" autocomplete="off">
-      <h2>상품 등록</h2>
+      <div class="reg-h"><h2>상품 등록</h2><button type="button" class="btn sub" id="pasteBtn">붙여넣기</button></div>
+      <textarea id="pasteBox" rows="4" hidden aria-label="상품 정보 붙여넣기" placeholder="이름:&#10;가격:&#10;장르:"></textarea>
       <div class="reg-in">
         <label class="photo" id="regPhoto"><span>사진 올리기</span><input type="file" accept="image/*" name="photo"></label>
         <div class="grid4">
@@ -294,7 +295,7 @@
 <script src="js/orders.js?v=38"></script>
 <script src="js/customers.js?v=10"></script>
 <script src="js/reviews.js?v=10"></script>
-<script src="js/products.js?v=54"></script>
+<script src="js/products.js?v=55"></script>
 <script src="js/scoops.js?v=28"></script>
 <script src="js/store.js?v=35"></script>
 <script src="js/buy.js?v=12"></script>
@@ -306,7 +307,7 @@
 <script src="js/genre.js?v=12"></script>
 <script src="js/extra.js?v=36"></script><script src="js/input.js?v=43"></script><script src="js/asmr.js?v=20"></script><script src="js/unbox.js?v=42"></script>
 <script src="js/cloud.js?v=9"></script>
-<script src="js/goods.js?v=65"></script>
+<script src="js/goods.js?v=66"></script>
 <script src="js/game.js?v=47"></script>
 <script src="js/mobile.js?v=14"></script>
 <script src="js/main.js?v=23"></script>
