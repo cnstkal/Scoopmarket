@@ -181,7 +181,7 @@ var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Dat
    뒤에 나오는 말, 같으면 긴 말이 우선 (예: '시사 미니 파우치' → 파우치) */
 (function(){var SM=window.SM,f=SM.$('#regForm'),K=SIM.KINDS,norm=function(s){return String(s).replace(/[\s·]/g,'').toLowerCase()};
 /* 낱말 → 이미 있는 카테고리 */
-var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리띠:'hairband',토트:'tote',슬리퍼:'slipper',실내화:'slipper',수납함:'box',무드램프:'lamp',
+var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리삔:'clip',머리핀:'clip',똑딱핀:'clip',헤어삔:'clip',머리띠:'hairband',토트:'tote',슬리퍼:'slipper',실내화:'slipper',수납함:'box',무드램프:'lamp',
   목걸이:'necklace',반지:'ring',팔찌:'bracelet',수저:'spoon',그릇:'plate',담요:'blanket',블랭킷:'blanket',블랑켓:'blanket',키캡:'keycap',발매트:'mat',욕실매트:'mat',현관매트:'mat',규조토매트:'mat',
   핸드폰케이스:'phonecase',휴대폰케이스:'phonecase',스마트폰케이스:'phonecase',폰케이스:'phonecase',케이스:'phonecase'};
 /* 낱말 → 품목 이름 (카테고리가 없으면 만듦). '낱말=이름'은 같은 품목의 다른 말 */
@@ -244,6 +244,8 @@ f.addEventListener('submit',function(){f.char.value=charIn(f.name.value)},true);
     if(['bracelet','plate','cosmetic','clothes','digital','phonecase'].indexOf(p.kind)<0&&!r.n)return;
     p.kind=k;p.bead='k_'+k;p.size=K[k].size;SM.kindBead(k)});
   cfg.splitV=1;SM.save()})();
+/* '머리삔'을 못 알아보던 때 다른 카테고리로 등록된 상품은 한 번 옮김 */
+(function(){var S=SM.S;if(S.cfg.pinV||!K.clip)return;S.products.forEach(function(p){var r=classify(p.name,false);if(r&&r.k==='clip'&&p.kind!=='clip'&&/삔/.test(p.name)){p.kind='clip';p.bead='k_clip';p.size=K.clip.size;SM.kindBead('clip')}});S.cfg.pinV=1;SM.save()})();
 /* 상품이 없는 큰 묶음 카테고리는 서랍과 목록에서 뺌 */
 (function(){var S=SM.S;['cosmetic','clothes','digital'].forEach(function(k){if(!K[k]||S.products.some(function(p){return p.kind===k}))return;
   K[k].hidden=1;var i=S.cfg.drawers.indexOf(k);if(i>-1)S.cfg.drawers.splice(i,1);S.beads=S.beads.filter(function(b){return b.id!=='k_'+k});SM.save()})})();
