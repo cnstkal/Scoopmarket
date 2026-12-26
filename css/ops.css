@@ -340,3 +340,10 @@ html[data-grade="3"] body{background:linear-gradient(180deg,#FBF0D8 0,var(--lil-
 html,body,button,a,input,select,textarea,label,canvas,[data-q],.cup,.pl-bead{touch-action:manipulation}
 #pk3d canvas{touch-action:none}
 @media (max-width:760px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}
+/* 상품 창고: 구슬·크기·수량·판매가 칸 숨김, 표는 가로 스크롤 */
+.ptable th:nth-child(6),.ptable td:nth-child(6),.ptable th:nth-child(7),.ptable td:nth-child(7),.ptable th:nth-child(8),.ptable td:nth-child(8),.ptable th:nth-child(10),.ptable td:nth-child(10){display:none}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}@media(max-width:760px){.tbl-wrap{max-width:calc(100vw - 28px)!important}}
+#v-products{min-width:0;max-width:100%}
+.sc-price{display:flex!important;flex-direction:row!important;justify-content:flex-start;color:var(--ink);align-items:center;gap:6px;font-size:13px;font-weight:600;margin:4px 0 2px}
+.sc-price input{width:110px!important;height:34px!important;padding:0 8px!important}
+.ptable tr.out{position:static;left:auto;top:auto;width:auto;height:auto;border-radius:0;background:none;z-index:auto;animation:none;box-shadow:none;transform:none}

@@ -136,3 +136,12 @@ var inner=SM.drawScoop;SM.drawScoop=function(l){var r=inner.apply(this,arguments
   r.items=keep;r.redone=bad.map(function(x){return SM.kindName(x.kind)});r.base=keep.filter(function(x){return !x.bonus}).length;
   if((r2&&r2.items||[]).length<bad.length)r.soldOut=true;SM.toast(r.redone.filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+'은(는) 손님이 빼 달라고 해서 '+bad.length+'번 다시 뽑았어요.');return keep.length?r:null};
 })();
+
+/* 상품 등록은 이름·작품·카테고리·원가·재고만: 나머지는 카테고리에서 자동 */
+(function(){var SM=window.SM,f=SM.$('#regForm'),K=SIM.KINDS;
+f.addEventListener('submit',function(){var k=K[f.kind.value]||{},q=(SM.SIZES[k.size]||{q:[1,2]}).q,b=SM.bead('k_'+f.kind.value);
+  if(b)f.bead.value=b.id;if(k.size&&f.size.querySelector('option[value="'+k.size+'"]'))f.size.value=k.size;f.qMin.value=q[0];f.qMax.value=q[1];f.price.value=0},true);
+f.stock.value=0;
+/* 처음 시작: 가진 돈 100만 원 (한 번만) */
+var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Date.now(),type:'capital',amt:1000000,memo:'초기 자본금'}];S.cfg.cash1m=1;SM.save()}
+})();
