@@ -97,10 +97,13 @@ async function run(){
   if(!made.length){SM.toast(SM.noDraw(o));return}
   setBusy(true);running=o.id;sel=null;state();var fast=$('#fast').checked;$('#sc3d').scrollIntoView({block:'center',behavior:'smooth'});
   var PS=made.map(function(u){return parts(u.r)});
-  /* 1단계: 모든 스쿱의 기본 구슬 먼저 */
-  for(var k=0;k<made.length;k++){var bs0=SM.SC3?await SM.SC3.scoop(PS[k][0],fast):null;await reveal(made[k],PS[k][0],bs0,fast,true,PS[k].length===1)}
-  /* 2단계: 하나 더! 구슬은 마지막에 한꺼번에 */
-  for(var k=0;k<made.length;k++){for(var j=1;j<PS[k].length;j++){var bs=SM.SC3?await SM.SC3.scoop(PS[k][j],fast):null;await reveal(made[k],PS[k][j],bs,fast,false,j===PS[k].length-1)}}
+  /* 1단계: 모든 스쿱의 기본 구슬을 스푼 한 번에 쏟고, 통마다 나눠 보여줌 */
+  var first=made.map(function(u,k){return {u:u,p:PS[k][0]}}),bs0=SM.SC3?await SM.SC3.scoop(poolPart(first.map(function(e){return {p:e.p}})),fast):null,off=0;
+  for(var k=0;k<made.length;k++){var L=PS[k][0].seq.length,sl=bs0?bs0.slice(off,off+L):null;off+=L;await reveal(made[k],PS[k][0],sl,fast,true,PS[k].length===1)}
+  /* 2단계: 하나 더! 구슬은 모든 스쿱이 끝난 뒤 한 번에 쏟고, 통마다 나눠 보여줌 */
+  var extra=[];made.forEach(function(u,k){for(var j=1;j<PS[k].length;j++)extra.push({u:u,p:PS[k][j],last:j===PS[k].length-1})});
+  if(extra.length){var bs2=SM.SC3?await SM.SC3.scoop(poolPart(extra.map(function(e){return {p:e.p}})),fast):null,o2=0;
+    for(var i=0;i<extra.length;i++){var e=extra[i],L2=e.p.seq.length,sl2=bs2?bs2.slice(o2,o2+L2):null;o2+=L2;await reveal(e.u,e.p,sl2,fast,false,e.last)}}
   finish()}
 $('#drawBtn').onclick=function(){var o=cur();if(more)runMore();else if(o&&!busy&&SM.done(o)>=SM.total(o))SM.go('pack',{id:o.id});else run()};
 
