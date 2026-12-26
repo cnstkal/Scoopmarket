@@ -1,6 +1,6 @@
 /* 3D 포장 작업대: 서랍을 열고, 상품을 집어 들어 상자에 쌓고, 완충재·덮개·테이프·라벨로 마무리 */
 import * as THREE from './vendor/three.module.min.js';
-import {makeModel} from './models3d.js?v=1';
+import {makeModel,dimsOf} from './models3d.js?v=2';
 const SM=window.SM,$=SM.$,esc=SM.esc;
 const wrap=$('#pk3d');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
@@ -65,11 +65,35 @@ function flapAngle(p){const v=p.userData.v,k=p.userData.k,ang=v*.28+(1-v)*(-Math
   if(k==='l')p.rotation.z=ang;else if(k==='r')p.rotation.z=-ang;else if(k==='f')p.rotation.x=ang;else p.rotation.x=-ang;
   if(k==='b')lidSkirt.visible=v<.45;p.position.y=B0.h+(1-v)*(k==='b'?.07:k==='f'?.035:0)}
 flaps.forEach(flapAngle);
-/* 상자 크기: 담을 묶음이 많으면 큰 상자. 뒷면 위치는 그대로 두고 옆과 앞으로 커짐 */
-const SIZES=[[1,1,1],[1.2,1.05,1.18],[1.4,1.1,1.36]];
-function setSize(i){const [kx,ky,kz]=SIZES[i];shell.scale.set(kx,ky,kz);B.w=B0.w*kx;B.h=B0.h*ky;B.d=B0.d*kz;B.floor=B0.floor*ky;B.z=B0.back+B.d/2;const tx=B0.t*kx,tz=B0.t*kz;
-  B.in={x0:B.x-B.w/2+tx,x1:B.x+B.w/2-tx,z0:B.z-B.d/2+tz,z1:B.z+B.d/2-tz};box.position.set(B.x,0,B.z);mat.scale.set(kx,1,kz);mat.position.z=B.z;buildRibbon()}
-function sizeOf(o){const pk=P(o),n=SM.packUnits(o).need,i=n>=12?2:n>=7?1:0;if(pk.size==null||(!pk.step&&!pk.done&&i>pk.size))pk.size=i;return pk.size}
+/* 상자 크기: 담을 상품들의 부피·크기·개수를 실제로 쌓아 보고 다 들어가는 가장 작은 상자. 뒷면 위치는 그대로 두고 옆과 앞으로 커짐 */
+const BOXES=[];for(let w=3;w<=6.61;w+=.3)BOXES.push([w,w*.74]);
+let SZ=null;
+function setSize(s){SZ=s;const kx=s[0]/B0.w,ky=s[2]/B0.h,kz=s[1]/B0.d;shell.scale.set(kx,ky,kz);B.w=s[0];B.h=s[2];B.d=s[1];B.floor=B0.floor*ky;B.z=B0.back+B.d/2;const tx=B0.t*kx,tz=B0.t*kz;
+  B.in={x0:B.x-B.w/2+tx,x1:B.x+B.w/2-tx,z0:B.z-B.d/2+tz,z1:B.z+B.d/2-tz};box.position.set(B.x,0,B.z);mat.scale.set((B.w+1.8)/5.2,1,(B.d+1.4)/4);mat.position.z=B.z;buildRibbon()}
+/* 큰 것부터 구석에 차곡차곡: 다 들어가면 자리 목록, 아니면 null */
+function trial(L,[w,d,h],flat){const G=.05,tx=B0.t*w/B0.w,tz=B0.t*d/B0.d,fl=B0.floor*h/B0.h,x0=-w/2+tx,x1=w/2-tx,z0=B0.back+tz,z1=B0.back+d-tz,out=[];
+  for(const f of L){let b=null;for(let z=z0+f.d/2;z<=z1-f.d/2+.001;z+=.12)for(let x=x0+f.w/2;x<=x1-f.w/2+.001;x+=.12){let y=fl;for(const q of out)if(Math.abs(q.x-x)<(q.f.w+f.w)/2+G-.02&&Math.abs(q.z-z)<(q.f.d+f.d)/2+G-.02)y=Math.max(y,q.y+q.f.h);
+      if(y+f.h>h+.02||(flat&&y>fl+.001))continue;const s=y*10+Math.hypot(x-x0,z-z0);if(!b||s<b.s)b={x,z,y,s,f}}if(!b)return null;out.push(b)}return out}
+function bestBox(L){L=L.slice().sort((a,b)=>b.w*b.d-a.w*a.d);const top=Math.max(1.05,...L.map(f=>f.h+.16)),area=L.reduce((a,f)=>a+f.w*f.d,0);
+  /* 사진이 안 가려지게 한 겹으로 펼쳐지는 상자부터 */for(const [w,d] of BOXES){if(area>w*d)continue;const s=[w,d,top],at=trial(L,s,1);if(at)return {s,at,flat:1}}
+  for(const [h,from] of [[top,0],[Math.max(top,1.7),5],[Math.max(top,2.2),8]])for(let i=from;i<BOXES.length;i++){const [w,d]=BOXES[i];if(h===top&&area>w*d*1.6)continue;const s=[w,d,h],at=trial(L,s);if(at)return {s,at}}
+  const l=BOXES[BOXES.length-1];return {s:[l[0],l[1],2.2],at:null}}
+const foot=(p,ry,k)=>{const D=dimsOf(p),r=Math.abs(Math.sin(ry||0))>.7;k=k||1;return {w:(r?D.d:D.w)*k,d:(r?D.w:D.d)*k,h:D.h*k}};
+/* 담은 상품 + 아직 담을 상품(고르기 전이면 그 카테고리의 보통 크기) */
+function needFeet(o){const L=[],n=SM.packNeed(o),c={};P(o).placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1;L.push(foot(SM.prod(u.pid)||u,u.ry))});
+  Object.values(n).forEach(x=>{for(let i=c[x.pid]||0;i<x.n;i++)L.push(foot(SM.prod(x.pid)||x))});
+  Object.values(SM.openNeed(o)).forEach(x=>{const q=SM.openProds(o,x.kind)[0]||{kind:x.kind,size:(SIM.KINDS[x.kind]||{}).size};for(let i=0;i<x.n;i++)L.push(foot(q))});return L}
+function sizeOf(o){const pk=P(o);if(!pk.box){pk.box=bestBox(needFeet(o)).s;repack(o)}return pk.box}
+/* 담긴 상품을 지금 상자에 맞춰 다시 차곡차곡 */
+function repack(o){const pk=P(o),U=pk.placed.filter(u=>u.where==='box').map(u=>({u,f:foot(SM.prod(u.pid)||u,u.ry)})).sort((a,b)=>b.f.w*b.f.d-a.f.w*a.f.d);if(!U.length)return;
+  let at=trial(U.map(a=>a.f),pk.box,1)||trial(U.map(a=>a.f),pk.box),k=1;while(!at&&k>.35){k-=.1;at=trial(U.map(a=>({w:a.f.w*k,d:a.f.d*k,h:a.f.h*k})),pk.box)}if(at)U.forEach((a,i)=>Object.assign(a.u,{x:at[i].x,y:at[i].y,z:at[i].z,s:k}))}
+function applyBox(s){P(O).box=s;setSize(s);resize()}
+/* 놓을 자리가 없으면 상자를 한 단계씩 키움 */
+function growFor(x,z,m,auto){let s=fitSpot(x,z,m,auto);const f=fp(m),h0=Math.max(SZ[2],f.h+.16),L=[];if(!s){if(h0>SZ[2])L.push([SZ[0],SZ[1],h0]);BOXES.forEach(([w,d])=>{if(w>SZ[0]+.01)L.push([w,d,h0])});const l=L.length&&L[L.length-1][0]>SZ[0]?L[L.length-1]:SZ;[1.7,2.2].forEach(h=>{if(h>h0)L.push([l[0],l[1],h])});
+    const old=SZ;for(const t of L){setSize(t);s=fitSpot(x,z,m,auto);if(s)break}if(s){applyBox(SZ);sink(true);s=fitSpot(x,z,m,auto)||s;SM.toast('상품에 맞춰 더 큰 상자로 바꿨어요.')}else setSize(old)}return s}
+/* 다 담은 뒤 상자가 헐렁하면 딱 맞는 상자로. 직접 옮겨 놓은 상품이 있으면 그대로 둠 */
+function tighten(){const pk=P(O);if(pk.step>0||pk.placed.some(u=>u.hand||u.where!=='box'))return;const b=bestBox(needFeet(O));const piled=pk.placed.some(u=>u.y>B.floor+.02);if(!b.at||!(b.s[0]*b.s[1]*b.s[2]<=SZ[0]*SZ[1]*SZ[2]*.93||(piled&&b.flat)))return;
+  applyBox(b.s);repack(O);boxItems().forEach(m=>{const u=m.userData.u;m.scale.setScalar(u.s||1);tween(m.position,'x',u.x,260);tween(m.position,'z',u.z,260);settle(m,u.y)})}
 /* 테이프와 라벨 */
 /* 마스킹테이프: 뚜껑 앞 모서리를 감싸 붙임 */
 const tape=mesh(BOX(1,.012,.24),washi,false,true);{const fr=mesh(BOX(1,.22,.012),washi,false,true);fr.position.set(0,-.105,.12);tape.add(fr)}tape.visible=false;box.add(tape);
@@ -149,7 +173,7 @@ const P=o=>o.packing=o.packing||{placed:[],step:0,fill:0,flaps:0,tape:0,label:0,
 function cur(){return SM.order($('#packOrder').value)}
 SM.views.pack=function(){
   const sel=$('#packOrder'),os=SM.S.orders.filter(o=>o.status==='done').sort((a,b)=>((a.packing&&a.packing.done)?1:0)-((b.packing&&b.packing.done)?1:0)||b.created-a.created),want=SM.opt.id||sel.value;
-  sel.innerHTML=os.length?os.map(o=>{const u=SM.packUnits(o);return '<option value="'+o.id+'">'+esc(o.customer)+' · '+esc(SM.lineName(o))+' · '+(o.packing&&o.packing.done?'포장 완료':u.got+'/'+u.need+'묶음')+'</option>'}).join(''):'<option value="">추첨이 끝난 주문이 없어요</option>';
+  sel.innerHTML=os.length?os.map(o=>{const u=SM.packUnits(o);return '<option value="'+o.id+'">'+esc(o.customer)+' · '+esc(SM.lineName(o))+' · '+(o.packing&&o.packing.done?'포장 완료':u.got+'/'+u.need+'개')+'</option>'}).join(''):'<option value="">추첨이 끝난 주문이 없어요</option>';
   const p=os.find(o=>o.id===want)||os[0];if(p)sel.value=p.id;load();resize()};
 $('#packOrder').onchange=load;
 
@@ -163,7 +187,7 @@ function groupsNow(){const {n,c}=remaining(),groups={},ws={};if(O.genre)ws[O.gen
   return order.map(k=>{if(groups[k])return groups[k];const K=SIM.KINDS[k]||{},b=SM.bead(K.bead)||{color:'#ccc'},g={k,name:SM.kindName(k),color:b.color,list:[],left:0,decoy:1};SM.S.products.filter(p=>p.kind===k&&p.stock>0).sort((a,b)=>(ws[SM.workOf(b)]?1:0)-(ws[SM.workOf(a)]?1:0)).slice(0,2).forEach(p=>g.list.push({pid:p.id,n:2,decoy:1}));return g})}
 /* 서랍에 보이는 개수: 고르는 상품은 재고가 있으면 하나씩 */
 const cnt=(x,c)=>x.pick?((SM.prod(x.pid)||{}).stock>0?1:0):Math.max(0,x.n-(c[x.pid]||0));
-function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;setSize(O?sizeOf(O):0);
+function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;setSize(O?sizeOf(O):[3.6,2.66,1.25]);
   if(!O){buildCabinet([]);ui();need();return}
   const pk=P(O),gl=groupsNow();buildCabinet(gl);resize();
   gl.forEach((g,i)=>fillDrawer(i));
@@ -194,7 +218,7 @@ function fitSpot(x,z,m,auto){const f=fp(m),cl=(v,a,b)=>Math.max(a,Math.min(b,v))
   if(auto){x=I.x0;z=I.z0}else{const s=tryAt(x,z);if(s.ok)return s}let best=null;const ky=auto?10:.4;
   for(let xx=I.x0+f.w/2;xx<=I.x1-f.w/2+.001;xx+=.12)for(let zz=I.z0+f.d/2;zz<=I.z1-f.d/2+.001;zz+=.12){const t=tryAt(xx,zz);if(t.ok){const dd=(t.y*ky)+Math.hypot(t.x-x,t.z-z);if(!best||dd<best.dd)best=Object.assign(t,{dd})}}return best}
 /* 자리가 모자라면 상품을 조금씩 작게 해서라도 꼭 담음 */
-function fitAlways(x,z,m,auto){let s=fitSpot(x,z,m,auto);const s0=m.scale.x;for(const k of [.85,.72,.6,.5,.4,.3]){if(s)break;m.scale.setScalar(s0*k);s=fitSpot(x,z,m,true)}
+function fitAlways(x,z,m,auto){let s=growFor(x,z,m,auto);const s0=m.scale.x;for(const k of [.85,.72,.6,.5,.4,.3]){if(s)break;m.scale.setScalar(s0*k);s=fitSpot(x,z,m,true)}
   if(!s){const f=fp(m);s={x:B.x,z:B.z,y:Math.max(B.floor,B.h-f.h)}}return s}
 
 /* ---------- 조작: 집기·옮기기·카메라 ---------- */
@@ -251,12 +275,12 @@ $('#packCheck').addEventListener('click',e=>{const b=e.target.closest('[data-out
 function drop(m,auto){const pk=P(O),x=m.position.x,z=m.position.z,src=m.userData.from;let u=m.userData.u;
   const onDrawer=drawers.findIndex(d=>{const p=new THREE.Vector3();d.getWorldPosition(p);return d.userData.v>.5&&Math.abs(x-p.x)<d.userData.w/2&&Math.abs(z-(p.z))<CAB.d/2});
   if(inBox(x,z)){const s=fitAlways(x,z,m,auto);
-    if(!u&&!(u=newU(m))){back(m,src);return}m.position.x=s.x;m.position.z=s.z;settle(m,s.y);Object.assign(u,{where:'box',x:s.x,y:s.y,z:s.z,ry:m.rotation.y,s:m.scale.x});SM.sfx&&SM.sfx('drop');
+    if(!u&&!(u=newU(m))){back(m,src);return}m.position.x=s.x;m.position.z=s.z;settle(m,s.y);Object.assign(u,{where:'box',x:s.x,y:s.y,z:s.z,ry:m.rotation.y,s:m.scale.x});if(!auto)u.hand=1;SM.sfx&&SM.sfx('drop');
     if(m.userData.ghostOf){m.userData.ghostOf.parent&&m.userData.ghostOf.parent.remove(m.userData.ghostOf);m.userData.ghostOf=null;m.userData.from=null}}
   else if(onDrawer>-1||(src&&z<CAB.z+CAB.d/2+1.5)){/* 서랍으로 되돌림 */if(u){pk.placed.splice(pk.placed.indexOf(u),1);SM.unpick(O,u.pid)}itemsGrp.remove(m);if(pk.step>0&&pk.step<3)pk.step=0;refreshDrawers();SM.save();ui();return}
   else{/* 작업대 위에 내려놓음: 다시 집을 수 있음 */const y=0.02;if(!u&&!(u=newU(m))){back(m,src);return}settle(m,y);Object.assign(u,{where:'table',x,y,z,ry:m.rotation.y});
     if(m.userData.ghostOf){m.userData.ghostOf.parent&&m.userData.ghostOf.parent.remove(m.userData.ghostOf);m.userData.ghostOf=null;m.userData.from=null}}
-  sink();if(pk.step>0&&!all())pk.step=0;SM.save();refreshDrawers();ui()}
+  sink();if(pk.step>0&&!all())pk.step=0;if(all())tighten();SM.save();refreshDrawers();ui()}
 function back(m,src){if(src){itemsGrp.remove(m);if(m.userData.ghostOf)m.userData.ghostOf.visible=true}else{const u=m.userData.u;tween(m.position,'x',u.x,200);tween(m.position,'z',u.z,200);settle(m,u.y)}need()}
 /* 아래 상품이 빠지면 위에 있던 상품이 내려앉음 */
 function sink(all){const L=boxItems().sort((a,b)=>a.userData.u.y-b.userData.u.y),done=[];L.forEach(o=>{const u=o.userData.u,f=fp(o);let y=B.floor;done.forEach(q=>{const g=fp(q),v=q.userData.u;if(Math.abs(v.x-u.x)<(g.w+f.w)/2-.02&&Math.abs(v.z-u.z)<(g.d+f.d)/2-.02)y=Math.max(y,v.y+g.h)});if(y<u.y-.005||(all&&Math.abs(y-u.y)>.005)){u.y=y;if(all)o.position.y=y;else settle(o,y)}done.push(o)})}
@@ -280,7 +304,7 @@ const tray=document.createElement('div');tray.className='drw-tray';tray.hidden=t
 function drawTray(){const isOpen=d=>d&&d.userData.v>.5;if(!isOpen(drawers[trayI]))trayI=drawers.findIndex(isOpen);const d=drawers[trayI],pk=O&&P(O);if(!d||!pk||pk.done||pk.step>=3){tray.hidden=true;return}
   const {n,c}=remaining(),g=d.userData.g,L=g.list.map(x=>({x,k:cnt(x,c)})).filter(a=>a.k>0),PR=O.prefs||{},has=(l,q)=>(l||[]).includes(q.char);tray.hidden=false;
   tray.innerHTML='<div class="dt-h"><i style="background:'+g.color+'"></i><b>'+esc(g.name)+'</b><span>'+(g.decoy?'이 주문에 없는 서랍이에요':g.open?(L.length?'마음대로 골라요 · '+g.open.q+'개 남음':'넣을 재고가 없어요'):L.length?'누르면 상자에 담겨요':'다 담았어요')+'</span><button type="button" data-tclose aria-label="서랍 닫기">닫기</button></div>'+
-    (L.length?'<div class="dt-l">'+L.map(({x,k})=>{const q=SM.prod(x.pid)||x;return '<button type="button" class="dt-i'+(x.decoy?' no':'')+'" data-tput="'+esc(x.pid)+'">'+SM.pic(q)+'<span>'+esc(q.name||'상품')+'</span>'+(x.pick?'<small>재고 '+q.stock+'개</small>'+(PR.must&&PR.must.char===q.char&&PR.must.kind===q.kind?'<em>꼭 넣기</em>':has(PR.likes,q)?'<em>좋아함</em>':has(PR.dislikes,q)?'<em class="no">빼 달라고 함</em>':''):x.decoy?'':'<em>'+k+'묶음</em>')+'</button>'}).join('')+'</div>':g.open?'<div class="dt-n"><p>발주·입고에서 재입고하면 담을 수 있어요.</p><button type="button" class="btn sub sm" data-tbuy>재입고하러 가기</button> <button type="button" class="btn ghost sm" data-tskip="'+esc(g.k)+'">빼고 포장</button></div>':'')}
+    (L.length?'<div class="dt-l">'+L.map(({x,k})=>{const q=SM.prod(x.pid)||x;return '<button type="button" class="dt-i'+(x.decoy?' no':'')+'" data-tput="'+esc(x.pid)+'">'+SM.pic(q)+'<span>'+esc(q.name||'상품')+'</span>'+(x.pick?'<small>재고 '+q.stock+'개</small>'+(PR.must&&PR.must.char===q.char&&PR.must.kind===q.kind?'<em>꼭 넣기</em>':has(PR.likes,q)?'<em>좋아함</em>':has(PR.dislikes,q)?'<em class="no">빼 달라고 함</em>':''):x.decoy?'':'<em>'+k+'개</em>')+'</button>'}).join('')+'</div>':g.open?'<div class="dt-n"><p>발주·입고에서 재입고하면 담을 수 있어요.</p><button type="button" class="btn sub sm" data-tbuy>재입고하러 가기</button> <button type="button" class="btn ghost sm" data-tskip="'+esc(g.k)+'">빼고 포장</button></div>':'')}
 tray.addEventListener('click',e=>{if(e.target.closest('[data-tclose]')){if(trayI>-1)toggleDrawer(trayI);tray.hidden=true;return}
   if(e.target.closest('[data-tbuy]')){SM.go('buy');return}
   const sk=e.target.closest('[data-tskip]');if(sk&&O){if(!confirm(SM.kindName(sk.dataset.tskip)+'을(를) 빼고 포장할까요? 손님이 받는 상품이 줄어요.'))return;SM.skipOpen(O,sk.dataset.tskip);if(trayI>-1&&drawers[trayI].userData.v>.5)toggleDrawer(trayI);refreshDrawers();SM.save();ui();return}
@@ -295,10 +319,10 @@ function viewMode(){dock.hidden=!!(O&&all())}
 function memo(){const m=$('#packMemo');if(!O||!(O.request||SM.tagsOf(O.prefs))){m.hidden=true;m.dataset.o='';return}m.hidden=false;if(m.dataset.o===O.id)return;m.dataset.o=O.id;m.innerHTML='<b>손님 메모</b>'+(O.request?'<p>'+esc(O.request)+'</p>':'')+SM.tagsOf(O.prefs)}
 function ui(){drawChips();viewMode();if(!O)memo();if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
   const pk=P(O),n=SM.packNeed(O),c={},t={};pk.placed.forEach(u=>{if(u.where==='box')c[u.pid]=(c[u.pid]||0)+1;else t[u.pid]=(t[u.pid]||0)+1});const u=SM.packUnits(O),ok=all(),on=Object.values(SM.openNeed(O)),canOut=!pk.done&&pk.step<3;memo();
-  $('#packProg').innerHTML='<span>'+esc(O.customer)+' 님</span><div class="bar"><i style="width:'+Math.round(u.got/(u.need||1)*100)+'%"></i></div><b>'+u.got+' / '+u.need+'묶음</b>';
+  $('#packProg').innerHTML='<span>'+esc(O.customer)+' 님</span><div class="bar"><i style="width:'+Math.round(u.got/(u.need||1)*100)+'%"></i></div><b>'+u.got+' / '+u.need+'개</b>';
   const miss=Object.values(n).filter(x=>(c[x.pid]||0)<x.n),extra=Object.keys(c).filter(k=>!n[k]||c[k]>n[k].n);
   $('#packCheck').innerHTML='<h3>주문 검수</h3><p class="mut sm">'+esc(SM.lineName(O))+'</p>'+(SM.favColor(O)?'<p class="mut sm">좋아하는 색: <b>'+SIM.COLN[SM.favColor(O)]+'</b> · 상자도 이 색이에요</p>':'')+'<ul class="chk-list">'+Object.values(n).map(x=>{const g=Math.min(x.n,c[x.pid]||0),b=SM.bead(x.bead)||{color:'#ccc'};return '<li class="'+(g>=x.n?'ok':'')+'"><i class="dot" style="background:'+b.color+'"></i><span>'+esc((SM.prod(x.pid)?SM.workOf(SM.prod(x.pid))+' ':'')+x.name)+' <small>×'+x.q+'</small>'+(t[x.pid]?' <small>(작업대 '+t[x.pid]+')</small>':'')+'</span>'+(canOut&&(c[x.pid]||t[x.pid])?'<button type="button" class="x" data-out="'+esc(x.pid)+'">빼기</button>':'')+'<b>'+g+'/'+x.n+'</b></li>'}).join('')+on.map(x=>'<li><i class="dot" style="background:'+(SM.bead('k_'+x.kind)||{color:'#ccc'}).color+'"></i><span>'+esc(SM.kindName(x.kind))+' <small>'+x.q+'개 · 상품을 골라 주세요</small></span><b>0/'+x.n+'</b></li>').join('')+'</ul>'+
-    (miss.length||on.length?'<p class="miss"><b>더 담을 것</b>'+miss.map(x=>esc(x.name)+' '+(x.n-(c[x.pid]||0))+'묶음').concat(on.map(x=>esc(SM.kindName(x.kind))+' '+x.q+'개')).join(', ')+'</p>':'<p class="okmsg">주문 상품을 모두 담았어요.</p>')+(extra.length?'<p class="miss extra"><b>추가 상품</b>'+extra.map(k=>esc((SM.prod(k)||{}).name||'')).join(', ')+'</p>':'')+
+    (miss.length||on.length?'<p class="miss"><b>더 담을 것</b>'+miss.map(x=>esc(x.name)+' '+(x.n-(c[x.pid]||0))+'개').concat(on.map(x=>esc(SM.kindName(x.kind))+' '+x.q+'개')).join(', ')+'</p>':'<p class="okmsg">주문 상품을 모두 담았어요.</p>')+(extra.length?'<p class="miss extra"><b>추가 상품</b>'+extra.map(k=>esc((SM.prod(k)||{}).name||'')).join(', ')+'</p>':'')+
     '<p class="hint">추첨에서 나온 카테고리 안에서 마음에 드는 상품을 골라 담아요. 담을 때 재고가 빠지고, 빼면 돌아와요. 고른 상품 재고가 모자라면 나머지는 다른 상품으로 채워요.</p>';
   const s=pk.done?7:pk.step;
   $('#packSteps').innerHTML='<div class="pk-act">'+(pk.done?'<p class="okmsg">포장 완료. 배송은 알아서 돼요.</p>':!ok?'<p class="hint">노란 서랍을 눌러 열고, 넣고 싶은 상품을 골라 모두 담으면 시작할 수 있어요.</p>':s===0?'<button class="btn primary" data-s="check">확인했어요</button>':s===2?'<button class="btn primary" data-s="tidy">내부 정리하기</button>':s===6?'<button class="btn sub" data-s="send">상자 옮기기</button>':s===3&&!pk.deco?decoHtml():'')+'</div>'+'<h3>포장 마무리</h3><ol class="steps">'+STEPS.map((x,i)=>'<li class="'+(!ok&&!pk.done?'':i<s?'done':i===s?'now':'')+'">'+x+'</li>').join('')+'</ol>';showDeco();

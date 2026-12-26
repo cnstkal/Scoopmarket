@@ -16,7 +16,7 @@ function pickW(list,w){var ws=list.map(w),r=rnd()*ws.reduce(function(a,x){return
 function weighted(l,list){var ps=SM.avail(l);return pickW(list,function(b){return beadW(l,b,ps)})}
 function pickBead(l,counts){var el=SM.eligible(l);if(!el.length)return null;var ok=el.filter(function(b){var m=cfgOf(l,b).cMax;return !m||(counts[b.id]||0)<m});return weighted(l,ok.length?ok:el)}
 function take(l,b,bonus){var ps=SM.avail(l).filter(function(p){return p.bead===b.id});if(!ps.length)return null;
-  var p=pickW(ps,costW),lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,same=ps.filter(function(y){return y.kind===p.kind}),q=Math.max(1,Math.min(p.stock,SM.freeKinds(l)[p.kind]||1,rint(lo,hi)));
+  var p=pickW(ps,costW),same=ps.filter(function(y){return y.kind===p.kind}),q=1;/* 구슬 하나 = 상품 하나 */
   /* 상품은 아직 안 정함: 원가는 그 카테고리 평균으로 어림 */
   var x={bead:b.id,pid:null,name:SM.kindName(p.kind),char:'',work:'',kind:p.kind,size:p.size,qty:q,cost:Math.round(same.reduce(function(a,y){return a+(+y.cost||0)},0)/same.length),price:0,bonus:!!bonus,open:1};SM.pendOpen(x);return x}
 
@@ -40,7 +40,7 @@ SM.estimate=function(c){
   var beads=SM.S.beads.filter(function(b){return cfgOf(c,b).prob>0&&ps.some(function(p){return p.bead===b.id})}),tot=beads.reduce(function(a,b){return a+beadW(c,b,ps)},0);
   var nBase=((+c.bMin||1)+(+c.bMax||+c.bMin||1))/2,q=B.on?Math.min(.9,(+B.prob||0)/100):0,extra=q?Math.min(nBase*q/(1-q),+B.max||0):0,nAll=nBase+extra;
   var rows=[];beads.forEach(function(b){var mine=ps.filter(function(p){return p.bead===b.id}),P=beadW(c,b,ps)/tot,mw=sumW(mine);
-    mine.forEach(function(p){var lo=+p.qMin||+b.min||1,hi=+p.qMax||+b.max||lo,aq=Math.min(p.stock,(lo+hi)/2),times=nAll*P*costW(p)/mw;rows.push({p:p,b:b,times:times,qty:times*aq,unit:+p.cost||0,line:times*aq*(+p.cost||0)})})});
+    mine.forEach(function(p){var aq=1,times=nAll*P*costW(p)/mw;rows.push({p:p,b:b,times:times,qty:times*aq,unit:+p.cost||0,line:times*aq*(+p.cost||0)})})});
   var goods=rows.reduce(function(a,r){return a+r.line},0),pack=+c.pack||0,price=+c.price||0,cost=goods+pack,profit=price-cost;
   return {rows:rows,nBase:nBase,extra:extra,goods:goods,pack:pack,cost:cost,price:price,profit:profit,margin:cost?profit/cost:0,beads:beads,tot:tot};
 };

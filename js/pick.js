@@ -46,4 +46,11 @@ document.addEventListener('DOMContentLoaded',function(){var c=S().cfg,nw=S().ord
     SM.items(o).forEach(function(x){var p=x.pid&&SM.prod(x.pid);if(!p||x.open||x.picked)return;x.est={cost:x.cost,name:SM.kindName(x.kind)};if(put[x.pid]>0){put[x.pid]--;x.picked=1;return}
       p.stock+=x.qty;Object.assign(x,{open:1,pid:null,name:x.est.name,char:'',work:'',price:0})})});
   c.openV=1;SM.save();if(SM.cur==='pack'||SM.cur==='orders')setTimeout(function(){SM.go(SM.cur,SM.opt)},0)});
+
+/* 구슬 하나 = 상품 하나: 여러 개짜리로 뽑혀 있던 진행 중 주문도 한 번만 하나씩으로 정리하고 남는 재고는 돌려놓음 */
+document.addEventListener('DOMContentLoaded',function(){var c=S().cfg;if(c.oneV)return;var n=0;
+  S().orders.forEach(function(o){if(o.status==='cancel'||o.refunded||o.ship||(o.packing&&o.packing.done))return;o.lines.forEach(function(l){l.res.forEach(function(r){if(!r)return;
+    r.items=r.items.filter(function(x){return !(x.open&&x.part&&r.items.some(function(y){return y!==x&&y.gid===x.gid&&!y.part}))});
+    r.items.forEach(function(x){if(x.skip||!(x.qty>1))return;if(x.picked){var p=SM.prod(x.pid);if(p)p.stock+=x.qty-1}if(x.open||x.picked){x.qty=1;n++}})})})});
+  c.oneV=1;SM.save();if(n&&(SM.cur==='pack'||SM.cur==='draw'||SM.cur==='orders'))setTimeout(function(){SM.go(SM.cur,SM.opt)},0)});
 })();

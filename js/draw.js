@@ -66,8 +66,13 @@ $('#doneSum').addEventListener('click',function(e){var t=e.target.closest('[data
 function trim(r){var n=r.items.filter(function(x){return x.bonus}).length,m=r.seq.filter(function(e){return e.t==='bonus'}).length;
   for(var i=r.seq.length-1;i>=0&&m>n;i--)if(r.seq[i].t==='bonus'){r.seq.splice(i,1);m--}
   r.seq.forEach(function(e){delete e.lost});r.bonusBeads=m;r.bonusUsed=n;r.bonusLost=0;return r}
-/* 스푼에 담는 순서: 처음 한 스쿱, 그다음 하나 더! 구슬마다 한 번씩 */
-function parts(r){var a=[[]];r.seq.forEach(function(e){if(e.t==='bead'&&r.items[e.i].bonus)a.push([]);a[a.length-1].push(e)});return a.filter(function(q){return q.length}).map(function(q){return {items:r.items,seq:q}})}
+/* 스푼에 담는 순서: 처음 한 스쿱, 그다음은 앞 스쿱에서 나온 하나 더! 개수만큼 한꺼번에 */
+function parts(r){var a=[],q=[],seq=r.seq,i=0,isX=function(e){return e.t==='bead'&&r.items[e.i].bonus},mark=function(L){return L.filter(function(e){return e.t==='bonus'}).length};
+  while(i<seq.length&&!isX(seq[i]))q.push(seq[i++]);if(q.length)a.push(q);
+  while(i<seq.length){var need=mark(a[a.length-1]||[])||Infinity,n=0;q=[];while(i<seq.length&&!(isX(seq[i])&&n>=need)){if(isX(seq[i]))n++;q.push(seq[i++])}a.push(q)}
+  return a.map(function(x){return {items:r.items,seq:x}})}
+/* 이번에 퍼야 할 하나 더! 구슬 수 */
+function extraN(p){return p.seq.filter(function(e){return e.t==='bead'}).length}
 function drawUnit(o,u){var r=SM.drawScoop(u.l);if(!r)return false;trim(r);u.l.res[u.i]=r;u.r=r;o.status=SM.done(o)>=SM.total(o)?'done':'drawing';if(o.status==='done')o.drawnAt=Date.now();SM.save();SM.badge();return true}
 function units(o){return SM.units(o).map(function(u,n){u.n=n;return u})}
 function openTub(u){var el=$('#tray').children[u.n];el.classList.remove('empty');el.querySelector('.tub-beads').innerHTML='';el.querySelector('.cup-items').innerHTML='';el.querySelector('.cup-f').textContent='담는 중';el.classList.add('filling');return el}
@@ -79,7 +84,7 @@ async function reveal(u,p,bs,fast,first,last){var el=first?openTub(u):$('#tray')
   if(last)el.classList.remove('filling')}
 function pop(t){var bp=$('#bonusPop');bp.textContent=t;bp.hidden=false;bp.classList.remove('show');void bp.offsetWidth;bp.classList.add('show')}
 /* 직접 풀 때: 하나 더!가 나오면 스푼으로 한 번 더 풀 때까지 기다림 */
-function askMore(){more.on=false;var b=$('#drawBtn'),n=more.ps.length-more.k;b.disabled=false;b.textContent='하나 더 푸기'+(n>1?' ('+n+'번 남음)':'');pop('하나 더! 한 번 더 퍼 주세요')}
+function askMore(){more.on=false;var b=$('#drawBtn'),n=extraN(more.ps[more.k]);b.disabled=false;b.textContent=n>1?'하나 더 '+n+'개 한 번에 푸기':'하나 더 푸기';pop(n>1?'하나 더 '+n+'개! 한 번에 퍼 주세요':'하나 더! 한 번 더 퍼 주세요')}
 async function moreDone(m,bs){await reveal(m.u,m.ps[m.k],bs,$('#fast').checked,!m.k,m.k===m.ps.length-1);if(more!==m)return;m.k++;if(m.k<m.ps.length)askMore();else{more=null;finish()}}
 async function runMore(){var m=more;if(!m||m.on)return;m.on=true;$('#drawBtn').disabled=true;var bs=SM.SC3?await SM.SC3.scoop(m.ps[m.k],$('#fast').checked):null;if(more===m)await moreDone(m,bs)}
 function finish(){$('#bonusPop').hidden=true;setBusy(false);running=null;var o=cur();sel=null;

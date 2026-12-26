@@ -106,14 +106,13 @@ function render(){regInit();if(SM.opt&&SM.opt.stock){$('#prodStock').value=SM.op
   var val=ps.reduce(function(a,p){return a+p.stock*p.cost},0);
   $('#prodCount').textContent=list.length+'종 · 재고 원가 '+won(val);var kc={};ps.forEach(function(p){kc[p.kind]=(kc[p.kind]||0)+1});var kf=$('#prodKind').value;$('#prodKind').innerHTML='<option value="">전체 카테고리 ('+kindList().length+'종)</option>'+kindList().map(function(k){return '<option value="'+k+'"'+(k===kf?' selected':'')+'>'+esc(SIM.KINDS[k].n)+' '+(kc[k]||0)+'</option>'}).join('');
   var km=kindMap(),bm=beadMap(),sm=sizeMap();
-  $('#prodTable').innerHTML='<thead><tr><th>사진</th><th>상품명</th><th>캐릭터</th><th>작품</th><th>카테고리</th><th>구슬</th><th>크기</th><th class="n">스쿱당 수량</th><th class="n">원가</th><th class="n">판매가</th><th class="n">재고</th><th></th></tr></thead><tbody>'+
+  $('#prodTable').innerHTML='<thead><tr><th>사진</th><th>상품명</th><th>캐릭터</th><th>작품</th><th>카테고리</th><th>구슬</th><th>크기</th><th class="n">원가</th><th class="n">판매가</th><th class="n">재고</th><th></th></tr></thead><tbody>'+
     (list.length?list.slice(0,300).map(function(p){var b=SM.bead(p.bead);return '<tr data-id="'+p.id+'" class="'+(p.stock<1?'out':'')+'">'+
       '<td><span class="pickc"><input type="checkbox" data-pick aria-label="'+esc(p.name)+' 선택"'+(picked[p.id]?' checked':'')+'><label class="th" title="사진 바꾸기">'+SM.pic(p)+'<input type="file" accept="image/*" data-photo></label></span></td>'+
       '<td><input data-f="name" value="'+esc(p.name)+'"></td><td><input data-f="char" value="'+esc(p.char)+'" class="w8"></td><td><input data-f="work" value="'+esc(SM.workOf(p))+'" class="w8"></td>'+
       '<td><select data-f="kind">'+kindOpts(p.kind)+'</select></td>'+
       '<td><span class="bsel"><i class="dot" style="background:'+(b?b.color:'#ddd')+'"></i><select data-f="bead"><option value="">없음</option>'+opts(bm,p.bead)+'</select></span></td>'+
       '<td><select data-f="size">'+opts(sm,p.size)+'</select></td>'+
-      '<td class="n"><input type="number" min="1" data-f="qMin" value="'+p.qMin+'" class="w4">~<input type="number" min="1" data-f="qMax" value="'+p.qMax+'" class="w4"></td>'+
       '<td class="n"><input type="number" min="0" step="10" data-f="cost" value="'+p.cost+'" class="w6"></td><td class="n"><input type="number" min="0" step="10" data-f="price" value="'+p.price+'" class="w6"></td>'+
       '<td class="n"><input type="number" min="0" data-f="stock" value="'+p.stock+'" class="w4 stk"></td>'+
       '<td><button class="x" data-del aria-label="'+esc(p.name)+' 삭제">삭제</button></td></tr>'}).join(''):'<tr><td colspan="12" class="empty">조건에 맞는 상품이 없어요.</td></tr>')+'</tbody>';bulkUI();
@@ -133,11 +132,11 @@ $('#prodTable').addEventListener('click',function(e){if(!e.target.hasAttribute('
 
 /* ---------- 구슬 ---------- */
 function beads(){var tot=S().beads.reduce(function(a,b){return a+(+b.prob||0)},0)||1,cfg=S().cfg;
-  $('#beadTable').innerHTML='<thead><tr><th>색</th><th>이름</th><th>나오는 상품 종류</th><th class="n">비율</th><th class="n">확률</th><th class="n">스쿱당 최소</th><th class="n">최대</th><th class="n">기본 수량</th><th class="n">연결 상품</th><th></th></tr></thead><tbody>'+
+  $('#beadTable').innerHTML='<thead><tr><th>색</th><th>이름</th><th>나오는 상품 종류</th><th class="n">비율</th><th class="n">확률</th><th class="n">스쿱당 최소</th><th class="n">최대</th><th class="n">연결 상품</th><th></th></tr></thead><tbody>'+
   S().beads.slice().sort(function(a,b){return (a.legacy?1:0)-(b.legacy?1:0)||a.name.localeCompare(b.name,'ko')}).map(function(b){var n=S().products.filter(function(p){return p.bead===b.id}).length;return '<tr data-id="'+b.id+'"><td><input type="color" data-f="color" value="'+esc(b.color)+'" aria-label="구슬 색"></td><td><input data-f="name" value="'+esc(b.name)+'" class="w6"></td><td><input data-f="cat" value="'+esc(b.cat)+'" class="wide"></td>'+
     '<td class="n"><input type="number" min="0" data-f="prob" value="'+b.prob+'" class="w4"></td><td class="n"><b>'+Math.round((+b.prob||0)/tot*100)+'%</b></td>'+
     '<td class="n"><input type="number" min="0" data-f="cMin" value="'+(b.cMin||0)+'" class="w4"></td><td class="n"><input type="number" min="0" data-f="cMax" value="'+(b.cMax||0)+'" class="w4" title="0은 제한 없음"></td>'+
-    '<td class="n"><input type="number" min="1" data-f="min" value="'+b.min+'" class="w4">~<input type="number" min="1" data-f="max" value="'+b.max+'" class="w4"></td><td class="n">'+n+'종</td><td><button class="x" data-del>삭제</button></td></tr>'}).join('')+'</tbody>';
+    '<td class="n">'+n+'종</td><td><button class="x" data-del>삭제</button></td></tr>'}).join('')+'</tbody>';
   $('#bOn').checked=!!cfg.bonusOn;$('#bProb').value=cfg.bonusProb;$('#bMax').value=cfg.bonusMax;$('#cPack').value=cfg.pack;$('#cPrice').value=cfg.price;$('#cShip').value=cfg.ship}
 SM.views.beads=beads;
 $('#beadTable').addEventListener('change',function(e){var tr=e.target.closest('tr[data-id]'),f=e.target.dataset.f;if(!tr||!f)return;var b=SM.bead(tr.dataset.id);b[f]=e.target.type==='number'?Math.max(0,+e.target.value||0):e.target.value;if(b.max<b.min)b.max=b.min;SM.save();beads()});
