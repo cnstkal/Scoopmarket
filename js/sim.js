@@ -115,6 +115,7 @@ var KINDS={
   phonestand:{n:'핸드폰 거치대',g:'패션·수납 잡화',bead:'blue',size:'s',cost:800,price:2500,shape:'small'},
   phonecase:{n:'핸드폰 케이스',g:'패션·수납 잡화',bead:'pink',size:'s',cost:1500,price:5000,shape:'soft'},
   cosmetic:{n:'화장품',g:'생활 잡화',bead:'pink',size:'s',cost:1200,price:4000,shape:'small'},
+  ring:{n:'반지',g:'패션·수납 잡화',bead:'pink',size:'s',cost:900,price:3500,shape:'small'},
   electronics:{n:'전자기기',g:'생활 잡화',bead:'blue',size:'m',cost:6000,price:16000,shape:'box'},
   acryl:{n:'아크릴 스탠드',g:'캐릭터 굿즈',bead:'blue',size:'m',cost:2500,price:7000,shape:'stand'},
   badge:{n:'캔뱃지',g:'캐릭터 굿즈',bead:'blue',size:'s',cost:700,price:2000,shape:'disc'},
