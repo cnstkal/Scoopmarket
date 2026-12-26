@@ -27,7 +27,7 @@ function stockIssues(o){var P=o.prefs;if(!P)return [];var out=[],ps=S().products
     else if(!o.lines.some(function(l){return l.cand.some(function(id){var p=SM.prod(id);return p&&p.char===ch&&p.stock>0})}))out.push(ch+' 상품이 주문한 스쿱 후보에 없어요.')});
   (P.kinds||[]).forEach(function(k){if(!ps.some(function(p){return p.kind===k&&p.stock>0&&(!P.likes.length||P.likes.indexOf(p.char)>-1)}))out.push('원하는 '+SM.kindName(k)+'이(가) 재고에 없어요.')});
   return out}
-SM.tagsOf=function(P){if(!P)return '';var t=[];(P.likes||[]).forEach(function(x){t.push('<span class="tag">'+esc(x)+'</span>')});(P.kinds||[]).forEach(function(k){t.push('<span class="tag">'+SM.kindName(k)+'</span>')});
+SM.tagsOf=function(P){if(!P)return '';var t=[];(P.likes||[]).forEach(function(x){t.push('<span class="tag">'+esc(x)+'</span>')});(P.kinds||[]).forEach(function(k){t.push('<span class="tag">'+SM.kindName(k)+'</span>')});(P.tags||[]).forEach(function(x){t.push('<span class="tag lil">'+esc(x)+'</span>')});
   if(P.color)t.push('<span class="tag">'+SIM.COLN[P.color]+'</span>');(P.dislikes||[]).forEach(function(x){t.push('<span class="tag no">'+esc(x)+' 제외</span>')});(P.avoid||[]).forEach(function(k){t.push('<span class="tag no">'+SM.kindName(k)+' 제외</span>')});
   if(P.f&&P.f.noDup)t.push('<span class="tag">중복 적게</span>');if(P.f&&P.f.smallMany)t.push('<span class="tag">작은 굿즈 여러 개</span>');return t.length?'<div class="tags">'+t.join('')+'</div>':''};
 
@@ -73,9 +73,9 @@ SM.visit=function(forced){var cs=S().customers,back=cs.filter(function(c){return
   var r=SIM.makeOrder(c,S().products,{last:last}),src=forced||SM.source(c,isBack);
   /* 스쿱 고르기: 취향 점수 + 남은 수량 확인 */
   var want=r.scoops,lines=[],pool=sale.map(function(sc){return {sc:sc,w:scoreScoop(sc,r.prefs)}});
-  var kinds=(c.f.variety||c.f.bulk)&&want>1&&pool.length>1?2:1;
+  var kinds=want>=3&&pool.length>=3&&SM.rnd()<((c.f.variety||c.f.bulk)?.45:.15)?3:want>1&&pool.length>1&&((c.f.variety||c.f.bulk)||SM.rnd()<.3)?2:1;
   for(var k=0;k<kinds&&pool.length;k++){var t=pool.reduce(function(a,x){return a+x.w*x.w},0),rr=SM.rnd()*t,i=0;for(;i<pool.length;i++){rr-=pool[i].w*pool[i].w;if(rr<0)break}var x=pool.splice(Math.min(i,pool.length-1),1)[0];
-    var n=k===kinds-1?want-lines.reduce(function(a,l){return a+l.count},0):Math.ceil(want/2),left=SM.scState(x.sc).left;if(left!=null)n=Math.min(n,left);if(n>0)lines.push({sid:x.sc.id,count:n})}
+    var n=k===kinds-1?want-lines.reduce(function(a,l){return a+l.count},0):Math.max(1,Math.round(want/kinds)),left=SM.scState(x.sc).left;if(left!=null)n=Math.min(n,left);if(n>0)lines.push({sid:x.sc.id,count:n})}
   if(!lines.length)return null;
   if(!isBack)cs.push(c);c.source=c.source||src.s;
   var o=SM.createOrder({custId:c.id,customer:c.name,request:r.request,prefs:r.prefs,source:src.s,postId:src.postId,lines:lines});c.orders.push(o.id);SM.save();return o};
