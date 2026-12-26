@@ -118,7 +118,7 @@ $('#v-buy').addEventListener('click',function(e){var t=e.target;if(t.dataset.reo
   if(t.id==='staleDraft'){var st=SM.staleList().slice(0,30);SM.scoopDraft({name:'재고 정리 할인 스쿱',kind:'가격대 특별',genre:'할인',desc:'오래 머문 재고를 모은 할인 스쿱이에요.',price:Math.max(5000,Math.round(cfg.price*.7/1000)*1000),status:'pause',cand:st.map(function(p){return p.id})});SM.toast('초안을 열었어요. 후보를 확인하고 저장해야 판매돼요.')}});
 
 /* ---------- 결과 카드 ---------- */
-function loadImg(src){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
+function loadImg(src){return new Promise(function(r){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 async function card(o,li,i){var l=o.lines[li],r=l.res[i];if(!r)return;var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),F='Pretendard, "Apple SD Gothic Neo", sans-serif';
   var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#E6F5EF');gr.addColorStop(1,'#F1ECF8');g.fillStyle=gr;g.fillRect(0,0,W,H);

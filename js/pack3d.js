@@ -73,7 +73,7 @@ const SIZE={s:.62,m:.92,l:1.18,xl:1.45};
 const texCache={};
 function photoTex(p,cb){const key=p.id;if(texCache[key])return cb(texCache[key]);
   const done=img=>{const t=new THREE.Texture(img);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;t.anisotropy=4;t.userData={a:img.width/img.height};texCache[key]=t;cb(t)};
-  if(SM.PH[p.id]){const im=new Image();im.onload=()=>done(im);im.src=SM.PH[p.id];return}
+  if(SM.PH[p.id]){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>done(im);im.src=SM.PH[p.id];return}
   const b=SM.bead(p.bead)||{color:'#ccc'},svg=(s0=>/xmlns=/.test(s0)?s0:s0.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))(SM.art(p)).replace(/<svg([^>]*?)\swidth="[^"]*"/,'<svg$1').replace('<svg ','<svg width="256" height="256" ');
   const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle=SM.tint(b.color,.22).replace(/[\d.]+\)$/,'1)');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.fillStyle=SM.tint(b.color,.2);g.fillRect(0,0,256,256);g.drawImage(im,40,30,176,176);
     g.fillStyle='#3A3D45';g.font='600 20px Pretendard, sans-serif';g.textAlign='center';g.fillText((p.name||'').slice(0,12),128,240);done(cv)};im.onerror=()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle=SM.tint(b.color,.25);g.fillRect(0,0,256,256);g.fillStyle='#3A3D45';g.font='600 22px sans-serif';g.textAlign='center';g.fillText((p.name||'').slice(0,12),128,134);done(cv)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
