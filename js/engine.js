@@ -22,11 +22,11 @@ function take(l,b,bonus){var ps=SM.avail(l).filter(function(p){return p.bead===b
 
 /* 스쿱 하나 추첨. 카테고리와 개수만 정하고, 재고는 포장에서 상품을 고를 때 차감된다. */
 SM.drawScoop=function(l){
-  var B=l.bonus||{},n=Math.max(1,rint(l.bMin,l.bMax)),counts={},items=[],seq=[],queue=0,R={bonusBeads:0,bonusUsed:0,bonusLost:0,soldOut:false};
+  var B=l.bonus||{},n=Math.max(1,rint(l.bMin,l.bMax)),counts={},items=[],seq=[],queue=0,R={bonusBeads:0,bonusUsed:0,bonusLost:0,soldOut:false,trig:0};
   var slots=new Array(n).fill(null),free=slots.map(function(_,i){return i});
   SM.eligible(l).forEach(function(b){for(var k=0;k<cfgOf(l,b).cMin&&free.length;k++){var j=Math.floor(rnd()*free.length);slots[free[j]]=b.id;free.splice(j,1)}});
   function one(b,bonus){var x=take(l,b,bonus);if(!x)return false;counts[b.id]=(counts[b.id]||0)+1;items.push(x);seq.push({t:'bead',i:items.length-1});
-    if(B.on&&rnd()<(+B.prob||0)/100){R.bonusBeads++;var lim=(R.bonusUsed+queue)>=(+B.max||0);if(lim)R.bonusLost++;else queue++;seq.push({t:'bonus',lost:lim})}
+    if(B.on&&rnd()<(+B.prob||0)/100){R.bonusBeads++;var lim=bonus?(R.bonusUsed+queue)>=50:R.trig>=(+B.max||0);if(lim)R.bonusLost++;else{if(!bonus)R.trig++;queue++}seq.push({t:'bonus',lost:lim})}
     return true}
   for(var i=0;i<n;i++){var b=slots[i]&&SM.eligible(l).filter(function(x){return x.id===slots[i]})[0]||pickBead(l,counts);if(!b||!one(b,false)){R.soldOut=true;break}}
   while(queue>0){queue--;var bb=pickBead(l,counts);if(!bb||!one(bb,true)){R.soldOut=true;R.bonusLost+=queue+1;queue=0;break}R.bonusUsed++}
