@@ -13,7 +13,7 @@ SM.views.dash=function(){var t=SM.day(),m=SM.dayMoney(t),os=S().orders;
     card('pack','포장 대기',nPack+'건','')+card('orders','배송 대기',nShip+'건','','ship')+card('products','품절',low.length+'종','재고 0개','out')+card('buy','입고 예정',inc.length+'건',inc.filter(function(p){return p.status==='shipping'}).length+'건 배송 중');
   /* 오늘 할 일 */
   var todo=[];var nDraw=os.filter(function(o){return o.status==='ready'||o.status==='drawing'}).length;if(nDraw)todo.push(['draw','스쿱을 뽑을 주문 '+nDraw+'건']);
-  if(nPack)todo.push(['pack','포장할 주문 '+nPack+'건']);if(nShip)todo.push(['orders','발송할 주문 '+nShip+'건','ship']);var nDel=os.filter(function(o){return o.ship&&o.ship.state==='shipping'}).length;if(nDel)todo.push(['orders','배송 중 '+nDel+'건 도착 확인','ship']);
+  if(nPack)todo.push(['pack','포장할 주문 '+nPack+'건']);if(nShip)todo.push(['orders','발송할 주문 '+nShip+'건','ship']);
   inc.filter(function(p){return p.eta&&p.eta<=t}).forEach(function(p){todo.push(['buy',p.name+' 입고 예정일이에요.'])});SM.eventsOn(t).forEach(function(e){todo.push(['cal',e.t+': '+e.title])});
   if(low.filter(function(p){return p.stock<1}).length)todo.push(['products','품절 상품 '+low.filter(function(p){return p.stock<1}).length+'종을 확인하세요.','out']);
   $('#todo').innerHTML=todo.length?todo.map(function(x){return '<li><button data-go="'+x[0]+'"'+(x[2]?' data-f="'+x[2]+'"':'')+'>'+esc(x[1])+'</button></li>'}).join(''):'<li class="mut">오늘 할 일을 모두 끝냈어요.</li>';

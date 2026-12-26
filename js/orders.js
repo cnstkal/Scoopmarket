@@ -37,7 +37,6 @@ SM.views.orders=function(){
       '<div class="btns">'+(o.status==='ready'||o.status==='drawing'?'<button class="btn primary sm" data-a="draw">스쿱 뽑기</button>':'')+
       (o.status==='done'&&!pk.done?'<button class="btn primary sm" data-a="pack">포장하러 가기</button>':'')+
       (pk.done&&!sh.state?'<button class="btn primary sm" data-a="ship">배송 시작 ('+won(S().cfg.ship)+')</button>':'')+(o.packing&&o.packing.done&&o.status!=='cancel'?'<button class="btn ghost sm" data-a="label">라벨 인쇄</button>':'')+
-      (sh.state==='shipping'?'<button class="btn primary sm" data-a="deliv">배송 완료 처리</button>':'')+
       (!o.refunded&&o.status!=='cancel'&&sh.state!=='delivered'?'<button class="btn ghost sm" data-a="refund">환불</button>':'')+
       (o.status==='cancel'&&!m.done?'<button class="btn ghost sm" data-a="del">목록에서 숨기기</button>':'')+'</div></article>'}).join(''):'<p class="empty">'+(ordF==='todo'?'처리할 주문이 없어요. 가상 고객 받기를 눌러 손님을 불러 보세요.':'해당하는 주문이 없어요.')+'</p>';
   SM.badge();
@@ -70,8 +69,7 @@ $('#visitBtn').onclick=function(){if(SM.shopOpen&&!SM.shopOpen()){SM.toast('영�
 $('#orderList').addEventListener('click',function(e){var a=e.target.dataset.a;if(!a)return;var o=SM.order(e.target.closest('.ord').dataset.id);
   if(a==='draw')SM.go('draw',{id:o.id});
   if(a==='pack')SM.go('pack',{id:o.id});
-  if(a==='ship'){if(!SM.pay('ship',S().cfg.ship,o.customer+' 님 배송비',o.id))return;o.ship={state:'shipping',at:Date.now(),fee:S().cfg.ship};SM.save();SM.views.orders();SM.toast('송장을 붙이고 발송했어요.')}
-  if(a==='deliv'){o.ship.state='delivered';o.ship.deliveredAt=Date.now();SM.makeReview(o);SM.save();SM.views.orders();SM.toast(o.customer+' 님이 상품을 받고 후기를 남겼어요.')}
+  if(a==='ship'){if(!SM.shipOut(o))return;SM.views.orders();SM.toast('송장을 붙이고 발송했어요. 곧 도착해요.')}
   if(a==='refund'){if(!confirm(o.customer+' 님 주문 '+won(SM.paidOf(o))+'을 환불할까요?'+(SM.done(o)?' 이미 상자에 담은 상품의 재고는 돌아오지 않아요.':'')))return;if(refund(o,'운영자 환불'))SM.views.orders()}
   if(a==='del'){o.hidden=true;S().orders=S().orders.filter(function(x){return x!==o});S().archived=(S().archived||[]).concat([o]);SM.save();SM.views.orders()}});
 function refund(o,why){var amt=SM.paidOf(o);if(!SM.pay('refund',amt,o.customer+' 님 '+why,o.id))return false;o.refunded=true;if(!SM.done(o))o.status='cancel';SM.save();return true}
@@ -83,4 +81,12 @@ SM.estHtml=function(E,count,etc){if(!E.rows.length)return '';var tot=E.cost*coun
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>상품</th><th class="n">예상 수량</th><th class="n">개당 원가</th><th class="n">예상 원가</th></tr></thead><tbody>'+E.rows.map(function(r){return '<tr><td><i class="dot" style="background:'+r.b.color+'"></i> '+esc(r.p.name)+'</td><td class="n">'+r.qty.toFixed(1)+'</td><td class="n">'+won(r.unit)+'</td><td class="n">'+won(r.line)+'</td></tr>'}).join('')+'</tbody></table></div>'+
     '<div class="est-sum"><dl class="money"><dt>스쿱 1개 상품 원가</dt><dd>'+won(E.goods)+'</dd><dt>포장비</dt><dd>'+won(E.pack)+'</dd><dt>스쿱 1개 원가</dt><dd>'+won(E.cost)+'</dd><dt>판매가</dt><dd>'+won(E.price)+'</dd><dt class="em">스쿱 1개 수익</dt><dd class="em">'+won(E.profit)+' <small>'+SM.pct(E.profit,E.cost)+'</small></dd></dl>'+
     '<dl class="money"><dt>'+count+'개 원가</dt><dd>'+won(E.cost*count)+'</dd>'+(etc?'<dt>기타 비용</dt><dd>'+won(etc)+'</dd>':'')+'<dt>예상 매출</dt><dd>'+won(rev)+'</dd><dt class="em">예상 순이익</dt><dd class="em">'+won(pr)+' <small>'+SM.pct(pr,tot)+'</small></dd></dl></div>'};
+
+/* ---------- 자동 배송: 포장이 끝나면 바로 발송하고, 잠시 뒤 도착해 후기가 달림 ---------- */
+var ARRIVE=20000,realNow=function(){return performance.timeOrigin+performance.now()};
+SM.shipOut=function(o){if(o.ship)return true;var fee=S().cfg.ship;if(!SM.pay('ship',fee,o.customer+' 님 배송비',o.id))return false;o.ship={state:'shipping',at:Date.now(),fee:fee,due:realNow()+ARRIVE};SM.save();return true};
+setInterval(function(){var t=realNow(),ch=false;S().orders.forEach(function(o){if(o.status==='cancel')return;
+    if(!o.ship&&!o.refunded&&o.packing&&o.packing.done&&SM.cash()>=S().cfg.ship&&SM.shipOut(o))ch=true;
+    else if(o.ship&&o.ship.state==='shipping'&&!(o.ship.due>t)){o.ship.state='delivered';o.ship.deliveredAt=Date.now();SM.makeReview(o);SM.save();SM.toast(o.customer+' 님이 상품을 받고 후기를 남겼어요.');ch=true}});
+  if(ch&&(SM.cur==='orders'||SM.cur==='dash'))SM.views[SM.cur]()},2000);
 })();

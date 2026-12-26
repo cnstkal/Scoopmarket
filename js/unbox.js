@@ -30,5 +30,7 @@ function show(o){var v=o.review,P=o.prefs||{},pk=o.packing||{},d=pk.deco||{},ite
 function next(){var o=queue.shift();if(o)show(o);else m.hidden=true}
 m.addEventListener('click',function(e){if(e.target===m){queue=[];m.hidden=true}else if(e.target.tagName==='BUTTON')next()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){queue=[];m.hidden=true}});
-var _mr=SM.makeReview;SM.makeReview=function(o){var had=!!o.review,r=_mr.apply(this,arguments);if(!had&&o.review)setTimeout(function(){queue.push(o);if(m.hidden)next()},0);return r};
+/* 뽑거나 포장하는 중에는 가리지 않고, 다른 화면으로 가면 보여 줌 */
+setInterval(function(){if(queue.length&&m.hidden&&SM.cur!=='pack'&&SM.cur!=='draw')next()},500);
+var _mr=SM.makeReview;SM.makeReview=function(o){var had=!!o.review,r=_mr.apply(this,arguments);if(!had&&o.review)queue.push(o);return r};
 })();

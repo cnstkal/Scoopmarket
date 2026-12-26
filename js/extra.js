@@ -151,7 +151,7 @@ function dayClose(){var t0=SM.day(),led=S().ledger.filter(function(x){return SM.
     n=S().orders.filter(function(o){return SM.day(o.created)===t0}).length,shipped=S().orders.filter(function(o){return o.ship&&SM.day(o.ship.at)===t0}).length,left=S().orders.filter(function(o){return o.status!=='cancel'&&!o.ship}).length;
   if(left>6&&!confirm('처리하지 않은 주문이 '+left+'건 있어요. 오래 두면 평판이 떨어져요. 그래도 하루를 마감할까요?'))return;
   var d=new Date();d.setDate(d.getDate()+1);d.setHours(10,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now());cfg.days=(cfg.days||0)+1;
-  var ev=[],dl=0;S().orders.forEach(function(o){if(o.ship&&o.ship.state==='shipping'&&Date.now()-o.ship.at>12*36e5){o.ship.state='delivered';o.ship.deliveredAt=Date.now();SM.makeReview(o);dl++}});if(dl)ev.push('배송 '+dl+'건이 도착해 리뷰가 달렸어요.');
+  var ev=[],dl=0;S().orders.forEach(function(o){if(o.ship&&o.ship.state==='shipping'){o.ship.state='delivered';o.ship.deliveredAt=Date.now();SM.makeReview(o);dl++}});if(dl)ev.push('배송 '+dl+'건이 도착해 리뷰가 달렸어요.');
   var arr=S().pos.filter(function(p){return p.status==='shipping'&&p.eta&&p.eta<=SM.day()});if(arr.length)ev.push('발주 '+arr.length+'건이 도착했어요. 발주·입고에서 입고 처리하세요.');
   var rp=SM.rep(),k=Math.max(1,Math.round(1+rp.v/22+SM.rnd()*2)),got=0;ev.push('내일도 영업 시작을 누르면 손님이 찾아와요. (평판 '+rp.v+'점)');
   var oc=S().claims.filter(function(c){return c.state==='open'}).length;if(oc)ev.push('답을 기다리는 손님 문의가 '+oc+'건 있어요.');
