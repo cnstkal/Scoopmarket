@@ -40,7 +40,7 @@ var PRESET={beauty:['s',2000,6000,'box','cosmetic'],wear:['l',5000,13000,'soft',
 SM.makeKind=function(n,type){var k=SM.findKind(n);
   if(!k){var p=PRESET[type]||PRESET.etc,c={k:'c_'+SM.uid(),n:n,g:'생활 잡화',bead:'',size:p[0],cost:p[1],price:p[2],shape:p[3],art:p[4]};k=c.k;S().kindsCustom.push(c);addKind(k,[c.n,c.g,c.bead,c.size,c.cost,c.price,c.shape,c.art])}
   delete K[k].hidden;if(cfg.drawers.indexOf(k)<0)cfg.drawers.push(k);if(SM.kindBead)SM.kindBead(k);SM.save();return k};
-SM.drawerKinds=function(){return cfg.drawers.filter(function(k){return K[k]})};
+SM.drawerKinds=function(){return SM.byName(cfg.drawers.filter(function(k){return K[k]}))};
 var _art=SM.art;SM.art=function(p){var a=(K[p.kind]||{}).art;return _art(a&&a!==p.kind?Object.assign({},p,{kind:a}):p)};
 
 /* ---------- 기존 상품을 장르 × 카테고리 상품으로 합치기 (한 번만) ---------- */
@@ -84,13 +84,13 @@ f.kind.addEventListener('change',function(){if(!f.name.value||f.dataset.auto===f
 
 /* ---------- 카테고리·서랍 관리 ---------- */
 var box=document.createElement('section');box.className='box kinds-box';$('#regForm').after(box);
-function kindsUI(){var on=SM.drawerKinds(),off=Object.keys(K).filter(function(k){return on.indexOf(k)<0});
-  box.innerHTML='<div class="sect-h"><h3>카테고리 · 포장 서랍</h3><span class="mut sm">'+on.length+'개 · 서랍 순서대로 포장대 뒤 선반에 놓여요</span></div>'+
-  '<div class="kchips">'+on.map(function(k,i){return '<span class="kchip"><i class="dot" style="background:'+((SM.bead(K[k].bead)||{}).color||'#ccc')+'"></i>'+esc(K[k].n)+'<button data-kup="'+i+'" aria-label="'+esc(K[k].n)+' 앞으로">‹</button><button data-koff="'+k+'" aria-label="'+esc(K[k].n)+' 서랍 빼기">×</button></span>'}).join('')+'</div>'+
+function kindsUI(){var on=SM.drawerKinds(),off=SM.byName(Object.keys(K).filter(function(k){return on.indexOf(k)<0&&!K[k].hidden}));
+  box.innerHTML='<div class="sect-h"><h3>카테고리 · 포장 서랍</h3><span class="mut sm">'+on.length+'개 · 가나다순으로 포장대 뒤 선반에 놓여요</span></div>'+
+  '<div class="kchips">'+on.map(function(k,i){return '<span class="kchip"><i class="dot" style="background:'+((SM.bead(K[k].bead)||{}).color||'#ccc')+'"></i>'+esc(K[k].n)+'<button data-koff="'+k+'" aria-label="'+esc(K[k].n)+' 서랍 빼기">×</button></span>'}).join('')+'</div>'+
   (off.length?'<p class="mut sm">서랍에 없는 카테고리: '+off.map(function(k){return '<button class="x" data-kon="'+k+'">+ '+esc(K[k].n)+'</button>'}).join(' ')+'</p>':'')+
   '<form class="kform" autocomplete="off"><input name="n" placeholder="새 카테고리 이름 (예: 키캡)" required><input type="hidden" name="g" value="생활 잡화"><input type="hidden" name="bead" value=""><select name="size">'+Object.keys(SM.SIZES).map(function(s){return '<option value="'+s+'">'+SM.SIZES[s].n+'</option>'}).join('')+'</select>'+
   '<input name="cost" type="number" min="0" step="100" placeholder="원가"><input name="price" type="number" min="0" step="100" placeholder="판매가"><button class="btn sub sm">카테고리 추가</button></form>'}
-box.addEventListener('click',function(e){var t=e.target,d=cfg.drawers;if(t.dataset.koff){d.splice(d.indexOf(t.dataset.koff),1)}else if(t.dataset.kon){d.push(t.dataset.kon)}else if(t.dataset.kup){var i=+t.dataset.kup,on=SM.drawerKinds();if(i<1)return;var a=d.indexOf(on[i]),b=d.indexOf(on[i-1]);d[a]=on[i-1];d[b]=on[i]}else return;SM.save();kindsUI()});
+box.addEventListener('click',function(e){var t=e.target,d=cfg.drawers;if(t.dataset.koff){d.splice(d.indexOf(t.dataset.koff),1)}else if(t.dataset.kon){d.push(t.dataset.kon)}else return;SM.save();kindsUI()});
 box.addEventListener('submit',function(e){e.preventDefault();var x=e.target,n=x.n.value.trim();if(!n)return;if(Object.keys(K).some(function(k){return K[k].n===n})){SM.toast('이미 있는 카테고리예요.');return}
   var sz=x.size.value,c={k:'c_'+SM.uid(),n:n,g:x.g.value,bead:x.bead.value,size:sz,cost:+x.cost.value||0,price:+x.price.value||0,shape:{s:'small',m:'box',l:'bag',xl:'soft'}[sz],art:{s:'key',m:'pouch',l:'bag',xl:'plush'}[sz]};
   S().kindsCustom.push(c);addKind(c.k,[c.n,c.g,c.bead,c.size,c.cost,c.price,c.shape,c.art]);cfg.drawers.push(c.k);SM.save();SM.toast(n+' 카테고리와 서랍을 만들었어요.');kindsUI();SM.views.products()});
@@ -221,7 +221,8 @@ function classify(name,guess){var t=norm(name),best=null;
 
 /* 이름에 캐릭터가 있으면 그 캐릭터 상품으로 저장 (다른 캐릭터로 바뀌어 나오지 않게), 작품 칸이 비었으면 채움 */
 function charIn(name){var t=norm(name),w=f.work.value.trim();return Object.keys(SIM.CH).filter(function(c){return t.indexOf(norm(c))>-1&&(!w||f.dataset.autoWork===w||SIM.CH[c].work===w)}).sort(function(a,b){return b.length-a.length})[0]||''}
-var note=document.createElement('p');note.className='mut sm new-kind';note.hidden=true;f.querySelector('.grid4').appendChild(note);note.style.gridColumn='1/-1';
+SM.charIn=charIn;
+var note=document.createElement('p');note.className='mut sm new-kind';note.hidden=true;f.opts.closest('label').before(note);note.style.gridColumn='1/-1';
 var pending=null,manual=false;
 function setPending(x){pending=x;note.hidden=!x;note.textContent=x?"등록하면 새 카테고리 '"+x.n+"'이(가) 만들어져요. 원하지 않으면 카테고리를 직접 골라 주세요.":''}
 f.name.addEventListener('input',function(){if(!f.name.value.trim()){manual=false;setPending(null);return}
@@ -231,7 +232,7 @@ f.kind.addEventListener('change',function(){manual=true;setPending(null)});
 function addOption(sel,v,text){if(!sel.querySelector('option[value="'+v+'"]')){var o=document.createElement('option');o.value=v;o.textContent=text;sel.appendChild(o)}}
 /* 다른 등록 처리보다 먼저: 새 품목이면 카테고리를 만들고 고름 */
 document.addEventListener('submit',function(e){if(e.target!==f)return;
-  if(pending&&(+f.cost.value||0)*(+f.stock.value||0)<=SM.cash()){var k=SM.makeKind(pending.n,pending.type),b=SM.bead('k_'+k);addOption(f.kind,k,K[k].n);if(b)addOption(f.bead,b.id,b.name);f.kind.value=k;SM.toast(K[k].n+' 카테고리를 새로 만들었어요.')}
+  if(pending&&SM.regTotal()<=SM.cash()){var k=SM.makeKind(pending.n,pending.type),b=SM.bead('k_'+k);addOption(f.kind,k,K[k].n);if(b)addOption(f.bead,b.id,b.name);f.kind.value=k;SM.toast(K[k].n+' 카테고리를 새로 만들었어요.')}
   if(pending&&f.kind.value===SM.findKind(pending.n)){setPending(null)}manual=false},true);
 f.addEventListener('submit',function(){f.char.value=charIn(f.name.value)},true);
 

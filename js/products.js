@@ -4,7 +4,7 @@
 var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,S=function(){return SM.S},regBlob=null;
 var opts=function(o,sel){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(o[k])+'</option>'}).join('')};
 var kindMap=function(){var m={};Object.keys(SIM.KINDS).forEach(function(k){m[k]=SIM.KINDS[k].n});return m};
-var kindList=function(sel){return Object.keys(SIM.KINDS).filter(function(k){return !SIM.KINDS[k].hidden||k===sel})};
+var kindList=function(sel){return SM.byName(Object.keys(SIM.KINDS).filter(function(k){return !SIM.KINDS[k].hidden||k===sel}))};
 var kindOpts=function(sel){return kindList(sel).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(SIM.KINDS[k].n)+'</option>'}).join('')};
 var beadMap=function(){var m={};S().beads.forEach(function(b){m[b.id]=b.name});return m};
 var sizeMap=function(){var m={};Object.keys(SM.SIZES).forEach(function(k){m[k]=SM.SIZES[k].n});return m};
@@ -14,15 +14,37 @@ function charge(p,qty){var total=Math.round((+p.cost||0)*qty);return total<=0||S
 var paidNote=function(p,qty){var total=Math.round((+p.cost||0)*qty);return total>0?' 매입비 '+won(total)+'이 차감됐어요.':''};
 
 /* ---------- 등록 폼 ---------- */
-function regInit(){var f=$('#regForm');if(f.kind.options.length!==kindList().length){var was=f.kind.value||'pouch';f.kind.innerHTML=kindOpts(was)}f.bead.innerHTML=opts(beadMap(),'pink');f.size.innerHTML=opts(sizeMap(),'s');
+function regInit(){var f=$('#regForm');if([].map.call(f.kind.options,function(o){return o.value}).join()!==kindList().join()){var was=f.kind.value||'pouch';f.kind.innerHTML=kindOpts(was)}f.bead.innerHTML=opts(beadMap(),'pink');f.size.innerHTML=opts(sizeMap(),'s');
   $('#charList').innerHTML=SM.chars().map(function(c){return '<option value="'+esc(c)+'">'}).join('')}
 $('#regForm').kind.onchange=function(){var K=SIM.KINDS[this.value],f=$('#regForm');if(!K)return;if(SM.bead(K.bead))f.bead.value=K.bead;f.size.value=K.size;f.size.onchange();f.cost.value=K.cost;f.price.value=K.price};
 $('#regForm').size.onchange=function(){var q=SM.SIZES[this.value].q,f=$('#regForm');f.qMin.value=q[0];f.qMax.value=q[1]};
 $('#regForm').photo.onchange=function(){var file=this.files[0],box=$('#regPhoto');if(!file)return;SM.shrink(file).then(function(b){regBlob=b;box.style.backgroundImage='url('+URL.createObjectURL(b)+')';box.classList.add('has')}).catch(function(){SM.toast('이 사진은 읽을 수 없어요. JPG나 PNG로 골라 주세요.')})};
-$('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(k){return Math.max(0,Math.round(+f[k].value||0))},qMin=Math.max(1,n('qMin'));
-  var p={id:SM.uid(),name:f.name.value.trim(),char:f.char.value.trim(),work:f.work.value.trim()||(SIM.CH[f.char.value.trim()]||{}).work||'',kind:f.kind.value,bead:f.bead.value,size:f.size.value,qMin:qMin,qMax:Math.max(qMin,n('qMax')),cost:n('cost'),price:n('price'),stock:n('stock')};
-  if(!charge(p,p.stock))return;
-  S().products.unshift(p);SM.save();(regBlob?SM.putPhoto(p.id,regBlob):Promise.resolve()).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';f.photo.value='';f.stock.value=1;render();SM.toast(p.name+' 상품을 창고에 등록했어요.'+paidNote(p,p.stock))})};
+/* 옵션: 쉼표로 나눠 적으면 옵션마다 상품 하나. 재고와 사진은 옵션별로 따로 (비우면 위의 재고·사진) */
+var optList=[];
+function optRead(){var seen={},old=optList;optList=$('#regForm').opts.value.split(/[,，、\n]/).map(function(x){return x.trim()}).filter(function(x){return x&&!seen[x]&&(seen[x]=1)}).map(function(n,i){
+    var same=old.filter(function(o){return o.n===n})[0];if(same)return same;
+    /* 이름을 고치는 중이면 같은 자리의 재고·사진을 이어 씀 */
+    var at=old[i];return at&&!seen[at.n]?{n:n,stock:at.stock,blob:at.blob,url:at.url}:{n:n,stock:null}});optDraw()}
+function optStock(o){return o.stock==null?Math.max(0,Math.round(+$('#regForm').stock.value||0)):o.stock}
+function optDraw(){var box=$('#optRows');box.hidden=!optList.length;
+  box.innerHTML=optList.map(function(o,i){return '<div class="opt-row"><label class="opt-ph'+(o.url?' has':'')+'"'+(o.url?' style="background-image:url('+o.url+')"':'')+'><span>사진</span><input type="file" accept="image/*" data-oph="'+i+'" aria-label="'+esc(o.n)+' 사진"></label><b>'+esc(o.n)+'</b><label class="opt-q">재고<input type="number" min="0" data-oq="'+i+'" value="'+optStock(o)+'"></label></div>'}).join('')+'<p class="mut sm" id="optSum"></p>';optSum()}
+function optSum(){var e=$('#optSum');if(!e)return;var q=optList.reduce(function(a,o){return a+optStock(o)},0);e.textContent='옵션 '+optList.length+'종 · 총 '+q+'개 · 매입비 '+won(SM.regTotal())}
+/* 지금 등록하면 드는 매입비 */
+SM.regTotal=function(){var f=$('#regForm'),q=optList.length?optList.reduce(function(a,o){return a+optStock(o)},0):Math.max(0,Math.round(+f.stock.value||0));return Math.max(0,Math.round(+f.cost.value||0))*q};
+$('#regForm').opts.addEventListener('input',optRead);
+$('#regForm').stock.addEventListener('input',function(){if(optList.length)optDraw()});$('#regForm').cost.addEventListener('input',optSum);
+$('#optRows').addEventListener('input',function(e){var i=e.target.dataset.oq;if(i==null)return;optList[i].stock=Math.max(0,Math.round(+e.target.value||0));optSum()});
+$('#optRows').addEventListener('change',function(e){var i=e.target.dataset.oph,file=i!=null&&e.target.files[0];if(!file)return;var o=optList[i];SM.shrink(file).then(function(b){o.blob=b;o.url=URL.createObjectURL(b);optDraw()}).catch(function(){SM.toast('이 사진은 읽을 수 없어요. JPG나 PNG로 골라 주세요.')})});
+
+$('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(k){return Math.max(0,Math.round(+f[k].value||0))},qMin=Math.max(1,n('qMin')),base=f.name.value.trim(),ch=f.char.value.trim();
+  var make=function(o){var c=o&&SM.charIn&&SM.charIn(o.n)||ch;return {id:SM.uid(),name:o?base+' ('+o.n+')':base,char:c,work:f.work.value.trim()||(SIM.CH[c]||{}).work||'',kind:f.kind.value,bead:f.bead.value,size:f.size.value,qMin:qMin,qMax:Math.max(qMin,n('qMax')),cost:n('cost'),price:n('price'),stock:o?optStock(o):n('stock')}};
+  var list=optList.length?optList.map(function(o){return {p:make(o),blob:o.blob||regBlob}}):[{p:make(null),blob:regBlob}],total=SM.regTotal();
+  /* 전부 살 돈이 있을 때만 등록 (일부만 등록되지 않게) */
+  if(total>SM.cash()){SM.toast('잔액이 부족해요. 매입비 '+won(total)+', 보유 현금 '+won(SM.cash())+'.');return}
+  list.forEach(function(x){charge(x.p,x.p.stock)});
+  S().products=list.map(function(x){return x.p}).concat(S().products);SM.save();
+  Promise.all(list.map(function(x){return x.blob?SM.putPhoto(x.p.id,x.blob):null})).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';f.photo.value='';f.stock.value=1;f.opts.value='';optList=[];optDraw();render();
+    SM.toast((list.length>1?base+' 옵션 '+list.length+'종을':list[0].p.name+' 상품을')+' 창고에 등록했어요.'+(total>0?' 매입비 '+won(total)+'이 차감됐어요.':''))})};
 
 /* ---------- 창고 표 ---------- */
 var picked={},shown=[];
@@ -67,7 +89,7 @@ $('#prodTable').addEventListener('click',function(e){if(!e.target.hasAttribute('
 /* ---------- 구슬 ---------- */
 function beads(){var tot=S().beads.reduce(function(a,b){return a+(+b.prob||0)},0)||1,cfg=S().cfg;
   $('#beadTable').innerHTML='<thead><tr><th>색</th><th>이름</th><th>나오는 상품 종류</th><th class="n">비율</th><th class="n">확률</th><th class="n">스쿱당 최소</th><th class="n">최대</th><th class="n">기본 수량</th><th class="n">연결 상품</th><th></th></tr></thead><tbody>'+
-  S().beads.map(function(b){var n=S().products.filter(function(p){return p.bead===b.id}).length;return '<tr data-id="'+b.id+'"><td><input type="color" data-f="color" value="'+esc(b.color)+'" aria-label="구슬 색"></td><td><input data-f="name" value="'+esc(b.name)+'" class="w6"></td><td><input data-f="cat" value="'+esc(b.cat)+'" class="wide"></td>'+
+  S().beads.slice().sort(function(a,b){return (a.legacy?1:0)-(b.legacy?1:0)||a.name.localeCompare(b.name,'ko')}).map(function(b){var n=S().products.filter(function(p){return p.bead===b.id}).length;return '<tr data-id="'+b.id+'"><td><input type="color" data-f="color" value="'+esc(b.color)+'" aria-label="구슬 색"></td><td><input data-f="name" value="'+esc(b.name)+'" class="w6"></td><td><input data-f="cat" value="'+esc(b.cat)+'" class="wide"></td>'+
     '<td class="n"><input type="number" min="0" data-f="prob" value="'+b.prob+'" class="w4"></td><td class="n"><b>'+Math.round((+b.prob||0)/tot*100)+'%</b></td>'+
     '<td class="n"><input type="number" min="0" data-f="cMin" value="'+(b.cMin||0)+'" class="w4"></td><td class="n"><input type="number" min="0" data-f="cMax" value="'+(b.cMax||0)+'" class="w4" title="0은 제한 없음"></td>'+
     '<td class="n"><input type="number" min="1" data-f="min" value="'+b.min+'" class="w4">~<input type="number" min="1" data-f="max" value="'+b.max+'" class="w4"></td><td class="n">'+n+'종</td><td><button class="x" data-del>삭제</button></td></tr>'}).join('')+'</tbody>';

@@ -26,7 +26,7 @@ function beads(){var live=SM.liveBeads(),tot=live.reduce(function(a,b){return a+
 $('#scBeads').addEventListener('change',function(e){var r=e.target.closest('tr[data-b]');if(!r)return;ed.beads[r.dataset.b]=ed.beads[r.dataset.b]||{};ed.beads[r.dataset.b][e.target.dataset.k]=Math.max(0,+e.target.value||0);beads();est()});
 function filters(){var ws={};S().products.forEach(function(p){ws[SM.workOf(p)]=1});
   $('#scWork').innerHTML='<option value="">전체 작품</option>'+Object.keys(ws).sort().map(function(w){return '<option'+(w===cf.w?' selected':'')+'>'+esc(w)+'</option>'}).join('');
-  $('#scKind').innerHTML='<option value="">전체 카테고리</option>'+Object.keys(SIM.KINDS).filter(function(k){return !SIM.KINDS[k].hidden}).map(function(k){return '<option value="'+k+'"'+(k===cf.k?' selected':'')+'>'+SIM.KINDS[k].n+'</option>'}).join('');
+  $('#scKind').innerHTML='<option value="">전체 카테고리</option>'+SM.byName(Object.keys(SIM.KINDS).filter(function(k){return !SIM.KINDS[k].hidden})).map(function(k){return '<option value="'+k+'"'+(k===cf.k?' selected':'')+'>'+SIM.KINDS[k].n+'</option>'}).join('');
   $('#scOnly').checked=cf.only}
 function cands(){var list=S().products.filter(function(p){if(cf.only)return pk[p.id];if(cf.w&&SM.workOf(p)!==cf.w)return false;if(cf.k&&p.kind!==cf.k)return false;if(cf.q&&(p.name+' '+p.char).toLowerCase().indexOf(cf.q)<0)return false;return true}).sort(function(a,b){return (pk[b.id]?1:0)-(pk[a.id]?1:0)});
   $('#scCount').textContent='고른 상품 '+Object.keys(pk).length+'종';$('#scCands').innerHTML=SM.candTiles(list.slice(0,240),pk);est()}

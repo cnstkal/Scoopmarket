@@ -50,10 +50,12 @@ if(SM.fresh)seed();
 SM.save=function(){try{localStorage.setItem(SM.KEY,JSON.stringify(SM.S))}catch(e){SM.toast('저장 공간이 가득 찼어요. 재무에서 데이터를 내보내 두세요.')}};
 var find=function(k){return function(id){return SM.S[k].filter(function(x){return x.id===id})[0]}};
 /* 재고 있는 상품이 연결된 구슬만 (상품이 없는 카테고리의 구슬은 안 나옴) */
-SM.liveBeads=function(){var has={};SM.S.products.forEach(function(p){if(p.stock>0)has[p.bead]=1});return SM.S.beads.filter(function(b){return !b.legacy&&has[b.id]})};
+SM.liveBeads=function(){var has={};SM.S.products.forEach(function(p){if(p.stock>0)has[p.bead]=1});return SM.S.beads.filter(function(b){return !b.legacy&&has[b.id]}).sort(function(a,b){return a.name.localeCompare(b.name,'ko')})};
 SM.bead=find('beads');SM.prod=find('products');SM.cust=find('customers');SM.order=find('orders');SM.scoop=find('scoops');
 SM.chars=function(){var m={};SM.S.products.forEach(function(p){if(p.char)m[p.char]=1});return Object.keys(m)};
 SM.workOf=function(p){return p.work||(SIM.CH[p.char]||{}).work||'기타'};
+/* 카테고리 키를 이름 가나다순으로 */
+SM.byName=function(ks){return ks.slice().sort(function(a,b){return SM.kindName(a).localeCompare(SM.kindName(b),'ko')})};
 SM.kindName=function(k){return (SIM.KINDS[k]||{}).n||'기타'};
 
 /* ---------- 돈 장부: 기록만 추가, 지우지 않음 ---------- */
