@@ -636,6 +636,9 @@ SM.INBOX=[
   it('in-sanrio-sleep-pillow-cinnamoroll-mocha','시나모롤 모카 양면 쿠션','sleep',1312,'시나모롤','img/new/in-sanrio-sleep-pillow-cinnamoroll-mocha.jpg','산리오',5),
   it('in-sanrio-sticker-cinnamoroll-family','시나모롤 패밀리 입체 스티커 (3종)','sticker',2508,'시나모롤','img/new/in-sanrio-sticker-cinnamoroll-family.jpg','산리오',20),
   it('in-sanrio-pouch-cinnamoroll-mocha','시나모롤 모카 화장품 파우치','pouch',2984,'시나모롤','img/new/in-sanrio-pouch-cinnamoroll-mocha.jpg','산리오',5),
+  it('in-sanrio-tee-monkichi-navy','몽키치 말썽꾸러기 반팔 티셔츠 (네이비)','tee',3944,'몽키치','img/new/in-sanrio-tee-monkichi-navy.jpg','산리오',5),
+  it('in-sanrio-tee-monkichi-black','몽키치 바나나 반팔 티셔츠 (블랙)','tee',3876,'몽키치','img/new/in-sanrio-tee-monkichi-black.jpg','산리오',5),
+  it('in-sanrio-apron-monkichi-party','몽키치 생일 파티 앞치마','daily',877,'몽키치','img/new/in-sanrio-apron-monkichi-party.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
