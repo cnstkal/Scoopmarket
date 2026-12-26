@@ -27,7 +27,7 @@ function state(){
   if(o.request){$('#drawReq').hidden=false;$('#drawReq').innerHTML='<q>'+esc(o.request)+'</q>'+(c?'<small class="by">'+esc(c.nick)+'</small>':'')}else $('#drawReq').hidden=true;
   $('#drawInfo').innerHTML='<table class="tbl lines"><thead><tr><th>스쿱</th><th class="n">개수</th><th class="n">구슬</th><th class="n">하나 더!</th><th>컵 안 구슬</th></tr></thead><tbody>'+o.lines.map(function(l){var el=SM.eligible(l);
     return '<tr><td><b>'+esc(l.name)+'</b></td><td class="n">'+l.res.filter(Boolean).length+'/'+l.count+'</td><td class="n">'+l.bMin+(l.bMax>l.bMin?'~'+l.bMax:'')+'개</td><td class="n">'+(l.bonus&&l.bonus.on?l.bonus.prob+'%':'끔')+'</td><td>'+(el.length?el.map(function(b){return '<i class="dot" style="background:'+b.color+'" title="'+esc(b.name)+' '+SM.cfgOf(l,b).prob+'"></i>'}).join(' '):'<span class="warn">재고 없음</span>')+'</td></tr>'}).join('')+'</tbody></table>';
-  btn.disabled=busy;btn.textContent=busy?'스쿱 푸는 중':left<1?'포장하러 가기':(SM.done(o)?'남은 '+left+'개 한 번에 푸기':'스쿱 '+left+'개 한 번에 푸기');
+  btn.disabled=busy;btn.textContent=busy?'스쿱 푸는 중':left<1?'포장하러 가기':(SM.done(o)?'남은 '+Math.min(left,7)+'개 한 번에 푸기':'스쿱 '+Math.min(left,7)+'개 한 번에 푸기');
   if(busy)return;fillCup(o);cups(o,false);
 }
 
@@ -93,7 +93,7 @@ function finish(){$('#bonusPop').hidden=true;setBusy(false);running=null;var o=c
 
 /* 버튼: 남은 스쿱을 알아서 차례로 */
 async function run(){
-  var o=cur();if(!o||busy)return;var made=units(o).filter(function(u){return !u.r}).filter(function(u){return drawUnit(o,u)});
+  var o=cur();if(!o||busy)return;var made=units(o).filter(function(u){return !u.r}).slice(0,7).filter(function(u){return drawUnit(o,u)});
   if(!made.length){SM.toast(SM.noDraw(o));return}
   setBusy(true);running=o.id;sel=null;state();var fast=$('#fast').checked;$('#sc3d').scrollIntoView({block:'center',behavior:'smooth'});
   var PS=made.map(function(u){return parts(u.r)});
