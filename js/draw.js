@@ -1,7 +1,7 @@
 /* 스쿱 추첨: 주문한 스쿱을 한 번에 뽑아 통마다 담아 보여줌 */
 (function(){
 'use strict';
-var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,busy=false,sel=null,running=null,hold=null;
+var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,busy=false,sel=null,running=null,hold=null,more=null;
 var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 var drawable=function(o){return ['ready','drawing','done'].indexOf(o.status)>-1};
 function cur(){return SM.order($('#drawOrder').value)}
@@ -11,7 +11,7 @@ function fillCup(o){if(!SM.SC3)return;var m={};(o?o.lines:[]).forEach(function(l
   SM.SC3.reset(o,Object.keys(m).map(function(k){return {b:SM.bead(k),w:m[k]}}).filter(function(x){return x.b}))}
 
 SM.views.draw=function(){
-  if(hold){hold=null;busy=false}/* 푸다 말고 나갔다 오면 결과는 이미 저장돼 있음 */
+  if(hold||more){hold=more=null;busy=false;running=null;$('#bonusPop').hidden=true}/* 푸다 말고 나갔다 오면 결과는 이미 저장돼 있음 */
   var s=$('#drawOrder'),os=SM.S.orders.filter(drawable).sort(function(a,b){return (SM.done(a)>=SM.total(a))-(SM.done(b)>=SM.total(b))||b.created-a.created}),want=running||SM.opt.id||s.value;
   s.innerHTML=os.length?os.map(function(o){return '<option value="'+o.id+'">'+esc(o.customer)+' · '+o.lines.map(function(l){return esc(l.name)+' '+l.count}).join(', ')+(SM.done(o)>=SM.total(o)?' (완료)':'')+'</option>'}).join(''):'<option value="">뽑을 주문이 없어요</option>';
   var p=os.filter(function(o){return o.id===want})[0]||os[0];if(p)s.value=p.id;sel=null;state();
@@ -27,7 +27,7 @@ function state(){
   if(o.request){$('#drawReq').hidden=false;$('#drawReq').innerHTML='<q>'+esc(o.request)+'</q>'+(c?'<small class="by">'+esc(c.nick)+'</small>':'')}else $('#drawReq').hidden=true;
   $('#drawInfo').innerHTML='<table class="tbl lines"><thead><tr><th>스쿱</th><th class="n">개수</th><th class="n">구슬</th><th class="n">하나 더!</th><th>컵 안 구슬</th></tr></thead><tbody>'+o.lines.map(function(l){var el=SM.eligible(l);
     return '<tr><td><b>'+esc(l.name)+'</b></td><td class="n">'+l.res.filter(Boolean).length+'/'+l.count+'</td><td class="n">'+l.bMin+(l.bMax>l.bMin?'~'+l.bMax:'')+'개</td><td class="n">'+(l.bonus&&l.bonus.on?l.bonus.prob+'%':'끔')+'</td><td>'+(el.length?el.map(function(b){return '<i class="dot" style="background:'+b.color+'" title="'+esc(b.name)+' '+SM.cfgOf(l,b).prob+'"></i>'}).join(' '):'<span class="warn">재고 없음</span>')+'</td></tr>'}).join('')+'</tbody></table>';
-  btn.disabled=busy||left<1;btn.textContent=left<1?'모든 스쿱을 열었어요':(SM.done(o)?'남은 '+left+'개 한 번에 푸기':'스쿱 '+left+'개 한 번에 푸기');
+  btn.disabled=busy||left<1;btn.textContent=busy?'스쿱 푸는 중':left<1?'모든 스쿱을 열었어요':(SM.done(o)?'남은 '+left+'개 한 번에 푸기':'스쿱 '+left+'개 한 번에 푸기');
   if(busy)return;fillCup(o);cups(o,false);
 }
 
@@ -62,15 +62,26 @@ function summary(o,u){
 $('#doneSum').addEventListener('click',function(e){if(e.target.hasAttribute('data-go-pack'))SM.go('pack',{id:cur().id})});
 
 /* 한 스쿱 뽑고 바로 저장(재고 차감 확정) → 그다음 연출 */
-function drawUnit(o,u){var r=SM.drawScoop(u.l);if(!r)return false;u.l.res[u.i]=r;u.r=r;o.status=SM.done(o)>=SM.total(o)?'done':'drawing';if(o.status==='done')o.drawnAt=Date.now();SM.save();SM.badge();return true}
+/* 하나 더! 구슬은 실제로 더 풀 수 있는 만큼만 나오게 */
+function trim(r){var n=r.items.filter(function(x){return x.bonus}).length,m=r.seq.filter(function(e){return e.t==='bonus'}).length;
+  for(var i=r.seq.length-1;i>=0&&m>n;i--)if(r.seq[i].t==='bonus'){r.seq.splice(i,1);m--}
+  r.seq.forEach(function(e){delete e.lost});r.bonusBeads=m;r.bonusUsed=n;r.bonusLost=0;return r}
+/* 스푼에 담는 순서: 처음 한 스쿱, 그다음 하나 더! 구슬마다 한 번씩 */
+function parts(r){var a=[[]];r.seq.forEach(function(e){if(e.t==='bead'&&r.items[e.i].bonus)a.push([]);a[a.length-1].push(e)});return a.filter(function(q){return q.length}).map(function(q){return {items:r.items,seq:q}})}
+function drawUnit(o,u){var r=SM.drawScoop(u.l);if(!r)return false;trim(r);u.l.res[u.i]=r;u.r=r;o.status=SM.done(o)>=SM.total(o)?'done':'drawing';if(o.status==='done')o.drawnAt=Date.now();SM.save();SM.badge();return true}
 function units(o){return SM.units(o).map(function(u,n){u.n=n;return u})}
 function openTub(u){var el=$('#tray').children[u.n];el.classList.remove('empty');el.querySelector('.tub-beads').innerHTML='';el.querySelector('.cup-items').innerHTML='';el.querySelector('.cup-f').textContent='담는 중';el.classList.add('filling');return el}
 /* 접시에 쏟아진 구슬을 하나씩 확인 */
-async function reveal(u,bs,fast){var el=openTub(u);
-  for(var s=0;s<u.r.seq.length;s++){var e=u.r.seq[s],b=bs&&bs[s];if(b)SM.SC3.label(b,fast?700:1500);SM.sfx&&SM.sfx(e.t==='bonus'?'bonus':'bead');
-    if(e.t==='bonus'){var bp=$('#bonusPop');bp.textContent=e.lost?'하나 더! (한도 도달)':'하나 더!';bp.hidden=false;bp.classList.remove('show');void bp.offsetWidth;bp.classList.add('show')}
+async function reveal(u,p,bs,fast,first,last){var el=first?openTub(u):$('#tray').children[u.n];if(!el)return;
+  for(var s=0;s<p.seq.length;s++){var e=p.seq[s],b=bs&&bs[s];if(b)SM.SC3.label(b,fast?700:1500);SM.sfx&&SM.sfx(e.t==='bonus'?'bonus':'bead');
+    if(e.t==='bonus')pop('하나 더!');
     addTo(el,u.r,e,true);await wait(fast?180:620)}
-  el.classList.remove('filling')}
+  if(last)el.classList.remove('filling')}
+function pop(t){var bp=$('#bonusPop');bp.textContent=t;bp.hidden=false;bp.classList.remove('show');void bp.offsetWidth;bp.classList.add('show')}
+/* 직접 풀 때: 하나 더!가 나오면 스푼으로 한 번 더 풀 때까지 기다림 */
+function askMore(){more.on=false;var b=$('#drawBtn'),n=more.ps.length-more.k;b.disabled=false;b.textContent='하나 더 푸기'+(n>1?' ('+n+'번 남음)':'');pop('하나 더! 한 번 더 퍼 주세요')}
+async function moreDone(m,bs){await reveal(m.u,m.ps[m.k],bs,$('#fast').checked,!m.k,m.k===m.ps.length-1);if(more!==m)return;m.k++;if(m.k<m.ps.length)askMore();else{more=null;finish()}}
+async function runMore(){var m=more;if(!m||m.on)return;m.on=true;$('#drawBtn').disabled=true;var bs=SM.SC3?await SM.SC3.scoop(m.ps[m.k],$('#fast').checked):null;if(more===m)await moreDone(m,bs)}
 function finish(){$('#bonusPop').hidden=true;setBusy(false);running=null;var o=cur();sel=null;
   /* 접시 위 구슬은 그대로 두고 옆 정보만 갱신 */
   var f=fillCup;fillCup=function(){};try{state()}finally{fillCup=f}if(o&&SM.done(o)>=SM.total(o))SM.sfx&&SM.sfx('done');SM.badge()}
@@ -80,14 +91,17 @@ async function run(){
   var o=cur();if(!o||busy)return;var made=units(o).filter(function(u){return !u.r}).filter(function(u){return drawUnit(o,u)});
   if(!made.length){SM.toast('나올 수 있는 상품이 없어요. 후보 상품의 재고를 확인하세요.');return}
   setBusy(true);running=o.id;sel=null;state();var fast=$('#fast').checked;$('#sc3d').scrollIntoView({block:'center',behavior:'smooth'});
-  for(var k=0;k<made.length;k++){var bs=SM.SC3?await SM.SC3.scoop(made[k].r,fast):null;await reveal(made[k],bs,fast)}
+  for(var k=0;k<made.length;k++){for(var ps=parts(made[k].r),j=0;j<ps.length;j++){var bs=SM.SC3?await SM.SC3.scoop(ps[j],fast):null;await reveal(made[k],ps[j],bs,fast,!j,j===ps.length-1)}}
   finish()}
-$('#drawBtn').onclick=run;
+$('#drawBtn').onclick=function(){if(more)runMore();else run()};
 
 /* 직접 푸기: 스푼이 컵에 들어가는 순간 한 스쿱이 정해지고, 접시에 쏟으면 확인 */
-SM.scoopHooks={take:function(){var o=cur();if(!o||busy){if(!o)SM.toast('풀 주문이 없어요. 손님이 주문하면 바로 뽑을 수 있어요.');return null}
+SM.scoopHooks={take:function(){var o=cur();if(more){if(more.on)return null;more.on=true;$('#drawBtn').disabled=true;return more.ps[more.k]}
+    if(!o||busy){if(!o)SM.toast('풀 주문이 없어요. 손님이 주문하면 바로 뽑을 수 있어요.');return null}
     var u=units(o).filter(function(x){return !x.r})[0];if(!u){SM.toast('이 주문은 스쿱을 다 펐어요.');return null}
     if(!drawUnit(o,u)){SM.toast('나올 수 있는 상품이 없어요. 후보 상품의 재고를 확인하세요.');return null}
-    setBusy(true);hold=u;state();return u.r},
-  pour:async function(r,bs){var u=hold;if(!u||u.r!==r)return;hold=null;running=cur().id;await reveal(u,bs,$('#fast').checked);finish()}};
+    setBusy(true);hold={u:u,ps:parts(u.r)};state();return hold.ps[0]},
+  pour:async function(p,bs){if(more){var m=more;if(m.ps[m.k]===p)await moreDone(m,bs);return}
+    var h=hold;if(!h||h.ps[0]!==p)return;hold=null;running=cur().id;var q={u:h.u,ps:h.ps,k:0,on:true};if(q.ps.length>1)more=q;
+    if(more)return moreDone(q,bs);await reveal(h.u,p,bs,$('#fast').checked,true,true);finish()}};
 })();
