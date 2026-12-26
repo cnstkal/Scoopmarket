@@ -28,13 +28,13 @@ $('#pickAll').onchange=function(){var on=this.checked;shown.forEach(function(p){
 $('#pickDel').onclick=function(){var ids=Object.keys(picked);if(!ids.length||!confirm('선택한 상품 '+ids.length+'개를 창고에서 삭제할까요? 되돌릴 수 없어요.'))return;removeProducts(ids);render();SM.toast('상품 '+ids.length+'개를 삭제했어요.')};
 function render(){regInit();if(SM.opt&&SM.opt.stock){$('#prodStock').value=SM.opt.stock;SM.opt.stock=null}var q=$('#prodSearch').value.trim().toLowerCase(),w=$('#prodWork').value,st=$('#prodStock').value,ps=S().products;
   var works={};ps.forEach(function(p){works[SM.workOf(p)]=1});var sel=$('#prodWork');sel.innerHTML='<option value="">전체 작품</option>'+Object.keys(works).map(function(k){return '<option'+(k===w?' selected':'')+'>'+esc(k)+'</option>'}).join('');
-  var list=ps.filter(function(p){return (!q||(p.name+' '+p.char).toLowerCase().indexOf(q)>-1)&&(!w||SM.workOf(p)===w)&&(!$('#prodKind').value||p.kind===$('#prodKind').value)&&(!st||(st==='out'?p.stock<1:p.stock>0&&p.stock<=3))});
+  var list=ps.filter(function(p){return (!q||(p.name+' '+p.char).toLowerCase().indexOf(q)>-1)&&(!w||SM.workOf(p)===w)&&(!$('#prodKind').value||p.kind===$('#prodKind').value)&&(!st||p.stock<1)});
   shown=list;var alive={};ps.forEach(function(p){alive[p.id]=1});Object.keys(picked).forEach(function(i){if(!alive[i])delete picked[i]});
   var val=ps.reduce(function(a,p){return a+p.stock*p.cost},0);
   $('#prodCount').textContent=list.length+'종 · 재고 원가 '+won(val);var kc={};ps.forEach(function(p){kc[p.kind]=(kc[p.kind]||0)+1});var kf=$('#prodKind').value;$('#prodKind').innerHTML='<option value="">전체 카테고리 ('+Object.keys(SIM.KINDS).length+'종)</option>'+SIM.GROUPS.map(function(g){return '<optgroup label="'+g+'">'+Object.keys(SIM.KINDS).filter(function(k){return SIM.KINDS[k].g===g}).map(function(k){return '<option value="'+k+'"'+(k===kf?' selected':'')+'>'+SIM.KINDS[k].n+' '+(kc[k]||0)+'</option>'}).join('')+'</optgroup>'}).join('');
   var km=kindMap(),bm=beadMap(),sm=sizeMap();
   $('#prodTable').innerHTML='<thead><tr><th>사진</th><th>상품명</th><th>캐릭터</th><th>작품</th><th>카테고리</th><th>구슬</th><th>크기</th><th class="n">스쿱당 수량</th><th class="n">원가</th><th class="n">판매가</th><th class="n">재고</th><th></th></tr></thead><tbody>'+
-    (list.length?list.slice(0,300).map(function(p){var b=SM.bead(p.bead);return '<tr data-id="'+p.id+'" class="'+(p.stock<1?'out':p.stock<=3?'low':'')+'">'+
+    (list.length?list.slice(0,300).map(function(p){var b=SM.bead(p.bead);return '<tr data-id="'+p.id+'" class="'+(p.stock<1?'out':'')+'">'+
       '<td><span class="pickc"><input type="checkbox" data-pick aria-label="'+esc(p.name)+' 선택"'+(picked[p.id]?' checked':'')+'><label class="th" title="사진 바꾸기">'+SM.pic(p)+'<input type="file" accept="image/*" data-photo></label></span></td>'+
       '<td><input data-f="name" value="'+esc(p.name)+'"></td><td><input data-f="char" value="'+esc(p.char)+'" class="w8"></td><td><input data-f="work" value="'+esc(SM.workOf(p))+'" class="w8"></td>'+
       '<td><select data-f="kind">'+kindOpts(p.kind)+'</select></td>'+

@@ -99,7 +99,7 @@ var _save=SM.save;SM.save=function(){_save.apply(this,arguments);checkAch()};
 function achHtml(){var n=ACH.filter(function(a){return S().ach[a[0]]}).length;return '<div class="sect-h"><h3>업적 <small>'+n+' / '+ACH.length+'</small></h3></div><div class="ach">'+ACH.map(function(a){var t=S().ach[a[0]];return '<div class="'+(t?'on':'')+'"><b>'+a[1]+'</b><small>'+(t?SM.date(t)+' 달성':a[2])+'</small></div>'}).join('')+'</div>'}
 
 /* ---------- 재주문 알림 · 매입처 · 오래 머문 재고 (발주 화면) ---------- */
-var minOf=function(p){return p.minStock==null?3:p.minStock};
+var minOf=function(p){return p.minStock==null?0:p.minStock};
 function lastOut(){var m={};S().orders.forEach(function(o){SM.units(o).forEach(function(u){if(u.r)u.r.items.forEach(function(x){m[x.pid]=Math.max(m[x.pid]||0,u.r.at)})})});return m}
 SM.staleList=function(){var t=Date.now(),lo=lastOut(),ended={},live={};S().scoops.forEach(function(sc){var st=SM.scState(sc).st;sc.cand.forEach(function(id){if(st==='end')ended[id]=1;else live[id]=1})});
   return S().products.filter(function(p){if(p.stock<4)return false;var season=ended[p.id]&&!live[p.id],idle=t-(lo[p.id]||p.created||cfg.started)>=21*DAY;p._why=season?'시즌 종료':idle?Math.floor((t-(lo[p.id]||p.created||cfg.started))/DAY)+'일째 안 나감':'';return season||idle}).sort(function(a,b){return b.stock*b.cost-a.stock*a.cost})};
