@@ -419,6 +419,7 @@ SM.INBOX=[
   it('in-sanrio-pencilcase-mymelody-plush','마이멜로디 털 필통','pencilcase',1051,'마이멜로디','img/new/in-sanrio-pencilcase-mymelody-plush.jpg','산리오',5),
   it('in-sanrio-memo-mymelody-sticky','마이멜로디 메모지 세트','memo',295,'마이멜로디','img/new/in-sanrio-memo-mymelody-sticky.jpg','산리오',5),
   it('in-sanrio-clip-mymelody-shark','마이멜로디 샤크 집게','clip',831,'마이멜로디','img/new/in-sanrio-clip-mymelody-shark.jpg','산리오',5),
+  it('in-sanrio-note-mymelody-2027','마이멜로디 2027 B6 다이어리','note',877,'마이멜로디','img/new/in-sanrio-note-mymelody-2027.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
