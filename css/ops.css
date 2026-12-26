@@ -328,3 +328,20 @@ html,body,button,a,input,select,textarea,label,canvas,[data-q],.cup,.pl-bead{tou
 @media(max-width:760px){#sc3d{height:56vh;min-height:330px}}
 .sc3 .actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
 @media(max-width:760px){.sc3 .actions .btn{flex:1}}
+.cap-b{font-weight:700;background:var(--lilac-l,#EEE7F7)!important}.cap-r{font-size:14px;color:#6E5A8E}.deco .btn:disabled{opacity:.45}
+/* 언박싱 반응 */
+.ub-m{position:fixed;inset:0;z-index:70;background:rgba(40,34,48,.4);display:grid;place-items:center;padding:16px}.ub-m[hidden]{display:none}
+.ub-in{background:#fff;border-radius:22px;width:min(420px,100%);max-height:92vh;overflow:auto;padding:20px;text-align:center}
+.ub-in h3{margin:0 0 6px;font-size:17px}
+.ub-box{position:relative;width:150px;height:110px;margin:14px auto 6px;perspective:500px}
+.ub-box i{position:absolute;left:0;right:0;border-radius:8px;background:var(--box);box-shadow:inset 0 -8px 14px rgba(0,0,0,.08)}
+.ub-box .base{top:42px;bottom:0}.ub-box .lid{top:30px;height:24px;transform-origin:50% 0;filter:brightness(1.06);z-index:1;animation:lid .7s .3s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes lid{to{transform:translateY(-30px) rotateX(55deg)}}
+.ub-items{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.ub-items span,.ub-say li,.ub-star{opacity:0;animation:ubin .4s var(--d) forwards}
+.ub-items span{background:#F5F2F8;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.ub-say{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}
+.ub-say li{background:var(--mint-l,#E6F5EF);border-radius:14px 14px 14px 4px;padding:9px 13px;font-size:14px}
+.ub-star{font-size:26px;color:#F2B73F;margin:10px 0}.ub-star em{color:#E4E0E8;font-style:normal}
+@keyframes ubin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ub-items span,.ub-say li,.ub-star{opacity:1;animation:none}.ub-box .lid{animation:none;transform:translateY(-30px) rotateX(55deg)}}
