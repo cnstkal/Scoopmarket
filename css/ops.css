@@ -345,3 +345,6 @@ html,body,button,a,input,select,textarea,label,canvas,[data-q],.cup,.pl-bead{tou
 .ub-star{font-size:26px;color:#F2B73F;margin:10px 0}.ub-star em{color:#E4E0E8;font-style:normal}
 @keyframes ubin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ub-items span,.ub-say li,.ub-star{opacity:1;animation:none}.ub-box .lid{animation:none;transform:translateY(-30px) rotateX(55deg)}}
+/* 입력칸 글자는 어디서든 16px 이상 (확대 방지) */
+@media (max-width:1024px),(pointer:coarse){html body input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=range]),html body select:not(#_),html body textarea:not(#_){font-size:16px!important}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
