@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 function fix(root){(root.querySelectorAll?root:document).querySelectorAll('input[type=number]').forEach(function(i){
-  var dec=/\./.test(i.getAttribute('step')||'');i.setAttribute('inputmode',dec?'decimal':'numeric');if(!dec)i.setAttribute('pattern','[0-9]*')})}
+  if(i.dataset.kp)return;i.dataset.kp=1;var dec=/\./.test(i.getAttribute('step')||'');i.setAttribute('step','any');/* 500원·10원 단위 제한 때문에 '유효한 값' 오류가 나지 않게 */i.setAttribute('inputmode',dec?'decimal':'numeric');if(!dec)i.setAttribute('pattern','[0-9]*')})}
 fix(document);
 new MutationObserver(function(l){if(l.some(function(x){return x.addedNodes.length}))fix(document)}).observe(document.body,{childList:true,subtree:true});
 /* 아이폰은 확대를 최대 1배로 두면 입력칸 자동 확대만 막히고 두 손가락 확대는 그대로 돼요.
