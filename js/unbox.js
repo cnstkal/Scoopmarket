@@ -26,5 +26,5 @@ m.addEventListener('click',function(e){if(e.target===m){queue=[];m.hidden=true}e
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){queue=[];m.hidden=true}});
 /* 뽑거나 포장하는 중에는 가리지 않고, 다른 화면으로 가면 보여 줌 */
 setInterval(function(){if(queue.length&&m.hidden&&SM.cur!=='pack'&&SM.cur!=='draw')next()},500);
-var _mr=SM.makeReview;SM.makeReview=function(o){var had=!!o.review,r=_mr.apply(this,arguments);if(!had&&o.review)queue.push(o);return r};
+var _mr=SM.makeReview;SM.makeReview=function(o){var had=!!o.review,r=_mr.apply(this,arguments);/* 후기 창은 띄우지 않음 */return r};
 })();
