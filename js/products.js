@@ -19,15 +19,23 @@ $('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(
   S().products.unshift(p);SM.save();(regBlob?SM.putPhoto(p.id,regBlob):Promise.resolve()).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';f.photo.value='';render();SM.toast(p.name+' 상품을 창고에 등록했어요.')})};
 
 /* ---------- 창고 표 ---------- */
+var picked={},shown=[];
+function bulkUI(){var n=Object.keys(picked).length,all=shown.length&&shown.every(function(p){return picked[p.id]});$('#pickAll').checked=!!all;$('#pickDel').disabled=!n;$('#pickDel').textContent=n?'선택한 '+n+'개 삭제':'선택 삭제'}
+function removeProducts(ids){var has={};ids.forEach(function(i){has[i]=1});var keep=function(a){return (a||[]).filter(function(i){return !has[i]})};
+  S().products=S().products.filter(function(x){return !has[x.id]});S().scoops.forEach(function(sc){sc.cand=keep(sc.cand)});S().orders.forEach(function(o){if(o.status!=='done')o.lines.forEach(function(l){l.cand=keep(l.cand)})});
+  ids.forEach(function(i){delete picked[i];if((S().photoUrls||{})[i])SM.putPhoto(i,null)});SM.save()}
+$('#pickAll').onchange=function(){var on=this.checked;shown.forEach(function(p){if(on)picked[p.id]=1;else delete picked[p.id]});render()};
+$('#pickDel').onclick=function(){var ids=Object.keys(picked);if(!ids.length||!confirm('선택한 상품 '+ids.length+'개를 창고에서 삭제할까요? 되돌릴 수 없어요.'))return;removeProducts(ids);render();SM.toast('상품 '+ids.length+'개를 삭제했어요.')};
 function render(){regInit();if(SM.opt&&SM.opt.stock){$('#prodStock').value=SM.opt.stock;SM.opt.stock=null}var q=$('#prodSearch').value.trim().toLowerCase(),w=$('#prodWork').value,st=$('#prodStock').value,ps=S().products;
   var works={};ps.forEach(function(p){works[SM.workOf(p)]=1});var sel=$('#prodWork');sel.innerHTML='<option value="">전체 작품</option>'+Object.keys(works).map(function(k){return '<option'+(k===w?' selected':'')+'>'+esc(k)+'</option>'}).join('');
   var list=ps.filter(function(p){return (!q||(p.name+' '+p.char).toLowerCase().indexOf(q)>-1)&&(!w||SM.workOf(p)===w)&&(!$('#prodKind').value||p.kind===$('#prodKind').value)&&(!st||(st==='out'?p.stock<1:p.stock>0&&p.stock<=3))});
+  shown=list;var alive={};ps.forEach(function(p){alive[p.id]=1});Object.keys(picked).forEach(function(i){if(!alive[i])delete picked[i]});
   var val=ps.reduce(function(a,p){return a+p.stock*p.cost},0);
   $('#prodCount').textContent=list.length+'종 · 재고 원가 '+won(val);var kc={};ps.forEach(function(p){kc[p.kind]=(kc[p.kind]||0)+1});var kf=$('#prodKind').value;$('#prodKind').innerHTML='<option value="">전체 카테고리 ('+Object.keys(SIM.KINDS).length+'종)</option>'+SIM.GROUPS.map(function(g){return '<optgroup label="'+g+'">'+Object.keys(SIM.KINDS).filter(function(k){return SIM.KINDS[k].g===g}).map(function(k){return '<option value="'+k+'"'+(k===kf?' selected':'')+'>'+SIM.KINDS[k].n+' '+(kc[k]||0)+'</option>'}).join('')+'</optgroup>'}).join('');
   var km=kindMap(),bm=beadMap(),sm=sizeMap();
   $('#prodTable').innerHTML='<thead><tr><th>사진</th><th>상품명</th><th>캐릭터</th><th>작품</th><th>카테고리</th><th>구슬</th><th>크기</th><th class="n">스쿱당 수량</th><th class="n">원가</th><th class="n">판매가</th><th class="n">재고</th><th></th></tr></thead><tbody>'+
     (list.length?list.slice(0,300).map(function(p){var b=SM.bead(p.bead);return '<tr data-id="'+p.id+'" class="'+(p.stock<1?'out':p.stock<=3?'low':'')+'">'+
-      '<td><label class="th" title="사진 바꾸기">'+SM.pic(p)+'<input type="file" accept="image/*" data-photo></label></td>'+
+      '<td><span class="pickc"><input type="checkbox" data-pick aria-label="'+esc(p.name)+' 선택"'+(picked[p.id]?' checked':'')+'><label class="th" title="사진 바꾸기">'+SM.pic(p)+'<input type="file" accept="image/*" data-photo></label></span></td>'+
       '<td><input data-f="name" value="'+esc(p.name)+'"></td><td><input data-f="char" value="'+esc(p.char)+'" class="w8"></td><td><input data-f="work" value="'+esc(SM.workOf(p))+'" class="w8"></td>'+
       '<td><select data-f="kind">'+kindOpts(p.kind)+'</select></td>'+
       '<td><span class="bsel"><i class="dot" style="background:'+(b?b.color:'#ddd')+'"></i><select data-f="bead"><option value="">없음</option>'+opts(bm,p.bead)+'</select></span></td>'+
@@ -35,17 +43,18 @@ function render(){regInit();if(SM.opt&&SM.opt.stock){$('#prodStock').value=SM.op
       '<td class="n"><input type="number" min="1" data-f="qMin" value="'+p.qMin+'" class="w4">~<input type="number" min="1" data-f="qMax" value="'+p.qMax+'" class="w4"></td>'+
       '<td class="n"><input type="number" min="0" step="10" data-f="cost" value="'+p.cost+'" class="w6"></td><td class="n"><input type="number" min="0" step="10" data-f="price" value="'+p.price+'" class="w6"></td>'+
       '<td class="n"><input type="number" min="0" data-f="stock" value="'+p.stock+'" class="w4 stk"></td>'+
-      '<td><button class="x" data-del aria-label="'+esc(p.name)+' 삭제">삭제</button></td></tr>'}).join(''):'<tr><td colspan="12" class="empty">조건에 맞는 상품이 없어요.</td></tr>')+'</tbody>';
+      '<td><button class="x" data-del aria-label="'+esc(p.name)+' 삭제">삭제</button></td></tr>'}).join(''):'<tr><td colspan="12" class="empty">조건에 맞는 상품이 없어요.</td></tr>')+'</tbody>';bulkUI();
 }
 SM.views.products=render;
 ['prodSearch','prodWork','prodStock','prodKind'].forEach(function(id){$('#'+id).addEventListener(id==='prodSearch'?'input':'change',render)});
 $('#prodTable').addEventListener('change',function(e){var tr=e.target.closest('tr[data-id]');if(!tr)return;var p=SM.prod(tr.dataset.id),t=e.target;
+  if(t.hasAttribute('data-pick')){if(t.checked)picked[p.id]=1;else delete picked[p.id];bulkUI();return}
   if(t.hasAttribute('data-photo')){var file=t.files[0];if(!file)return;SM.shrink(file).then(function(b){return SM.putPhoto(p.id,b)}).then(render).catch(function(){SM.toast('이 사진은 읽을 수 없어요.')});return}
   var f=t.dataset.f;if(!f)return;if(f==='cost'&&+t.value!==p.cost)S().priceLog.push({at:Date.now(),pid:p.id,name:p.name,old:p.cost,new:Math.max(0,Math.round(+t.value||0)),why:'직접 수정'});p[f]=t.type==='number'?Math.max(0,Math.round(+t.value||0)):t.value;
   if(f==='size'){p.qMin=SM.SIZES[p.size].q[0];p.qMax=SM.SIZES[p.size].q[1]}if(p.qMin<1)p.qMin=1;if(p.qMax<p.qMin)p.qMax=p.qMin;if(f==='char'&&!p.work)p.work=(SIM.CH[p.char]||{}).work||'';
   SM.save();if(['size','bead','qMin','qMax','stock'].indexOf(f)>-1)render()});
 $('#prodTable').addEventListener('click',function(e){if(!e.target.hasAttribute('data-del'))return;var p=SM.prod(e.target.closest('tr').dataset.id);
-  if(!confirm(p.name+' 상품을 창고에서 삭제할까요? 지난 추첨 기록의 이름과 원가는 남아요.'))return;S().products=S().products.filter(function(x){return x!==p});S().orders.forEach(function(o){o.cand=o.cand.filter(function(id){return id!==p.id})});SM.putPhoto(p.id,null);SM.save();render()});
+  if(!confirm(p.name+' 상품을 창고에서 삭제할까요? 지난 추첨 기록의 이름과 원가는 남아요.'))return;removeProducts([p.id]);render()});
 
 /* ---------- 구슬 ---------- */
 function beads(){var tot=S().beads.reduce(function(a,b){return a+(+b.prob||0)},0)||1,cfg=S().cfg;
