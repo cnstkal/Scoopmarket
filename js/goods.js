@@ -190,3 +190,20 @@ f.addEventListener('submit',function(){f.char.value=charIn(f.name.value)},true);
 
 /* 손님이 좋아하는 색 (말 안 하면 없음) */
 window.SM.favColor=function(o){return (o&&(o.color||(o.prefs&&o.prefs.color)))||''};
+
+/* ---------- 상품이 하나도 없는 카테고리 알림 (상품 등록 칸) ---------- */
+(function(){
+var SM=window.SM,$=SM.$,esc=SM.esc,S=function(){return SM.S},K=SIM.KINDS;
+function empty(){var have={};S().products.forEach(function(p){have[p.kind]=1});return SM.drawerKinds().filter(function(k){return !have[k]})}
+var form=$('#regForm'),box=document.createElement('div');box.className='empty-kinds';box.style.marginBottom='16px';form.prepend(box);
+function paint(){var list=empty(),html=list.length?'<div class="sect-h"><h3>아직 상품이 없는 카테고리 '+list.length+'개</h3><span class="mut sm">누르면 바로 등록할 수 있어요</span></div><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">'+
+    list.map(function(k){return '<button type="button" data-empty="'+k+'">+ '+esc(K[k].n)+'</button>'}).join('')+'</div>':'';
+  box.hidden=!list.length;box.innerHTML=html;
+  /* 카테고리 고르는 목록에도 표시 */
+  [].forEach.call(form.kind.options,function(o){if(K[o.value])o.textContent=K[o.value].n+(list.indexOf(o.value)>-1?' · 상품 없음':'')})}
+function pick(e){var k=e.target.dataset.empty;if(!k)return;var f=form;f.kind.value=k;f.kind.dispatchEvent(new Event('change'));f.scrollIntoView({behavior:'smooth',block:'center'});f.work.focus({preventScroll:true})}
+box.addEventListener('click',pick);
+var _p=SM.views.products;SM.views.products=function(){_p.apply(this,arguments);paint()};
+/* 상품 등록·삭제, 서랍 변경은 화면 안에서만 다시 그려지므로 따로 지켜봄 */
+var mo=new MutationObserver(paint);[$('#prodTable'),$('.kinds-box')].forEach(function(el){if(el)mo.observe(el,{childList:true})});
+})();
