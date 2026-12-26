@@ -212,7 +212,7 @@ SM.workName=function(w){return WAL[norm(w)]||String(w).trim()};
 function workIn(name){var t=norm(name),a=Object.keys(WAL).filter(function(x){return t.indexOf(x)>-1})[0];if(a)return WAL[a];
   var s=' '+String(name).replace(/[()\[\],\/·]+/g,' ').replace(/\s+/g,' ')+' ';return SIM.WORKS.map(function(x){return x.w}).filter(function(w){return w!=='원피스'&&s.indexOf(' '+w+' ')>-1}).sort(function(a,b){return b.length-a.length})[0]||''}
 /* 이름 속 캐릭터. 작품을 알면 그 작품에서만 찾고, 한 글자 이름(킹 등)은 따로 떨어진 낱말일 때만 */
-function charOf(name,w){var t=norm(name),ws=String(name).split(/[\s()\[\],\/·]+/);return Object.keys(SIM.CH).filter(function(c){return (!w||SIM.CH[c].work===w)&&(c.length<2?ws.indexOf(c)>-1:t.indexOf(norm(c))>-1)}).sort(function(a,b){return b.length-a.length})[0]||''}
+function charOf(name,w){var t=norm(name),ws=String(name).split(/[\s()\[\],\/·]+/);return Object.keys(SIM.CH).filter(function(c){return (!w||SIM.CH[c].work===w)&&(c.length<2||c==='오데'?ws.indexOf(c)>-1:t.indexOf(norm(c))>-1)}).sort(function(a,b){return b.length-a.length})[0]||''}
 function charIn(name){var w=SM.workName(f.work.value);return charOf(name,w&&f.dataset.autoWork!==f.work.value.trim()?w:workIn(name))}
 f.work.addEventListener('change',function(){f.work.value=SM.workName(f.work.value)});
 /* 이름 맨 앞의 캐릭터 이름('모몽가 아크릴 키링' → '모몽가 '). '먼작귀 모몽가 …'처럼 작품 뒤에 와도 거기까지 */
@@ -243,6 +243,8 @@ f.addEventListener('submit',function(){f.work.value=SM.workName(f.work.value);f.
     if(al||WAL[norm(p.work||'')]){p.work='치이카와';p.char=charOf(p.name,'치이카와')}
     else if(p.char&&p.char.length<2&&charOf(p.name,'')!==p.char){if(p.work===(SIM.CH[p.char]||{}).work)p.work=w;p.char=charOf(p.name,w);if(!p.work&&p.char)p.work=SIM.CH[p.char].work}});S.cfg.workV=1;SM.save()})();
 
+/* 새로 추가한 캐릭터: 이미 등록한 상품도 이름에 있으면 채움 (한 번만) */
+(function(){var S=SM.S,NEWCH=['카니','아노코','데카츠요','갑옷씨','오데','풍뎅이','고블린'];if(S.cfg.kaniV)return;S.products.forEach(function(p){if(!p.char&&String(p.name).split(/[\s()]+/).some(function(x){return NEWCH.indexOf(x)>-1})){p.char=String(p.name).split(/[\s()]+/).filter(function(x){return NEWCH.indexOf(x)>-1})[0];if(!p.work||p.work==='기타')p.work='치이카와'}});S.cfg.kaniV=1;SM.save()})();
 SM.keepChar();
 /* 묶음 카테고리를 품목별로 나눔 (한 번만): 이미 등록한 상품도 이름대로 옮김 */
 (function(){var S=SM.S,cfg=S.cfg;if(cfg.splitV)return;

@@ -11,7 +11,7 @@ function sample(a,n){return shuffle(a).slice(0,n)}
 /* 작품과 캐릭터 (이름만 씀, 그림은 운영자가 올린 사진 또는 종류별 아이콘) */
 var WORKS=[
   {w:'산리오',ch:[['쿠로미','purple'],['시나모롤','blue'],['마이멜로디','pink'],['폼폼푸린','yellow'],['헬로키티','pink'],['포차코','white'],['한교동','blue'],['리틀트윈스타','blue'],['배드바츠마루','black'],['케로케로케로피','green'],['우사하나','pink'],['터시몬','green']]},
-  {w:'치이카와',ch:[['치이카와','white'],['하치와레','blue'],['우사기','yellow'],['모몽가','white'],['쿠리만쥬','brown'],['랏코','brown'],['시사','yellow']]},
+  {w:'치이카와',ch:[['치이카와','white'],['하치와레','blue'],['우사기','yellow'],['모몽가','white'],['쿠리만쥬','brown'],['랏코','brown'],['시사','yellow'],['카니','pink'],['아노코','white'],['데카츠요','brown'],['갑옷씨','black'],['오데','purple'],['풍뎅이','brown'],['고블린','green']]},
   {w:'포켓몬',ch:[['피카츄','yellow'],['이브이','brown'],['잠만보','blue'],['푸린','pink'],['고라파덕','yellow'],['꼬부기','blue'],['파이리','orange'],['이상해씨','green'],['메타몽','purple'],['뮤','pink'],['팬텀','purple'],['냐옹','yellow'],['님피아','pink']]},
   {w:'디즈니',ch:[['미키 마우스','red'],['미니 마우스','red'],['스티치','blue'],['곰돌이 푸','yellow'],['마리','white'],['칩앤데일','brown'],['도널드 덕','blue'],['데이지 덕','purple'],['엔젤','pink'],['피글렛','pink']]},
   {w:'픽사',ch:[['우디','brown'],['버즈','green'],['랏소','pink'],['에일리언','green'],['마이크','green'],['설리','blue']]},
