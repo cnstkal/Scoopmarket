@@ -42,16 +42,19 @@ var mDone=function(m){return MT[m.t].p(m)>=m.n};
 function claim(i){var m=missions()[i];if(!m||m.got||!mDone(m))return;m.got=true;bonus(m.cash,'미션 보상: '+MT[m.t].t(m),m.xp);SM.sfx&&SM.sfx('ach');SM.toast('미션 완료! '+won(m.cash)+' · 숙련도 +'+m.xp);render()}
 
 /* ---------- 영업 시간 (9시~21시, 1초 = 1분) ---------- */
-var open=false,HW=function(h){return h>=12&&h<14?6:h>=18&&h<21?6:h>=9&&h<12?2:3};
+/* 영업 중이면 새로고침해도 이어짐 (같은 가게 날짜, 밤 9시 전까지) */
+var OK='scoopmarket-open',open=false;try{open=sessionStorage.getItem(OK)===SM.day()&&new Date().getHours()>=9&&new Date().getHours()<21}catch(e){}
+function keepOpen(){try{if(open)sessionStorage.setItem(OK,SM.day());else sessionStorage.removeItem(OK)}catch(e){}}
+var HW=function(h){return h>=12&&h<14?6:h>=18&&h<21?6:h>=9&&h<12?2:3};
 var top=$('.top-r'),ob=document.createElement('button');ob.className='btn sub sm';ob.id='openBtn';top.insertBefore(ob,top.firstChild);
 SM.shopOpen=function(){return open};
 var _visit0=SM.visit;SM.visit=function(){if(!open)return null;return _visit0.apply(this,arguments)};
-function obText(){var d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');ob.textContent=open?'영업 중 '+hm:'영업 시작';ob.classList.toggle('live',open)}
-ob.onclick=function(){if(!open&&new Date().getHours()>=21){SM.toast('오늘 영업은 끝났어요. 하루 마감을 눌러 정산해 주세요.');return}open=!open;if(open){var d=new Date();if(d.getHours()<9){d.setHours(9,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now())}SM.toast('가게 문을 열었어요. 점심(12~14시)과 저녁(18~21시)에 손님이 몰려요.')}obText()};
+function obText(){keepOpen();var d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');ob.textContent=open?'영업 중 '+hm:'영업 시작';ob.classList.toggle('live',open)}
+ob.onclick=function(){if(!open&&new Date().getHours()>=21){SM.toast('오늘 영업은 끝났어요. 하루 마감을 눌러 정산해 주세요.');return}open=!open;if(open){var d=new Date();if(d.getHours()<9){d.setHours(9,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now())}SM.toast(SM.onSale().length?'가게 문을 열었어요. 점심(12~14시)과 저녁(18~21시)에 손님이 몰려요.':SM.noSaleWhy())}obText()};
 function speed(){try{var s=JSON.parse(localStorage.getItem('scoopmarket-ui')||'{}').speed;return s==='fast'?2:s==='slow'?.5:1}catch(e){return 1}}
 function tick(){if(!open)return;var sp=speed();window.SHOPCLOCK.add(60000*sp-1000);var h=new Date().getHours();
   if(h>=21){open=false;obText();SM.toast('밤 9시, 영업이 끝났어요. 하루 마감을 눌러 정산해 주세요.');$('#dayBtn').classList.add('pulse');return}
-  if(!SM.onSale().length)return;var ev=G.ev.day===today()?G.ev.t:'',m=SM.grade().m*(1+.25*G.up.ad)*(ev==='inf'?2:1)*(.6+SM.rep().v/100),p=HW(h)/60*m*sp*.5;
+  if(!SM.onSale().length){obText();return}var ev=G.ev.day===today()?G.ev.t:'',m=SM.grade().m*(1+.25*G.up.ad)*(ev==='inf'?2:1)*(.6+SM.rep().v/100),p=HW(h)/60*m*sp*.5;
   if(SM.rnd()<p){SM.visit()}obText()}
 setInterval(tick,1000);obText();
 

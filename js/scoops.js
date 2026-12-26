@@ -6,7 +6,7 @@ var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,S=function(){return SM.S},ed=null,
 SM.views.scoops=function(){
   var list=S().scoops.slice().sort(function(a,b){return b.created-a.created});
   $('#scList').innerHTML=list.map(function(sc){var st=SM.scState(sc),sold=SM.sold(sc.id);
-    return '<article class="sc-row'+(ed&&ed.id===sc.id?' on':'')+'" data-id="'+sc.id+'">'+SM.scPic(sc)+'<div class="sc-m"><p class="sc-k">'+esc(sc.kind)+' · '+esc(sc.genre||'장르 없음')+'</p><b>'+esc(sc.name)+'</b><label class="sc-price">스쿱 가격 <input type="number" min="0" step="500" inputmode="numeric" value="'+sc.price+'" data-sp="'+sc.id+'">원</label><small>후보 '+sc.cand.length+'종 · 판매 '+sold+'개'+(st.left!=null?' · 남은 '+st.left+'개':'')+'</small></div><em class="pill st-'+st.st+'">'+st.label+'</em></article>'}).join('');
+    return '<article class="sc-row'+(ed&&ed.id===sc.id?' on':'')+'" data-id="'+sc.id+'">'+SM.scPic(sc)+'<div class="sc-m"><p class="sc-k">'+esc(sc.kind)+' · '+esc(sc.genre||'장르 없음')+'</p><b>'+esc(sc.name)+'</b><label class="sc-price">스쿱 가격 <input type="number" min="0" step="500" inputmode="numeric" value="'+sc.price+'" data-sp="'+sc.id+'">원</label><small>후보 '+sc.cand.length+'종 · 판매 '+sold+'개'+(st.left!=null?' · 남은 '+st.left+'개':'')+(sc.status==='on'&&st.st!=='on'?'<br>'+esc(SM.saleWhy(sc)):'')+'</small></div><em class="pill st-'+st.st+'">'+st.label+'</em></article>'}).join('');
   $('#scForm').hidden=!ed;if(ed)form();
 };
 $('#scList').addEventListener('change',function(e){var i=e.target.dataset.sp;if(!i)return;var sc=SM.scoop(i);sc.price=Math.max(0,Math.round(+e.target.value||0));SM.save();SM.toast(sc.name+' 가격을 '+won(sc.price)+'으로 정했어요.')});

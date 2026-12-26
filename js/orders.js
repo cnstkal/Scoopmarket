@@ -67,7 +67,7 @@ SM.source=function(c,back){if(back)return {s:'재구매'};var recent=S().posts.f
 SM.post=function(id){return S().posts.filter(function(p){return p.id===id})[0]};
 function scoreScoop(sc,P){var s=1,txt=(sc.name+' '+sc.genre+' '+sc.chars);(P.likes||[]).forEach(function(ch){if(txt.indexOf(ch)>-1)s+=4;var w=(SIM.CH[ch]||{}).work;if(w&&txt.indexOf(w)>-1)s+=3;if(w&&sc.auto===w)s+=8;if(sc.cand.some(function(id){var p=SM.prod(id);return p&&p.char===ch}))s+=2});return s}
 SM.visit=function(forced){var cs=S().customers,back=cs.filter(function(c){return SM.custOrders(c).some(function(o){return o.ship&&o.ship.state==='delivered'&&o.review&&o.review.again})}),c,last=null;
-  var sale=SM.onSale();if(!sale.length){SM.toast('판매 중인 스쿱이 없어 손님이 그냥 돌아갔어요. 스쿱 관리에서 판매를 열어 주세요.');return null}
+  var sale=SM.onSale();if(!sale.length){SM.toast(SM.noSaleWhy());return null}
   var isBack=!forced&&back.length&&SM.rnd()<(SM.backRate?SM.backRate():.35);
   if(isBack){c=SIM.pick(back);last=SM.custOrders(c).filter(function(o){return o.review}).pop()}else{c=SIM.makeCustomer();}
   var r=SIM.makeOrder(c,S().products,{last:last}),src=forced||SM.source(c,isBack);

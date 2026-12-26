@@ -84,6 +84,12 @@ SM.scState=function(sc){var t=SM.day(),d0=new Date();d0.setHours(0,0,0,0);
   var st=sc.status;if(st==='on'){if(sc.start&&t<sc.start)st='before';else if(sc.end&&t>sc.end)st='end';else if((left!=null&&left<1)||avail<2)st='soldout'}
   return {st:st,label:{on:'판매 중',pause:'일시 중지',soldout:'품절',end:'판매 종료',before:'판매 예정'}[st],left:left,avail:avail}};
 
+/* 판매 중이 아닌 까닭 */
+SM.saleWhy=function(sc){var x=SM.scState(sc);if(x.st==='on')return '';if(x.st==='before')return sc.start+'부터 판매해요';if(x.st==='end')return '판매 기간이 끝났어요';if(x.st==='pause')return '일시 중지했어요';
+  return x.left!=null&&x.left<1?'정해 둔 판매 수량을 다 팔았어요':'재고 있는 상품이 '+x.avail+'종뿐이에요 (2종 이상 필요)'};
+SM.noSaleWhy=function(){var sc=SM.S.scoops.filter(function(s){return s.status==='on'}).sort(function(a,b){return SM.scState(b).avail-SM.scState(a).avail})[0];
+  return sc?'지금 팔 수 있는 스쿱이 없어요. '+sc.name+': '+SM.saleWhy(sc)+'.':'판매 중인 스쿱이 없어요. 스쿱 관리에서 판매를 열어 주세요.'};
+
 /* ---------- 상품 사진 (IndexedDB) ---------- */
 var PH=SM.PH={},db=null;
 function idb(){return new Promise(function(res){if(db)return res(db);if(!window.indexedDB)return res(null);var r=indexedDB.open('scoopmarket',1);r.onupgradeneeded=function(){r.result.createObjectStore('photos')};r.onsuccess=function(){db=r.result;res(db)};r.onerror=function(){res(null)}})}
