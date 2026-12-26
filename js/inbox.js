@@ -375,6 +375,16 @@ SM.INBOX=[
   it('in-sanrio-box-drawer-kitty','헬로키티 미니 데스크 서랍 수납함','box',3439,'헬로키티','img/new/in-sanrio-box-drawer-kitty.jpg','산리오',5),
   it('in-sanrio-box-drawer-mymelody','마이멜로디 미니 데스크 서랍 수납함','box',3439,'마이멜로디','img/new/in-sanrio-box-drawer-mymelody.jpg','산리오',5),
   it('in-sanrio-box-drawer-cinnamoroll','시나모롤 미니 데스크 서랍 수납함','box',3439,'시나모롤','img/new/in-sanrio-box-drawer-cinnamoroll.jpg','산리오',5),
+  it('in-sanrio-cup-mug-kitty-christmas','헬로키티 크리스마스 머그컵 (레드)','cup',2953,'헬로키티','img/new/in-sanrio-cup-mug-kitty-christmas.jpg','산리오',5),
+  it('in-sanrio-clip-kuromi-pair','쿠로미 앞머리 집게 (2개)','clip',443,'쿠로미','img/new/in-sanrio-clip-kuromi-pair.jpg','산리오',5),
+  it('in-sanrio-cup-glass-kitty-straw','헬로키티 빨대 유리컵','cup',505,'헬로키티','img/new/in-sanrio-cup-glass-kitty-straw.jpg','산리오',5),
+  it('in-sanrio-etc-necklace-kitty','헬로키티 실버 목걸이','etc',2298,'헬로키티','img/new/in-sanrio-etc-necklace-kitty.jpg','산리오',5),
+  it('in-sanrio-etc-handwarmer-kitty-apple','헬로키티 사과 손난로','etc',1114,'헬로키티','img/new/in-sanrio-etc-handwarmer-kitty-apple.jpg','산리오',5),
+  it('in-sanrio-figure-kitty-holiday','헬로키티 하트 휴일 피규어 (블라인드)','figure',5162,'헬로키티','img/new/in-sanrio-figure-kitty-holiday.jpg','산리오',5),
+  it('in-sanrio-pen-zebra-kitty','헬로키티 제브라 사라사 볼펜 (0.5)','pen',831,'헬로키티','img/new/in-sanrio-pen-zebra-kitty.jpg','산리오',5),
+  it('in-sanrio-wallet-kitty-card','헬로키티 카드 지갑','wallet',2211,'헬로키티','img/new/in-sanrio-wallet-kitty-card.jpg','산리오',5),
+  it('in-sanrio-phonestand-kitty-rotate','헬로키티 360도 회전 핸드폰 거치대','phonestand',580,'헬로키티','img/new/in-sanrio-phonestand-kitty-rotate.jpg','산리오',5),
+  it('in-sanrio-plushkey-kitty-bag','헬로키티 가방 인형 키링','plushkey',1482,'헬로키티','img/new/in-sanrio-plushkey-kitty-bag.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
