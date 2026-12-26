@@ -106,7 +106,7 @@ SM.INBOX=[
   it('in-hairclip-chiikawa','치이카와 헤어핀','clip',285,'치이카와','img/new/in-hairclip-chiikawa.jpg'),
   it('in-notebook-chiikawa','치이카와 A5 활판 노트','note',655,'치이카와','img/new/in-notebook-chiikawa.jpg'),
   it('in-rainplush-chiikawa','치이카와 여름 우의 인형','plush',3724,'치이카와','img/new/in-rainplush-chiikawa.jpg'),
-  it('in-beeclip-chiikawa','치이카와 벌 인형 집게','key',2953,'치이카와','img/new/in-beeclip-chiikawa.jpg'),
+  it('in-beeclip-chiikawa','치이카와 벌 인형 집게','plushkey',2953,'치이카와','img/new/in-beeclip-chiikawa.jpg'),
   it('in-slipper-chiikawa','치이카와 털 슬리퍼','slipper',10857,'치이카와','img/new/in-slipper-chiikawa.jpg'),
   it('in-kurimanju-shisa-mug','쿠리만쥬 시사 맥주잔','cup',2029,'쿠리만쥬','img/new/kurimanju-shisa-mug.jpg'),
   it('in-kc-usagi','치이카와 아크릴 키링 우사기','key',321,'우사기','img/new/in-kc-usagi.jpg'),
@@ -210,11 +210,29 @@ SM.INBOX=[
   it('in-cardholder-usagi','우사기 인형 카드홀더','pholder',619,'우사기','img/new/in-cardholder-usagi.jpg'),
   it('in-cardholder-chiikawa','치이카와 인형 카드홀더','pholder',619,'치이카와','img/new/in-cardholder-chiikawa.jpg'),
 ];
+/* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
+   아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
+var MOVED={clip:'beeclip-chiikawa',
+  etc:'alarm-chiikawa apron-chiikawa bag-usagi bookend-chiikawa bookend-hachiware bookend-usagi bracelet-chiikawa bracelet-chiikawa-b bracelet-hachiware bracelet-usagi cable-bag-chiikawa canvasbag-chiikawa card-hachiware card-usagi cardholder-chiikawa cardholder-hachiware cardholder-usagi catfork-chiikawa chopsticks-chiikawa clipboard-chiikawa clipboard-usagi clog-chiikawa cream-chiikawa cream-hachiware cream-usagi crossbag-chiikawa crossbag-usagi cube-chiikawa cup-chiikawa-drink cup-chiikawa-scarf cushion-chiikawa cushion-hachiware cushion-usagi digitalwatch-hachiware flyhat-momonga glasses-hachiware glasses-usagi gluestick-chiikawa headband-hachiware hoodie-usagi ipadcase-chiikawa jewelry-chiikawa karaoke-chiikawa lamp-chiikawa lamp-hachiware lamp-usagi mask-chiikawa mask-hachiware mask-usagi mouse-chiikawa nailclip-chiikawa nailclip-hachiware noodlebowl-momonga pajama-chiikawa-cloud pajama-chiikawa-s pajama-usagi pajama-usagi-flannel pensc-chiikawa phonecase-chiikawa phonecase-chiikawa-puff phonestand-usagi pump-chiikawa ring-chiikawa scissors-chiikawa scissors-hachiware sneaker-chiikawa sock-chiikawa sock-hachiware sock-usagi spoon-hachiware spoon-usagi spoonset-chiikawa table-chiikawa tee-hachiware toothbrush-chiikawa toothbrush-hachiware trash-chiikawa umbrella-usagi watch-chiikawa-cream watch-chiikawa-pink watch-hachiware xmastree-usagi',
+  key:'beeclip-chiikawa',
+  stationery:'bookend-chiikawa bookend-hachiware bookend-usagi card-hachiware card-usagi'};
+var DROP=['in-floss-chiikawa','in-floss-hachiware','in-floss-usagi','in-nailkey-chiikawa','in-nailkey-usagi','in-nailkey-hachiware','in-nailkey-momonga'];
+SM.moveInbox=function(){var S=SM.S,K=SIM.KINDS,done=S.cfg.inboxMv=S.cfg.inboxMv||{},busy={},n=0,kindOf={};
+  SM.INBOX.forEach(function(x){kindOf[x.id]=x.kind});
+  S.orders.forEach(function(o){if(o.status!=='cancel'&&!o.refunded)Object.keys(SM.openNeed(o)).forEach(function(k){busy[k]=1})});
+  function put(p,k){delete K[k].hidden;p.bead=SM.kindBead(k).id;p.kind=k;p.size=K[k].size;n++}
+  Object.keys(MOVED).forEach(function(from){if(busy[from])return;MOVED[from].split(' ').forEach(function(s){var id='in-'+s,p=SM.prod(id),k=kindOf[id];
+    if(!p||done[id]===k||!K[k])return;if(p.kind===from)put(p,k);if(p.kind===k)done[id]=k})});
+  /* 직접 만든 '잠옷' 카테고리는 파자마와 합침 */
+  if(!done.pajama){var ks=Object.keys(K).filter(function(k){return K[k].n==='잠옷'&&k!=='pajama'});
+    if(!ks.some(function(k){return busy[k]})){S.products.forEach(function(p){if(ks.indexOf(p.kind)>-1)put(p,'pajama')});S.cfg.drawers=S.cfg.drawers.filter(function(k){return ks.indexOf(k)<0});done.pajama=1}}
+  var gone=DROP.filter(function(id){var p=SM.prod(id);return p&&!busy[p.kind]&&!done[id]});if(gone.length){gone.forEach(function(id){done[id]=1});SM.removeProducts(gone)}
+  SM.save();return n+gone.length};
 SM.takeInbox=function(){var S=SM.S,seen=S.cfg.inbox=S.cfg.inbox||{},added=[],spent=0,short=0;
   SM.INBOX.forEach(function(x){
     var old=SM.prod(x.id);if(old&&!old.price&&SIM.KINDS[x.kind])old.price=SIM.KINDS[x.kind].price;/* 앞서 판매가 0으로 들어간 상품 바로잡기 */
     if(seen[x.id]||old){seen[x.id]=1;return}
-    var K=SIM.KINDS[x.kind];if(!K)return;
+    var K=SIM.KINDS[x.kind];if(!K)return;delete K.hidden;
     var total=x.cost*x.stock;
     var bead=SM.kindBead(x.kind).id;
     if(total>0)SM.pay('purchase',total,x.name+' '+x.stock+'개 매입');
@@ -225,5 +243,5 @@ SM.takeInbox=function(){var S=SM.S,seen=S.cfg.inbox=S.cfg.inbox||{},added=[],spe
   if(!added.length)return Promise.resolve(0);
   SM.toast('새 상품 '+added.length+'개를 등록했어요. 매입비 '+SM.won(spent)+'이 차감됐어요.');
   return Promise.all(added.map(function(x){return fetch(x.img).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return SM.putPhoto(x.id,b)}).catch(function(){})})).then(function(){SM.go(SM.cur,SM.opt);return added.length})};
-document.addEventListener('DOMContentLoaded',function(){SM.loadPhotos().then(SM.takeInbox)});
+document.addEventListener('DOMContentLoaded',function(){SM.loadPhotos().then(function(){if(SM.moveInbox())SM.go(SM.cur,SM.opt);return SM.takeInbox()})});
 })();

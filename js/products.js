@@ -95,6 +95,7 @@ function bulkUI(){var n=Object.keys(picked).length,all=shown.length&&shown.every
 function removeProducts(ids){var has={};ids.forEach(function(i){has[i]=1});var keep=function(a){return (a||[]).filter(function(i){return !has[i]})};
   S().products=S().products.filter(function(x){return !has[x.id]});S().scoops.forEach(function(sc){sc.cand=keep(sc.cand)});S().orders.forEach(function(o){if(o.status!=='done')o.lines.forEach(function(l){l.cand=keep(l.cand)})});
   ids.forEach(function(i){delete picked[i];if((S().photoUrls||{})[i])SM.putPhoto(i,null)});SM.save()}
+SM.removeProducts=removeProducts;
 $('#pickAll').onchange=function(){var on=this.checked;shown.forEach(function(p){if(on)picked[p.id]=1;else delete picked[p.id]});render()};
 $('#pickDel').onclick=function(){var ids=Object.keys(picked);if(!ids.length||!confirm('선택한 상품 '+ids.length+'개를 창고에서 삭제할까요? 되돌릴 수 없어요.'))return;removeProducts(ids);render();SM.toast('상품 '+ids.length+'개를 삭제했어요.')};
 function render(){regInit();if(SM.opt&&SM.opt.stock){$('#prodStock').value=SM.opt.stock;SM.opt.stock=null}var q=$('#prodSearch').value.trim().toLowerCase(),w=$('#prodWork').value,st=$('#prodStock').value,ps=S().products;

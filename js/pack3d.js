@@ -1,6 +1,6 @@
 /* 3D 포장 작업대: 서랍을 열고, 상품을 집어 들어 상자에 쌓고, 완충재·덮개·테이프·라벨로 마무리 */
 import * as THREE from './vendor/three.module.min.js';
-import {makeModel,dimsOf} from './models3d.js?v=2';
+import {makeModel,dimsOf} from './models3d.js?v=3';
 const SM=window.SM,$=SM.$,esc=SM.esc;
 const wrap=$('#pk3d');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});

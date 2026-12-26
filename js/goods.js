@@ -5,7 +5,7 @@
 var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,S=function(){return SM.S},cfg=S().cfg,K=SIM.KINDS;
 
 /* ---------- 카테고리 ---------- */
-var REN={plush:'봉제인형',pouch:'파우치',key:'아크릴 키링',clip:'헤어핀',cup:'머그컵',plate:'그릇',bracelet:'팔찌',mirror:'거울',lamp:'무드등'};
+var REN={plush:'봉제인형',pouch:'파우치',key:'아크릴 키링',clip:'헤어핀',cup:'컵',plate:'그릇',bracelet:'팔찌',mirror:'거울',lamp:'무드등'};
 Object.keys(REN).forEach(function(k){if(K[k])K[k].n=REN[k]});
 var NEW={plushkey:['봉제 키링인형','캐릭터 굿즈','blue','s',2500,7000,'plush','plush'],cushion:['쿠션','생활 잡화','purple','xl',7000,18000,'soft','plush'],backpack:['백팩','패션·수납 잡화','purple','xl',9000,24000,'bag','bag'],
   fileholder:['파일홀더','문구류','yellow','m',800,2500,'flat','sticker'],bracelet:['팔찌','패션·수납 잡화','blue','s',1200,4000,'small','key'],necklace:['목걸이','패션·수납 잡화','blue','s',1500,5000,'small','key'],ring:['반지','패션·수납 잡화','blue','s',800,3000,'small','badge'],
@@ -129,6 +129,8 @@ if(!cfg.beadKind){
   var legacy=S().beads.filter(function(b){return b.legacy}),fresh=S().beads.filter(function(b){return !b.legacy});S().beads=fresh.concat(legacy);
   cfg.beadKind=1;SM.save()}
 else S().beads.forEach(function(b){if(b.kind&&K[b.kind])K[b.kind].bead=b.id});
+/* 카테고리 이름을 바꾸면 이미 만들어 둔 구슬 이름도 따라감 (직접 고친 이름은 그대로) */
+S().beads.forEach(function(b){if(b.kind&&!b.legacy&&K[b.kind]&&b.name===b.cat&&b.name!==K[b.kind].n){b.name=b.cat=K[b.kind].n;SM.save()}});
 ['necklace','ring','bracelet','spoon','plate','blanket','keycap','mat'].forEach(function(k){if(K[k]&&!SM.bead('k_'+k)){SM.kindBead(k);SM.save()}});
 /* 이미 겹치거나 너무 비슷한 구슬 색은 한 번 다시 칠함 */
 if(!cfg.colorV){var used=[];S().beads.filter(function(b){return !b.legacy}).forEach(function(b){if(nearest(b.color,used)<40)b.color=freshColor(used);used.push(b.color)});cfg.colorV=1;SM.save()}
@@ -171,7 +173,7 @@ var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Dat
 (function(){var SM=window.SM,f=SM.$('#regForm'),K=SIM.KINDS,norm=function(s){return String(s).replace(/[\s·]/g,'').toLowerCase()};
 /* 낱말 → 이미 있는 카테고리 */
 var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리삔:'clip',머리핀:'clip',똑딱핀:'clip',헤어삔:'clip',머리띠:'hairband',토트:'tote',슬리퍼:'slipper',실내화:'slipper',수납함:'box',무드램프:'lamp',
-  목걸이:'necklace',반지:'ring',팔찌:'bracelet',수저:'spoon',그릇:'plate',담요:'blanket',블랭킷:'blanket',블랑켓:'blanket',키캡:'keycap',발매트:'mat',욕실매트:'mat',현관매트:'mat',규조토매트:'mat',
+  잠옷:'pajama',파자마:'pajama',목걸이:'necklace',반지:'ring',팔찌:'bracelet',수저:'spoon',그릇:'plate',담요:'blanket',블랭킷:'blanket',블랑켓:'blanket',키캡:'keycap',발매트:'mat',욕실매트:'mat',현관매트:'mat',규조토매트:'mat',
   핸드폰케이스:'phonecase',휴대폰케이스:'phonecase',스마트폰케이스:'phonecase',폰케이스:'phonecase',케이스:'phonecase'};
 /* 낱말 → 품목 이름 (카테고리가 없으면 만듦). '낱말=이름'은 같은 품목의 다른 말 */
 var SPEC={};
