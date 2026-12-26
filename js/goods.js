@@ -82,7 +82,28 @@ var SH=['star','round','flower','heart','drop'];
 function render(){var o=SM.order($('#drawOrder').value),kinds=SM.drawerKinds();
   var by={};kinds.forEach(function(k){var b=K[k].bead;(by[b]=by[b]||[]).push(K[k].n)});
   var note=o?'<div class="note-card"><div class="nc-h"><span>#'+esc(String(o.id).slice(-5).toUpperCase())+'</span><span>'+esc(o.customer)+'</span></div><p class="nc-l">'+o.lines.map(function(l){return esc(l.name)+' '+l.count+'개'}).join(' + ')+'</p><p class="nc-f">♡ '+esc(SM.matchText(o))+'</p></div>':'';
-  top.innerHTML=note+'<div class="bead-board"><h3>구슬 안내판</h3><ul>'+S().beads.map(function(b,i){return '<li><i class="bb-b sh-'+SH[i%SH.length]+'" style="--c:'+b.color+'"></i><div><b>'+esc(b.name)+'</b><small>'+esc((by[b.id]||[]).join(' · ')||'연결된 카테고리 없음')+'</small></div></li>'}).join('')+'</ul></div>'}
+  top.innerHTML=note+'<details class="bead-board"'+(matchMedia('(max-width:760px)').matches?'':' open')+'><summary>구슬 안내판 · 구슬 하나 = 카테고리 하나</summary><ul>'+S().beads.filter(function(b){return !b.legacy}).map(function(b,i){return '<li><i class="bb-b sh-'+(b.shape||SH[i%SH.length])+'" style="--c:'+b.color+'"></i><div><b>'+esc(b.name)+'</b><small>'+esc(b.kind?SIM.KINDS[b.kind]&&SIM.KINDS[b.kind].g||'':(by[b.id]||[]).join(' · '))+'</small></div></li>'}).join('')+'</ul></details>'}
 var _d=SM.views.draw;SM.views.draw=function(){_d.apply(this,arguments);render()};
 $('#drawOrder').addEventListener('change',render);
+})();
+
+/* ---------- 카테고리마다 구슬 하나: 구슬 = 서랍 = 카테고리 (안내판처럼) ---------- */
+(function(){
+var SM=window.SM,S=function(){return SM.S},cfg=S().cfg,K=SIM.KINDS;
+var SHP=['star','round','flower','heart','drop','cube'],PR={s:10,m:6,l:3,xl:1.5},CM={s:0,m:0,l:2,xl:1};
+function hsl(h,s,l){s/=100;l/=100;var k=function(n){return (n+h/30)%12},a=s*Math.min(l,1-l),f=function(n){return Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+SM.kindBead=function(k,i){var id='k_'+k,b=SM.bead(id);if(b)return b;var Kk=K[k]||{n:k,size:'m'},n=S().beads.filter(function(x){return !x.legacy}).length,q=(SM.SIZES[Kk.size]||{q:[1,2]}).q;
+  b={id:id,name:Kk.n,color:hsl((n*137.5)%360,62,n%2?70:76),shape:SHP[n%SHP.length],cat:Kk.n,kind:k,prob:PR[Kk.size]||5,cMin:0,cMax:CM[Kk.size]||0,min:q[0],max:q[1]};S().beads.push(b);Kk.bead=id;return b};
+if(!cfg.beadKind){
+  S().beads.forEach(function(b){b.legacy=1;b.prob=0;if(!/예전/.test(b.name))b.name+=' (예전 구슬)'});
+  var ks=SM.drawerKinds().slice();S().products.forEach(function(p){if(ks.indexOf(p.kind)<0)ks.push(p.kind)});
+  ks.forEach(function(k){SM.kindBead(k)});S().products.forEach(function(p){p.bead='k_'+p.kind});
+  var legacy=S().beads.filter(function(b){return b.legacy}),fresh=S().beads.filter(function(b){return !b.legacy});S().beads=fresh.concat(legacy);
+  cfg.beadKind=1;SM.save()}
+else S().beads.forEach(function(b){if(b.kind&&K[b.kind])K[b.kind].bead=b.id});
+/* 새로 만든 카테고리에도 구슬이 생김 */
+var _push=S().kindsCustom.push;
+setInterval(function(){S().kindsCustom.forEach(function(c){if(!SM.bead('k_'+c.k)){SM.kindBead(c.k);SM.save()}})},2000);
+/* 새 상품은 카테고리의 구슬을 따라감 */
+var f=SM.$('#regForm');f.addEventListener('submit',function(){var b=SM.bead('k_'+f.kind.value);if(b)f.bead.value=b.id},true);
 })();

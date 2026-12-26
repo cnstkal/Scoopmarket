@@ -289,3 +289,7 @@ html[data-grade="3"] body{background:linear-gradient(180deg,#FBF0D8 0,var(--lil-
 .bb-b{flex:none;width:22px;height:22px;background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--c) 40%);margin-top:2px}
 .sh-round{border-radius:50%}.sh-star{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .sh-flower{border-radius:40% 60% 45% 55%/55% 45% 60% 40%}.sh-heart{clip-path:path('M11 20 C-6 8 4 -3 11 5 C18 -3 28 8 11 20Z')}.sh-drop{border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.sh-cube{border-radius:5px}
+.bead-board ul{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}.bead-board li b{font-size:13.5px}.bead-board small{font-size:11px}
+.draw-top{grid-column:1/-1;flex:0 0 100%;width:100%}
+.bead-board summary{font-weight:700;font-size:15px;cursor:pointer;margin-bottom:10px}
