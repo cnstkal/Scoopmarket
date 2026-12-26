@@ -50,7 +50,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-how]
   if(how==='coupon'){if(cu){cu.coupons=(cu.coupons||[]).concat([{name:'사과 쿠폰',type:'won',val:3000}])}c.how='사과 쿠폰'}
   if(how==='refund'){var amt=o?Math.round(SM.paidOf(o)*.3/100)*100:0;if(!SM.pay('refund',amt,c.cust+' 님 부분 환불',c.oid))return;c.how='부분 환불 '+won(amt)}
   if(how==='resend'){var ps=o?SM.items(o).map(function(x){return SM.prod(x.pid)}).filter(function(p){return p&&p.stock>0}):[];ps.sort(function(a,b){return a.cost-b.cost});var p=ps[0]||S().products.filter(function(p){return p.stock>0}).sort(function(a,b){return a.cost-b.cost})[0];
-    if(!SM.pay('ship',cfg.ship,c.cust+' 님 추가 발송',c.oid))return;if(p){p.stock--;SM.tx('expense',0,c.cust+' 님 추가 발송 상품: '+p.name+' 1개 (원가 '+won(p.cost)+')',c.oid)}c.how='추가 발송'+(p?' ('+p.name+')':'')}
+    if(!SM.payNeg('ship',cfg.ship,c.cust+' 님 추가 발송',c.oid))return;if(p){p.stock--;SM.tx('expense',0,c.cust+' 님 추가 발송 상품: '+p.name+' 1개 (원가 '+won(p.cost)+')',c.oid)}c.how='추가 발송'+(p?' ('+p.name+')':'')}
   c.state='done';c.doneAt=Date.now();if(o&&o.review){o.review.reply=o.review.reply||'불편을 드려 죄송해요. '+c.how+'(으)로 도와드렸어요. 다음 스쿱은 더 꼼꼼히 챙길게요.';if(SM.rnd()<.6)o.review.again=true}
   SM.save();SM.toast('문의를 해결했어요. 평판이 조금 회복돼요.');SM.go(SM.cur,SM.opt)});
 

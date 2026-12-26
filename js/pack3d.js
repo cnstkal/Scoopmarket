@@ -297,8 +297,8 @@ function closeFlap(){if(!P(O).deco){SM.toast('덮개를 닫기 전에 포장 꾸
   pk.flaps=(pk.flaps||0)+1;if(pk.flaps>=4){pk.step=4;itemsGrp.children.forEach(m=>{if(m.userData.u&&m.userData.u.where==='box')m.visible=false});fillGrp.visible=false;SM.sfx&&SM.sfx(P(O).deco.ribbon?'ribbon':'seal')}showDeco();SM.save();ui()}
 function tween(obj,k,to,ms,ease){const from=obj[k],t0=performance.now();ease=ease||(t=>1-Math.pow(1-t,3));anims.push(t=>{const p=Math.min(1,(t-t0)/ms);obj[k]=from+(to-from)*ease(p);return p>=1})}
 function all(){const u=SM.packUnits(O);return u.got>=u.need&&!P(O).placed.some(x=>x.where!=='box')}
-function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0);if(!SM.pay('pack',fee,O.customer+' 님 포장재',O.id)){tween(box.position,'x',B.x,250);return}
-  tween(box.position,'x',B.x+9,600);tween(label.position,'x',B.x+9+LX(),600);pk.done=true;pk.doneAt=Date.now();SM.sfx&&SM.sfx('done');SM.save();SM.toast(SM.cash()<SM.S.cfg.ship?'배송비가 모자라 아직 못 보냈어요. 돈이 생기면 알아서 보내요.':O.customer+' 님 상자를 보냈어요. 곧 도착해요.');if(SM.cash()>=SM.S.cfg.ship)SM.shipOut(O);setTimeout(()=>{SM.views.pack()},900);ui()}
+function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0);SM.payNeg('pack',fee,O.customer+' 님 포장재',O.id);
+  tween(box.position,'x',B.x+9,600);tween(label.position,'x',B.x+9+LX(),600);pk.done=true;pk.doneAt=Date.now();SM.sfx&&SM.sfx('done');SM.save();SM.shipOut(O);SM.toast(O.customer+' 님 상자를 보냈어요. 곧 도착해요.');setTimeout(()=>{SM.views.pack()},900);ui()}
 
 /* ---------- 오른쪽 패널 ---------- */
 const STEPS=['상자 안 확인','완충재 넣기','내부 정리','덮개 닫기','테이프 붙이기','배송 라벨 붙이기','상자 내보내기'];

@@ -62,6 +62,8 @@ SM.kindName=function(k){return (SIM.KINDS[k]||{}).n||'기타'};
 SM.TX={capital:'자본금',sale:'주문 결제',refund:'환불',purchase:'상품 매입',pack:'포장재',ship:'배송비',expense:'기타 지출',ad:'홍보비'};
 SM.cash=function(){return SM.S.ledger.reduce(function(a,t){return a+t.amt},0)};
 SM.tx=function(type,amt,memo,ref){var t={id:SM.uid(),at:Date.now(),type:type,amt:Math.round(amt),memo:memo||'',ref:ref||''};SM.S.ledger.push(t);return t};
+/* 택배·포장은 돈이 없어도 진행하고 잔액이 마이너스가 됨 */
+SM.payNeg=function(type,amt,memo,ref){SM.tx(type,-amt,memo,ref);return true};
 SM.pay=function(type,amt,memo,ref){if(amt>SM.cash()){SM.toast('잔액이 부족해요. 지금 보유 현금 '+SM.won(SM.cash())+'.');return false}SM.tx(type,-amt,memo,ref);return true};
 
 /* ---------- 주문 구조: 주문 안에 스쿱 종류별 줄(line) ---------- */

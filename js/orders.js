@@ -84,9 +84,9 @@ SM.estHtml=function(E,count,etc){if(!E.rows.length)return '';var tot=E.cost*coun
 
 /* ---------- 자동 배송: 포장이 끝나면 바로 발송하고, 잠시 뒤 도착해 후기가 달림 ---------- */
 var ARRIVE=20000,realNow=function(){return performance.timeOrigin+performance.now()};
-SM.shipOut=function(o){if(o.ship)return true;var fee=S().cfg.ship;if(!SM.pay('ship',fee,o.customer+' 님 배송비',o.id))return false;o.ship={state:'shipping',at:Date.now(),fee:fee,due:realNow()+ARRIVE};SM.save();return true};
+SM.shipOut=function(o){if(o.ship)return true;var fee=S().cfg.ship;if(!SM.payNeg('ship',fee,o.customer+' 님 배송비',o.id))return false;o.ship={state:'shipping',at:Date.now(),fee:fee,due:realNow()+ARRIVE};SM.save();return true};
 setInterval(function(){var t=realNow(),ch=false;S().orders.forEach(function(o){if(o.status==='cancel')return;
-    if(!o.ship&&!o.refunded&&o.packing&&o.packing.done&&SM.cash()>=S().cfg.ship&&SM.shipOut(o))ch=true;
+    if(!o.ship&&!o.refunded&&o.packing&&o.packing.done&&SM.shipOut(o))ch=true;
     else if(o.ship&&o.ship.state==='shipping'&&!(o.ship.due>t)){o.ship.state='delivered';o.ship.deliveredAt=Date.now();SM.makeReview(o);SM.save();SM.toast(o.customer+' 님이 상품을 받고 후기를 남겼어요.');ch=true}});
   if(ch&&(SM.cur==='orders'||SM.cur==='dash'))SM.views[SM.cur]()},2000);
 })();
