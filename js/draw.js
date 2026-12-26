@@ -78,9 +78,9 @@ function units(o){return SM.units(o).map(function(u,n){u.n=n;return u})}
 function openTub(u){var el=$('#tray').children[u.n];el.classList.remove('empty');el.querySelector('.tub-beads').innerHTML='';el.querySelector('.cup-items').innerHTML='';el.querySelector('.cup-f').textContent='담는 중';el.classList.add('filling');return el}
 /* 접시에 쏟아진 구슬을 하나씩 확인 */
 async function reveal(u,p,bs,fast,first,last){var el=first?openTub(u):$('#tray').children[u.n];if(!el)return;
-  for(var s=0;s<p.seq.length;s++){var e=p.seq[s],b=bs&&bs[s];if(b)SM.SC3.label(b,fast?700:1500);SM.sfx&&SM.sfx(e.t==='bonus'?'bonus':'bead');
+  for(var s=0;s<p.seq.length;s++){var e=p.seq[s],b=bs&&bs[s];if(b)SM.SC3.label(b,fast?400:800);SM.sfx&&SM.sfx(e.t==='bonus'?'bonus':'bead');
     if(e.t==='bonus')pop('하나 더!');
-    addTo(el,u.r,e,true);await wait(fast?180:620)}
+    addTo(el,u.r,e,true);await wait(fast?110:340)}
   if(last)el.classList.remove('filling')}
 function pop(t){var bp=$('#bonusPop');bp.textContent=t;bp.hidden=false;bp.classList.remove('show');void bp.offsetWidth;bp.classList.add('show')}
 /* 직접 풀 때: 하나 더!가 나오면 스푼으로 한 번 더 풀 때까지 기다림 */
@@ -96,7 +96,11 @@ async function run(){
   var o=cur();if(!o||busy)return;var made=units(o).filter(function(u){return !u.r}).filter(function(u){return drawUnit(o,u)});
   if(!made.length){SM.toast(SM.noDraw(o));return}
   setBusy(true);running=o.id;sel=null;state();var fast=$('#fast').checked;$('#sc3d').scrollIntoView({block:'center',behavior:'smooth'});
-  for(var k=0;k<made.length;k++){for(var ps=parts(made[k].r),j=0;j<ps.length;j++){var bs=SM.SC3?await SM.SC3.scoop(ps[j],fast):null;await reveal(made[k],ps[j],bs,fast,!j,j===ps.length-1)}}
+  var PS=made.map(function(u){return parts(u.r)});
+  /* 1단계: 모든 스쿱의 기본 구슬 먼저 */
+  for(var k=0;k<made.length;k++){var bs0=SM.SC3?await SM.SC3.scoop(PS[k][0],fast):null;await reveal(made[k],PS[k][0],bs0,fast,true,PS[k].length===1)}
+  /* 2단계: 하나 더! 구슬은 마지막에 한꺼번에 */
+  for(var k=0;k<made.length;k++){for(var j=1;j<PS[k].length;j++){var bs=SM.SC3?await SM.SC3.scoop(PS[k][j],fast):null;await reveal(made[k],PS[k][j],bs,fast,false,j===PS[k].length-1)}}
   finish()}
 $('#drawBtn').onclick=function(){var o=cur();if(more)runMore();else if(o&&!busy&&SM.done(o)>=SM.total(o))SM.go('pack',{id:o.id});else run()};
 

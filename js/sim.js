@@ -75,7 +75,9 @@ WORKS.forEach(function(w){w.more=String(MORE[w.w]||'').split(',').filter(functio
 /* 손님이 고르는 캐릭터: 큰 작품일수록 자주, 그리고 날마다 몇몇 캐릭터가 화제가 됨 */
 var MAINW={'산리오':5,'치이카와':5,'포켓몬':4,'디즈니':3,'짱구':3,'리락쿠마':2.5,'카카오프렌즈':2.5,'스밋코구라시':2,'피너츠':2,'미피':2,'BT21':2,'닌텐도':2,'망그러진 곰':2,'농담곰':2};
 function buzz(){var d=new Date(),k=d.getFullYear()*400+d.getMonth()*31+d.getDate(),out={};for(var i=0;i<6;i++){k=(k*9301+49297)%233280;out[ALLCH[k%ALLCH.length]]=3.5}return out}
-function pickCh(not){var b=buzz(),tot=0,ws=ALLCH.map(function(c){var w=(not&&not.indexOf(c)>-1)?0:(MAINW[CH[c].work]||(EXW[CH[c].work]?.15:1))*(b[c]||1);tot+=w;return w}),r=rnd()*tot;for(var i=0;i<ws.length;i++){r-=ws[i];if(r<0)return ALLCH[i]}return ALLCH[0]}
+/* 제품이 적은 캐릭터는 좋아하는 사람도 적게 */
+var RARE={"고블린":.3,"오데":.3,"풍뎅이":.3,"아노코":.3,"갑옷씨":.3};
+function pickCh(not){var b=buzz(),tot=0,ws=ALLCH.map(function(c){var w=(not&&not.indexOf(c)>-1)?0:(MAINW[CH[c].work]||(EXW[CH[c].work]?.15:1))*(b[c]||1)*(RARE[c]||1);tot+=w;return w}),r=rnd()*tot;for(var i=0;i<ws.length;i++){r-=ws[i];if(r<0)return ALLCH[i]}return ALLCH[0]}
 function pickChs(n){var o=[];while(o.length<n)o.push(pickCh(o));return o}
 
 /* 굿즈 종류 → 구슬·크기·가격 */
