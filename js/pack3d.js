@@ -29,7 +29,8 @@ const edge=mesh(BOX(14,.06,.06),M('#A8DCCB'),false,false);edge.position.set(0,.0
 const B={x:0,z:-.6,w:3.4,d:2.6,h:1.25,t:.06};B.floor=.06;B.in={x0:B.x-B.w/2+B.t,x1:B.x+B.w/2-B.t,z0:B.z-B.d/2+B.t,z1:B.z+B.d/2-B.t};
 const B0={w:B.w,d:B.d,h:B.h,floor:B.floor,t:B.t,back:B.z-B.d/2};
 const mixC=(a,b,k)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),k).getHexString();
-const cvTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t};
+const cvTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());renderer.initTexture(t);return t};
+/* 아이폰은 캔버스 메모리가 적어서, 다 쓴 그림은 바로 비움 */const killTex=t=>{if(!t)return;t.dispose();const c=t.image;if(c&&c.getContext)c.width=c.height=0};
 const heart=(g,x,y,r)=>{g.beginPath();g.moveTo(x,y+r*.9);g.bezierCurveTo(x-r*1.5,y-r*.1,x-r*.8,y-r*1.1,x,y-r*.35);g.bezierCurveTo(x+r*.8,y-r*1.1,x+r*1.5,y-r*.1,x,y+r*.9);g.fill()};
 const dot=(g,x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 /* 뚜껑 포장지 무늬 5종: 물방울 · 깅엄 · 하트 · 데이지 · 사선 */
@@ -40,8 +41,8 @@ const WRAP=[(g,w,h,c)=>{g.fillStyle=c;for(let j=0;j<9;j++)for(let i=0;i<12;i++)d
  (g,w,h,c)=>{g.strokeStyle=c;g.lineWidth=20;for(let i=-h;i<w;i+=68){g.beginPath();g.moveTo(i,h);g.lineTo(i+h,0);g.stroke()}}];
 const lidTop=M('#fff',{roughness:.75}),lidSide=M('#fff',{roughness:.75}),washi=M('#fff',{roughness:.6});let wrapKey='';
 function wrapTex(c,h){const key='#'+c.getHexString(),k=key+h%5;if(k===wrapKey)return;wrapKey=k;const hsl=c.getHSL({}),light=hsl.l>.93,pat=light?'#F6C9D8':mixC(key,'#ffffff',.72),deep=light?'#F3A9C0':mixC(key,'#6b4a6e',.32);
-  [lidTop,washi].forEach(m=>m.map&&m.map.dispose());lidSide.color.set(light?'#FFF6F9':mixC(key,'#ffffff',.18));
-  lidTop.map=cvTex(1024,784,(g,w,h2)=>{g.fillStyle=key;g.fillRect(0,0,w,h2);WRAP[h%5](g,w,h2,pat)});lidTop.map.wrapT=THREE.RepeatWrapping;lidTop.map.repeat.y=-1;
+  [lidTop,washi].forEach(m=>killTex(m.map));lidSide.color.set(light?'#FFF6F9':mixC(key,'#ffffff',.18));
+  lidTop.map=cvTex(1024,784,(g,w,h2)=>{g.fillStyle=key;g.fillRect(0,0,w,h2);WRAP[h%5](g,w,h2,pat)});lidTop.map.wrapT=THREE.RepeatWrapping;lidTop.map.repeat.y=-1;lidTop.map.needsUpdate=true;
   washi.map=cvTex(1024,96,(g,w)=>{g.fillStyle='#FFFDF8';g.fillRect(0,0,w,96);g.fillStyle=deep;g.fillRect(0,5,w,5);g.fillRect(0,86,w,5);for(let i=0;i<16;i++)i%2?heart(g,i*64+32,48,16):dot(g,i*64+32,48,7)});lidTop.needsUpdate=washi.needsUpdate=true}
 const cardOut=M('#F7C6D9',{roughness:.8}),cardIn=M('#FBE3EC',{roughness:.9});
 const PASTEL=['#F7C6D9','#CDE4F7','#CFEBD8','#E2D6F5','#FBE5C4','#F8D3C9','#CBEFEA','#F6E7A8','#F3D1EC'];
@@ -61,15 +62,15 @@ let lidSkirt;const flaps=[];[['l',-B.w/2,0,.5,B.d*.86],['r',B.w/2,0,.5,B.d*.86],
   if(k==='b'){/* 닫았을 때만 보이는 뚜껑 옆면 */const sk=new THREE.Group(),H=.3;[[0,-d+.012,w,.024],[-w/2+.006,-d/2,.024,d],[w/2-.006,-d/2,.024,d]].forEach(([x2,z2,w2,d2])=>{const q=mesh(BOX(w2,H,d2),lidSide);q.position.set(x2,H/2,z2);sk.add(q)});piv.add(sk);lidSkirt=sk}
   f.userData.k='flap';f.userData.i=i;piv.add(f);piv.userData={k,open:1,v:1};shell.add(piv);flaps.push(piv)});
 /* 덮개 각도 단순화: v=1 열림(밖으로 누움), v=0 닫힘(안으로 덮음) */
-function flapAngle(p){const v=p.userData.v,k=p.userData.k,ang=v*.28+(1-v)*(-Math.PI);
+function flapAngle(p){const v=p.userData.v,k=p.userData.k,ky=B.h/B0.h,ang=v*(k==='b'?1.42:.28)+(1-v)*(-Math.PI);p.scale.y=1+(1/ky-1)*(1-v);
   if(k==='l')p.rotation.z=ang;else if(k==='r')p.rotation.z=-ang;else if(k==='f')p.rotation.x=ang;else p.rotation.x=-ang;
-  if(k==='b')lidSkirt.visible=v<.45;p.position.y=B0.h+(1-v)*(k==='b'?.07:k==='f'?.035:0)}
+  if(k==='b')lidSkirt.visible=v<.45;p.position.y=B0.h+(1-v)*(k==='b'?.07:k==='f'?.035:0)/ky}
 flaps.forEach(flapAngle);
 /* 상자 크기: 담을 상품들의 부피·크기·개수를 실제로 쌓아 보고 다 들어가는 가장 작은 상자. 뒷면 위치는 그대로 두고 옆과 앞으로 커짐 */
 const BOXES=[];for(let w=3;w<=6.61;w+=.3)BOXES.push([w,w*.74]);
 let SZ=null;
 function setSize(s){SZ=s;const kx=s[0]/B0.w,ky=s[2]/B0.h,kz=s[1]/B0.d;shell.scale.set(kx,ky,kz);B.w=s[0];B.h=s[2];B.d=s[1];B.floor=B0.floor*ky;B.z=B0.back+B.d/2;const tx=B0.t*kx,tz=B0.t*kz;
-  B.in={x0:B.x-B.w/2+tx,x1:B.x+B.w/2-tx,z0:B.z-B.d/2+tz,z1:B.z+B.d/2-tz};box.position.set(B.x,0,B.z);mat.scale.set((B.w+1.8)/5.2,1,(B.d+1.4)/4);mat.position.z=B.z;buildRibbon()}
+  B.in={x0:B.x-B.w/2+tx,x1:B.x+B.w/2-tx,z0:B.z-B.d/2+tz,z1:B.z+B.d/2-tz};box.position.set(B.x,0,B.z);mat.scale.set((B.w+1.8)/5.2,1,(B.d+1.4)/4);mat.position.z=B.z;flaps.forEach(flapAngle);buildRibbon();/* 상자가 높으면 서랍장도 올려서 맨 아랫줄이 안 가리게 */cab.position.y=Math.max(0,B.h-1.4)*.95}
 /* 큰 것부터 구석에 차곡차곡: 다 들어가면 자리 목록, 아니면 null */
 function trial(L,[w,d,h],flat){const G=.05,tx=B0.t*w/B0.w,tz=B0.t*d/B0.d,fl=B0.floor*h/B0.h,x0=-w/2+tx,x1=w/2-tx,z0=B0.back+tz,z1=B0.back+d-tz,out=[];
   for(const f of L){let b=null;for(let z=z0+f.d/2;z<=z1-f.d/2+.001;z+=.12)for(let x=x0+f.w/2;x<=x1-f.w/2+.001;x+=.12){let y=fl;for(const q of out)if(Math.abs(q.x-x)<(q.f.w+f.w)/2+G-.02&&Math.abs(q.z-z)<(q.f.d+f.d)/2+G-.02)y=Math.max(y,q.y+q.f.h);
@@ -117,8 +118,8 @@ function buildRibbon(){ribbon.children.forEach(o=>o.geometry.dispose());ribbon.c
     const T1=[];for(let i=0;i<=12;i++){const t=i/12;T1.push([t*.72,.035+.035*Math.sin(t*6),.1+.1*t])}const g=strip(T1);/* 꼬리 끝 제비꼬리 */const p=g.attributes.position,n=p.count;p.setX(n-2,p.getX(n-2)+.05);p.setX(n-1,p.getX(n-1)-.05);add(g,rD,x0,0,z0,-Math.PI/2+s*.42)});
   const k=add(new THREE.SphereGeometry(.12,20,14),rM,x0,.09,z0);k.scale.set(.95,.75,1.1)}
 function showDeco(){const pk=O&&P(O),d=pk&&pk.deco,top=B.h+.11+.035;decoCard.visible=seal.visible=ribbon.visible=false;if(!d)return;
-  if(d.card!=null&&(pk.flaps||0)<4){const ck=d.card+'|'+O.id;if(decoCard.userData.ck!==ck){decoCard.userData.ck=ck;decoCard.material=M('#ffffff',{map:noteTex(CARDS[d.card],O.customer)})}decoCard.position.set(-.3,B.h-.18,.15);decoCard.rotation.y=.12;decoCard.visible=true}
-  if((pk.flaps||0)>=4){if(d.ribbon){rM.color.set(RIBBONS[d.ribbon]);rD.color.set(mixC(RIBBONS[d.ribbon],'#7a4a6a',.06));rD.emissive.copy(rD.color);rD.emissiveIntensity=.22;ribbon.position.set(0,top-.022,0);ribbon.visible=true}if(d.seal!=null){if(seal.userData.c!==d.seal){seal.userData.c=d.seal;seal.material.map&&seal.material.map.dispose();seal.material.map=sealTex(mixC(SEALS[d.seal],'#c05a86',.12));seal.material.needsUpdate=true}seal.position.set(-B.w/2+.47,top-.015,B.d/2-.62);seal.rotation.y=.16;seal.visible=true}}}
+  if(d.card!=null&&(pk.flaps||0)<4){const ck=d.card+'|'+O.id;if(decoCard.userData.ck!==ck){decoCard.userData.ck=ck;killTex(decoCard.material.map);decoCard.material=M('#ffffff',{map:noteTex(CARDS[d.card],O.customer)})}decoCard.position.set(-.3,B.h-.18,.15);decoCard.rotation.y=.12;decoCard.visible=true}
+  if((pk.flaps||0)>=4){if(d.ribbon){rM.color.set(RIBBONS[d.ribbon]);rD.color.set(mixC(RIBBONS[d.ribbon],'#7a4a6a',.06));rD.emissive.copy(rD.color);rD.emissiveIntensity=.22;ribbon.position.set(0,top-.022,0);ribbon.visible=true}if(d.seal!=null){if(seal.userData.c!==d.seal){seal.userData.c=d.seal;killTex(seal.material.map);seal.material.map=sealTex(mixC(SEALS[d.seal],'#c05a86',.12));seal.material.needsUpdate=true}seal.position.set(-B.w/2+.47,top-.015,B.d/2-.62);seal.rotation.y=.16;seal.visible=true}}}
 function labelTex(o){let n=0;for(const ch of String(o&&o.id||''))n=(n*33+ch.charCodeAt(0))>>>0;const no=String(n%1e8+1e8).slice(1),F=(w,p)=>w+' '+p+'px Pretendard, -apple-system, sans-serif';
  return cvTex(960,630,(g,w,h)=>{const fit=(t,x,y,wt,p,mx)=>{g.font=F(wt,p);const k=g.measureText(t).width;if(k>mx)g.font=F(wt,p*mx/k);g.fillText(t,x,y)};
   g.beginPath();g.roundRect(4,4,w-8,h-8,44);g.clip();g.fillStyle='#FFFEFB';g.fillRect(0,0,w,h);g.fillStyle='#A8DCCB';g.fillRect(0,0,w,122);g.fillStyle='#fff';for(let i=0;i<=16;i++)dot(g,i*60,124,17);g.fillStyle='#FFFEFB';g.fillRect(0,124,w,20);
@@ -138,20 +139,23 @@ const fillGeo=new THREE.IcosahedronGeometry(.09,0),fillMats=[M('#ffffff'),M('#F1
 const cab=new THREE.Group();scene.add(cab);let drawers=[];
 const CAB={z:-4.15,d:1.5,h:.75};
 /* 서랍 이름표: 앞판 비율에 맞춰 크게, 담을 서랍은 노랗게 */
-function frontTex(g,w,h){const cv=document.createElement('canvas'),K=400;cv.width=Math.round(w*K);cv.height=Math.round(h*K);const c=cv.getContext('2d'),X=cv.width,Y=cv.height,need=!g.decoy&&g.left>0,F=n=>'800 '+n+'px Pretendard, -apple-system, sans-serif';
+const FT={};let ftSize='';/* 이름표 그림은 한 번 그려 두고 다시 씀 */
+function clearFronts(){Object.keys(FT).forEach(k=>{killTex(FT[k]);delete FT[k]})}
+function frontTex(g,w,h){const sz=w.toFixed(3)+'x'+h.toFixed(3);if(sz!==ftSize||Object.keys(FT).length>150){clearFronts();ftSize=sz}const k=[g.name,g.color,!g.decoy&&g.left>0].join('|');return FT[k]||(FT[k]=drawFront(g,w,h))}
+function drawFront(g,w,h){const cv=document.createElement('canvas'),K=400;cv.width=Math.round(w*K);cv.height=Math.round(h*K);const c=cv.getContext('2d'),X=cv.width,Y=cv.height,need=!g.decoy&&g.left>0,F=n=>'800 '+n+'px Pretendard, -apple-system, sans-serif';
   c.fillStyle=need?'#FFE680':'#FFFFFF';c.fillRect(0,0,X,Y);c.fillStyle=g.color;c.fillRect(0,0,X,Y*.13);c.textAlign='center';c.textBaseline='middle';
   const nm=g.name,cuts=[[nm]];if(nm.length>2){const sp=[...nm].map((x,i)=>x===' '||x==='/'?i:-1).filter(i=>i>0);if(sp.length)sp.forEach(i=>cuts.push([nm.slice(0,nm[i]==='/'?i+1:i),nm.slice(i+1)]));else if(nm.length>3)cuts.push([nm.slice(0,Math.ceil(nm.length/2)),nm.slice(Math.ceil(nm.length/2))])}
   const top=Y*.15,bot=Y*.74,H=bot-top;let best=null;c.font=F(100);cuts.forEach(l=>{const f=Math.min(X*.92/Math.max(...l.map(t=>c.measureText(t).width))*100,H/l.length/1.08,Y*.34);if(!best||f>best.f*1.05)best={f,l}});
   c.fillStyle='#1F2126';c.font=F(best.f);best.l.forEach((t,i)=>c.fillText(t,X/2,top+H/2+(i-(best.l.length-1)/2)*best.f*1.08));
-  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());renderer.initTexture(t);return t}
 /* 폰에서는 줄을 늘려 모든 서랍이 한 화면에 들어오게 */
 /* 라벨이 놓이는 곳: 폰은 상자 앞, 넓은 화면은 상자 옆 */const labelX=()=>isSmall()?B.x+.5:B.x+B.w/2+1.3,labelZ=()=>isSmall()?B.z+B.d/2+.66:B.z+.4;const isSmall=()=>wrap.clientWidth>0&&wrap.clientWidth<600;let cabSmall=false,cabBox=null;
 /* 폰: 서랍장 윗줄과 상자가 함께 보이는 가장 가까운 시점 */
-function fitSmall(){const F=CAB.z+CAB.d/2,pts=([[-cabBox.w,cabBox.top,F],[cabBox.w,cabBox.top,F],[-B.w/2-.2,0,B.z+B.d/2+1.15],[B.w/2+.2,0,B.z+B.d/2+1.15]]).map(a=>new THREE.Vector3(...a)),v=new THREE.Vector3();let best=null;orbit.tx=0;
+function fitSmall(){const F=CAB.z+CAB.d/2,pts=([[-cabBox.w,cabBox.top+cab.position.y,F],[cabBox.w,cabBox.top+cab.position.y,F],[-B.w/2-.2,0,B.z+B.d/2+1.15],[B.w/2+.2,0,B.z+B.d/2+1.15]]).map(a=>new THREE.Vector3(...a)),v=new THREE.Vector3();let best=null;orbit.tx=0;
   for(let ty=-1;ty<=4.5;ty+=.25)for(let r=6;r<=20;r+=.25){if(best&&r>=best.r)break;orbit.ty=ty;orbit.r=r;placeCam();if(pts.every(p=>{v.copy(p).project(cam);return Math.abs(v.x)<.985&&Math.abs(v.y)<.97})){best={ty,r};break}}
   if(best)Object.assign(orbit,best);else Object.assign(orbit,{ty:1.5,r:14.5})}
-function buildCabinet(groups){cab.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.map&&m.map.dispose())});cabSmall=isSmall();cab.clear();drawers=[];const n=Math.max(1,groups.length),rows=cabSmall?Math.ceil(n/9):n<=6?1:n<=14?2:n<=27?3:n<=44?4:5,cols=Math.ceil(n/rows),W=Math.min(cabSmall?7.6:10,cols*1.02),dw=W/cols,H=CAB.h*rows,Y0=cabSmall?1:1.75;cabBox={w:W/2+.1,top:Y0+H};
-  const top=mesh(BOX(W+.2,.06,CAB.d+.1),M('#F5F2EC')),back=mesh(BOX(W+.2,H,.06),M('#EDE8E0'));top.position.set(0,Y0+H,CAB.z);back.position.set(0,Y0+H/2,CAB.z-CAB.d/2);const bot=mesh(BOX(W+.2,.08,CAB.d+.1),M('#EDE8E0'));bot.position.set(0,Y0-.04,CAB.z);cab.add(top,back,bot);[-1,1].forEach(sx=>[-1,1].forEach(sz=>{const lg=mesh(BOX(.1,Y0,.1),M('#D9D2C6'));lg.position.set(sx*(W/2+.02),Y0/2,CAB.z+sz*(CAB.d/2-.05));cab.add(lg)}));
+function buildCabinet(groups){cab.traverse(o=>{if(o.isMesh&&!o.userData.item)o.geometry.dispose()});cabSmall=isSmall();cab.clear();drawers=[];const n=Math.max(1,groups.length),rows=cabSmall?Math.ceil(n/9):n<=6?1:n<=14?2:n<=27?3:n<=44?4:5,cols=Math.ceil(n/rows),W=Math.min(cabSmall?7.6:10,cols*1.02),dw=W/cols,H=CAB.h*rows,Y0=cabSmall?1:1.75;cabBox={w:W/2+.1,top:Y0+H};
+  const top=mesh(BOX(W+.2,.06,CAB.d+.1),M('#F5F2EC')),back=mesh(BOX(W+.2,H,.06),M('#EDE8E0'));top.position.set(0,Y0+H,CAB.z);back.position.set(0,Y0+H/2,CAB.z-CAB.d/2);const bot=mesh(BOX(W+.2,.08,CAB.d+.1),M('#EDE8E0'));bot.position.set(0,Y0-.04,CAB.z);cab.add(top,back,bot);[-1,1].forEach(sx=>[-1,1].forEach(sz=>{const lg=mesh(BOX(.1,Y0+1,.1),M('#D9D2C6'));lg.position.set(sx*(W/2+.02),Y0/2-.5,CAB.z+sz*(CAB.d/2-.05));cab.add(lg)}));
   [-1,1].forEach(s=>{const sd=mesh(BOX(.06,H,CAB.d),M('#EDE8E0'));sd.position.set(s*(W/2+.07),Y0+H/2,CAB.z);cab.add(sd)});
   groups.forEach((g,i)=>{const d=new THREE.Group(),col=i%cols,row=Math.floor(i/cols),x=-W/2+dw*(col+.5);d.position.set(x,Y0+row*CAB.h,CAB.z);d.userData.col=col;
     const trayM=M('#EFEBE4'),wood=M('#FBFAF7');const fl=mesh(BOX(dw-.1,.05,CAB.d-.1),trayM);fl.position.y=.08;d.add(fl);
@@ -195,7 +199,7 @@ function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();units=[];la
   for(let i=0;i<pk.fill*18;i++)addFill(true);
   flaps.forEach((f,i)=>{f.userData.v=i<(pk.flaps||0)?0:1;flapAngle(f)});
   if(pk.tape){tape.visible=true;tape.scale.x=B.w+.12;tape.position.set(0,B.h+.105,tapeZ())}
-  if(label.material.map)label.material.map.dispose();label.material=labelMat(O);if(pk.label){label.visible=true;label.position.set(B.x+LX(),B.h+.12,B.z+LZ())}
+  killTex(label.material.map);label.material=labelMat(O);if(pk.label){label.visible=true;label.position.set(B.x+LX(),B.h+.12,B.z+LZ())}
   if(pk.tape&&!pk.label){label.visible=true;label.position.set(labelX(),.035,labelZ())}
   ui();need()}
 function remaining(){const n=SM.packNeed(O),c={};P(O).placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});return {n,c}}
@@ -344,6 +348,7 @@ $('#packSteps').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s||!
 /* ---------- 그리기: 바뀐 게 있을 때만 ---------- */
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?50:38;cam.updateProjectionMatrix();const fit=14.5*Math.max(1,1.15/cam.aspect)*(w<600?.56:1);if(O&&drawers.length&&cabSmall!==isSmall())refreshDrawers();if(!orbit.user){if(cabSmall&&cabBox)fitSmall();else{orbit.r=Math.min(24,fit);orbit.ty=1.5;orbit.tx=0}}placeCam()}
 new ResizeObserver(resize).observe(wrap);
+/* 글꼴이 늦게 오면 이름표를 새 글꼴로 다시 */let fT=0;document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{clearTimeout(fT);fT=setTimeout(()=>{if(!O||SM.cur!=='pack')return clearFronts();cab.clear();clearFronts();refreshDrawers()},300)});
 function loop(t){requestAnimationFrame(loop);if(anims.length){anims=anims.filter(f=>!f(t));dirty=true}if(dirty&&wrap.offsetParent){renderer.render(scene,cam);dirty=false}}
 placeCam();requestAnimationFrame(loop);
 if(SM.cur==='pack')SM.views.pack();
