@@ -403,6 +403,22 @@ SM.INBOX=[
   it('in-sanrio-hairband-kitty-ear','헬로키티 리본 귀 머리띠','hairband',469,'헬로키티','img/new/in-sanrio-hairband-kitty-ear.jpg','산리오',5),
   it('in-sanrio-etc-airpods-kitty-red','헬로키티 레드 투명 에어팟 케이스','etc',629,'헬로키티','img/new/in-sanrio-etc-airpods-kitty-red.jpg','산리오',5),
   it('in-sanrio-box-brush-kitty','헬로키티 얼굴 화장붓 수납함','box',554,'헬로키티','img/new/in-sanrio-box-brush-kitty.jpg','산리오',5),
+  it('in-sanrio-shoes-mymelody-slipper','마이멜로디 EVA 슬리퍼','shoes',1306,'마이멜로디','img/new/in-sanrio-shoes-mymelody-slipper.jpg','산리오',5),
+  it('in-sanrio-etc-necklace-mymelody-blossom','마이멜로디 벚꽃 목걸이','etc',2330,'마이멜로디','img/new/in-sanrio-etc-necklace-mymelody-blossom.jpg','산리오',5),
+  it('in-sanrio-daily-comb-mymelody','마이멜로디 쿠션 빗','daily',424,'마이멜로디','img/new/in-sanrio-daily-comb-mymelody.jpg','산리오',5),
+  it('in-sanrio-cup-saucer-mymelody','마이멜로디 컵앤소서','cup',3843,'마이멜로디','img/new/in-sanrio-cup-saucer-mymelody.jpg','산리오',5),
+  it('in-sanrio-phonecase-mymelody-starry','마이멜로디 스타 핸드폰 케이스','phonecase',503,'마이멜로디','img/new/in-sanrio-phonecase-mymelody-starry.jpg','산리오',5),
+  it('in-sanrio-hairband-mymelody-lace','마이멜로디 레이스 머리띠 (핑크)','hairband',930,'마이멜로디','img/new/in-sanrio-hairband-mymelody-lace.jpg','산리오',5),
+  it('in-sanrio-hairband-kitty-lace','헬로키티 레이스 머리띠 (화이트)','hairband',930,'헬로키티','img/new/in-sanrio-hairband-kitty-lace.jpg','산리오',5),
+  it('in-sanrio-hairband-kuromi-lace','쿠로미 레이스 머리띠 (블랙)','hairband',930,'쿠로미','img/new/in-sanrio-hairband-kuromi-lace.jpg','산리오',5),
+  it('in-sanrio-box-desk-mymelody','마이멜로디 2단 데스크 수납함','box',938,'마이멜로디','img/new/in-sanrio-box-desk-mymelody.jpg','산리오',5),
+  it('in-sanrio-etc-airpods-mymelody-jelly','마이멜로디 젤리 에어팟 케이스','etc',829,'마이멜로디','img/new/in-sanrio-etc-airpods-mymelody-jelly.jpg','산리오',5),
+  it('in-sanrio-bigplush-mymelody','마이멜로디 대형 하트 인형','bigplush',1988,'마이멜로디','img/new/in-sanrio-bigplush-mymelody.jpg','산리오',5),
+  it('in-sanrio-hairband-mymelody-biano','마이멜로디 비아노 털 머리띠','hairband',869,'마이멜로디','img/new/in-sanrio-hairband-mymelody-biano.jpg','산리오',5),
+  it('in-sanrio-pouch-mymelody-storage','마이멜로디 얼굴 수납 파우치','pouch',1468,'마이멜로디','img/new/in-sanrio-pouch-mymelody-storage.jpg','산리오',5),
+  it('in-sanrio-pencilcase-mymelody-plush','마이멜로디 털 필통','pencilcase',1051,'마이멜로디','img/new/in-sanrio-pencilcase-mymelody-plush.jpg','산리오',5),
+  it('in-sanrio-memo-mymelody-sticky','마이멜로디 메모지 세트','memo',295,'마이멜로디','img/new/in-sanrio-memo-mymelody-sticky.jpg','산리오',5),
+  it('in-sanrio-clip-mymelody-shark','마이멜로디 샤크 집게','clip',831,'마이멜로디','img/new/in-sanrio-clip-mymelody-shark.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
