@@ -25,7 +25,6 @@ SM.sfx=function(k){if(!UI.sound)return;try{
   else if(k==='coin'){tone(1320,0,.08,'square',.12);tone(1760,.07,.18,'square',.12)}
   else if(k==='done'){[523,659,784].forEach(function(f,i){tone(f,i*.09,.3,'sine',.25)})}
   else if(k==='ach'){[784,988,1175,1568].forEach(function(f,i){tone(f,i*.08,.25,'triangle',.2)})}}catch(e){}};
-if(SM.M&&SM.M.out){var _out=SM.M.out;SM.M.out=function(){SM.sfx('roll');var p=_out.apply(SM.M,arguments);if(p&&p.then)p.then(function(){SM.sfx('pop')});return p}}
 $('#setBtn').onclick=function(){var p=$('#setPanel');p.hidden=!p.hidden;if(!p.hidden){var f=p.querySelector('form');f.theme.value=UI.theme;f.speed.value=UI.speed;f.sound.checked=UI.sound;f.vol.value=UI.vol;f.backup.value=UI.backup}};
 $('#setPanel form').addEventListener('input',function(e){var f=e.currentTarget;UI.theme=f.theme.value;UI.speed=f.speed.value;UI.sound=f.sound.checked;UI.vol=+f.vol.value;UI.backup=Math.max(1,+f.backup.value||3);saveUI();if(e.target.name==='vol'||e.target.name==='sound')SM.sfx('pop')});
 $('#setPanel form').onsubmit=function(e){e.preventDefault();$('#setPanel').hidden=true};

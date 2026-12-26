@@ -29,7 +29,8 @@ const B={x:0,z:-.6,w:3.4,d:2.6,h:1.25,t:.06};B.floor=.06;B.in={x0:B.x-B.w/2+B.t,
 function cardTex(c1,c2){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle=c1;g.fillRect(0,0,256,256);g.globalAlpha=.08;for(let i=0;i<256;i+=6){g.fillStyle=i%12?c2:'#fff';g.fillRect(0,i,256,2)}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
 const cardOut=M('#F7C6D9',{map:cardTex('#ffffff','#9a8f96'),roughness:.85}),cardIn=M('#FBE3EC',{map:cardTex('#ffffff','#b5aab0'),roughness:.9});
 const PASTEL=['#F7C6D9','#CDE4F7','#CFEBD8','#E2D6F5','#FBE5C4','#F8D3C9','#CBEFEA','#F6E7A8','#F3D1EC'];
-function boxColor(id){let h=0;for(const ch of String(id||''))h=(h*31+ch.charCodeAt(0))>>>0;const c=new THREE.Color(PASTEL[h%PASTEL.length]);cardOut.color.copy(c);cardIn.color.copy(c.clone().lerp(new THREE.Color('#ffffff'),.4));paperM.color.copy(c.clone().lerp(new THREE.Color('#ffffff'),.6));need&&need()}
+const FAV={pink:'#F7C6D9',blue:'#BFDDF8',yellow:'#F8E58C',purple:'#D5C3F4',green:'#BFEBD3',orange:'#F9CDA8',red:'#F2A7A7',white:'#FBFBFB',black:'#8E8F9A',brown:'#D9BFA8'};
+function boxColor(o){const id=o&&o.id;let h=0;for(const ch of String(id||''))h=(h*31+ch.charCodeAt(0))>>>0;const c=new THREE.Color(FAV[SM.favColor(o)]||PASTEL[h%PASTEL.length]);/* 좋아하는 색을 말한 손님은 그 색 상자 */cardOut.color.copy(c);cardIn.color.copy(c.clone().lerp(new THREE.Color('#ffffff'),.4));paperM.color.copy(c.clone().lerp(new THREE.Color('#ffffff'),.6));need&&need()}
 const box=new THREE.Group();box.position.set(B.x,0,B.z);scene.add(box);
 const bfloor=mesh(BOX(B.w,B.floor,B.d),cardIn);bfloor.position.y=B.floor/2;box.add(bfloor);
 /* 바닥에 까는 포장지 (상자 색에 맞춰 바뀜) */const paperTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=3;for(let i=-256;i<512;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i+256,256);g.stroke();g.beginPath();g.moveTo(i,256);g.lineTo(i+256,0);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2.4);t.colorSpace=THREE.SRGBColorSpace;return t})();
@@ -124,7 +125,7 @@ SM.views.pack=function(){
   const p=os.find(o=>o.id===want)||os[0];if(p)sel.value=p.id;load();resize()};
 $('#packOrder').onchange=load;
 
-function load(){O=cur();boxColor(O&&O.id);itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;box.position.x=B.x;
+function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;box.position.x=B.x;
   if(!O){buildCabinet([]);ui();need();return}
   const pk=P(O),n=SM.packNeed(O),c={};pk.placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});
   const groups={},ws={};Object.values(n).forEach(x=>{const p=SM.prod(x.pid)||x,k=p.kind||'x',b=SM.bead(p.bead||x.bead)||{color:'#ccc'};ws[SM.workOf(p)]=1;(groups[k]=groups[k]||{name:SM.kindName(k),color:b.color,list:[],left:0}).list.push(x);groups[k].left+=Math.max(0,x.n-(c[x.pid]||0))});
@@ -235,7 +236,7 @@ function ui(){drawChips();if(!O){$('#packProg').innerHTML='';$('#packCheck').inn
   const pk=P(O),n=SM.packNeed(O),c={},t={};pk.placed.forEach(u=>{if(u.where==='box')c[u.pid]=(c[u.pid]||0)+1;else t[u.pid]=(t[u.pid]||0)+1});const u=SM.packUnits(O),ok=all();
   $('#packProg').innerHTML='<span>'+esc(O.customer)+' 님</span><div class="bar"><i style="width:'+Math.round(u.got/(u.need||1)*100)+'%"></i></div><b>'+u.got+' / '+u.need+'묶음</b>';
   const miss=Object.values(n).filter(x=>(c[x.pid]||0)<x.n),extra=Object.keys(c).filter(k=>!n[k]||c[k]>n[k].n);
-  $('#packCheck').innerHTML='<h3>주문 검수</h3><p class="mut sm">'+esc(SM.lineName(O))+'</p><p class="match">캐릭터 맞추기 <b>'+esc(SM.matchText?SM.matchText(O):'')+'</b></p><ul class="chk-list">'+Object.values(n).map(x=>{const g=Math.min(x.n,c[x.pid]||0),b=SM.bead(x.bead)||{color:'#ccc'};return '<li class="'+(g>=x.n?'ok':'')+'"><i class="dot" style="background:'+b.color+'"></i><span>'+esc((SM.prod(x.pid)?SM.workOf(SM.prod(x.pid))+' ':'')+x.name)+' <small>×'+x.q+'</small>'+(t[x.pid]?' <small>(작업대 '+t[x.pid]+')</small>':'')+'</span><b>'+g+'/'+x.n+'</b></li>'}).join('')+'</ul>'+
+  $('#packCheck').innerHTML='<h3>주문 검수</h3><p class="mut sm">'+esc(SM.lineName(O))+'</p>'+(SM.favColor(O)?'<p class="mut sm">좋아하는 색: <b>'+SIM.COLN[SM.favColor(O)]+'</b> · 상자도 이 색이에요</p>':'')+'<ul class="chk-list">'+Object.values(n).map(x=>{const g=Math.min(x.n,c[x.pid]||0),b=SM.bead(x.bead)||{color:'#ccc'};return '<li class="'+(g>=x.n?'ok':'')+'"><i class="dot" style="background:'+b.color+'"></i><span>'+esc((SM.prod(x.pid)?SM.workOf(SM.prod(x.pid))+' ':'')+x.name)+' <small>×'+x.q+'</small>'+(t[x.pid]?' <small>(작업대 '+t[x.pid]+')</small>':'')+'</span><b>'+g+'/'+x.n+'</b></li>'}).join('')+'</ul>'+
     (miss.length?'<p class="miss"><b>빠진 상품</b>'+miss.map(x=>esc(x.name)+' '+(x.n-(c[x.pid]||0))+'묶음').join(', ')+'</p>':'<p class="okmsg">주문 상품을 모두 담았어요.</p>')+(extra.length?'<p class="miss extra"><b>추가 상품</b>'+extra.map(k=>esc((SM.prod(k)||{}).name||'')).join(', ')+'</p>':'')+
     '<p class="hint">같은 상품은 수량만큼 한 묶음으로 담겨요. 상자에 넣고 빼는 건 포장 기록이에요. 재고는 추첨 때 한 번만 빠져요.</p>';
   const s=pk.done?7:pk.step;

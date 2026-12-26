@@ -81,7 +81,7 @@ var v=$('#v-draw'),top=document.createElement('div');top.className='draw-top';v.
 var SH=['star','round','flower','heart','drop'];
 function render(){var o=SM.order($('#drawOrder').value),kinds=SM.drawerKinds();
   var by={};kinds.forEach(function(k){var b=K[k].bead;(by[b]=by[b]||[]).push(K[k].n)});
-  var note=o?'<div class="note-card"><div class="nc-h"><span>#'+esc(String(o.id).slice(-5).toUpperCase())+'</span><span>'+esc(o.customer)+'</span></div><p class="nc-l">'+o.lines.map(function(l){return esc(l.name)+' '+l.count+'개'}).join(' + ')+'</p><p class="nc-f">♡ '+esc(SM.matchText(o))+'</p></div>':'';
+  var note=o?'<div class="note-card"><div class="nc-h"><span>#'+esc(String(o.id).slice(-5).toUpperCase())+'</span><span>'+esc(o.customer)+'</span></div><p class="nc-l">'+o.lines.map(function(l){return esc(l.name)+' '+l.count+'개'}).join(' + ')+'</p><p class="nc-f">♡ '+esc(SM.matchText(o))+'</p>'+(SM.favColor(o)?'<p class="nc-l">좋아하는 색: '+SIM.COLN[SM.favColor(o)]+'</p>':'')+'</div>':'';
   top.innerHTML=note+'<details class="bead-board"'+(matchMedia('(max-width:760px)').matches?'':' open')+'><summary>구슬 안내판 · 구슬 하나 = 카테고리 하나</summary><ul>'+S().beads.filter(function(b){return !b.legacy}).map(function(b,i){return '<li><i class="bb-b sh-'+(b.shape||SH[i%SH.length])+'" style="--c:'+b.color+'"></i><div><b>'+esc(b.name)+'</b><small>'+esc(b.kind?SIM.KINDS[b.kind]&&SIM.KINDS[b.kind].g||'':(by[b.id]||[]).join(' · '))+'</small></div></li>'}).join('')+'</ul></details>'}
 var _d=SM.views.draw;SM.views.draw=function(){_d.apply(this,arguments);render()};
 $('#drawOrder').addEventListener('change',render);
@@ -132,7 +132,7 @@ var inner=SM.drawScoop;SM.drawScoop=function(l){var r=inner.apply(this,arguments
   r.seq=r.seq.filter(function(e){return e.t!=='bead'||map[e.i]!=null}).map(function(e){return e.t==='bead'?{t:'bead',i:map[e.i]}:e});
   var tmp=Object.assign({},l,{bMin:bad.length,bMax:bad.length,bonus:{on:false},cand:l.cand.filter(function(id){var p=SM.prod(id);return p&&av.indexOf(p.kind)<0})}),r2=tmp.cand.length?inner(tmp):null;
   var likes=(o.prefs.likes||[]),j=0;
-  (r2&&r2.items||[]).forEach(function(x){x.redraw=1;if(!x.char||likes.indexOf(x.char)<0)x.char=likes.length?likes[j++%likes.length]:x.char;keep.push(x);r.seq.push({t:'bead',i:keep.length-1})});
+  (r2&&r2.items||[]).forEach(function(x){x.redraw=1;if(!(SM.prod(x.pid)||{}).char&&(!x.char||likes.indexOf(x.char)<0))x.char=likes.length?likes[j++%likes.length]:x.char;keep.push(x);r.seq.push({t:'bead',i:keep.length-1})});
   r.items=keep;r.redone=bad.map(function(x){return SM.kindName(x.kind)});r.base=keep.filter(function(x){return !x.bonus}).length;
   if((r2&&r2.items||[]).length<bad.length)r.soldOut=true;SM.toast(r.redone.filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+'은(는) 손님이 빼 달라고 해서 '+bad.length+'번 다시 뽑았어요.');return keep.length?r:null};
 })();
@@ -145,3 +145,21 @@ f.stock.value=0;
 /* 처음 시작: 가진 돈 100만 원 (한 번만) */
 var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Date.now(),type:'capital',amt:1000000,memo:'초기 자본금'}];S.cfg.cash1m=1;SM.save()}
 })();
+
+/* 상품명을 읽고 카테고리 자동 선택 (예: '시사 미니 파우치' → 파우치). 뒤에 나오는 말, 같으면 긴 말이 우선 */
+(function(){var f=window.SM.$('#regForm'),K=SIM.KINDS,norm=function(s){return s.replace(/[\s·]/g,'')};
+var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',폰케이스:'phonecase',케이스:'phonecase',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리띠:'헤어밴드',토트:'미니 토트백',슬리퍼:'실내화·슬리퍼',실내화:'실내화·슬리퍼',수납함:'미니 수납함',숟가락:'spoon',젓가락:'spoon',접시:'plate',무드램프:'lamp'};
+function find(name){var t=norm(name),best=null,keys=[].map.call(f.kind.options,function(o){return o.value});
+  function byName(n){return keys.filter(function(k){return K[k]&&K[k].n===n})[0]}
+  function test(word,k){if(!k||keys.indexOf(k)<0)return;var w=norm(word),i=t.lastIndexOf(w);if(!w||i<0)return;var end=i+w.length;if(!best||end>best.end||(end===best.end&&w.length>best.len))best={k:k,end:end,len:w.length}}
+  Object.keys(ALIAS).forEach(function(a){var v=ALIAS[a];test(a,keys.indexOf(v)>-1?v:byName(v))});
+  keys.forEach(function(k){if(K[k])test(K[k].n,k)});
+  return best&&best.k}
+/* 이름에 캐릭터가 있으면 그 캐릭터 상품으로 저장 (다른 캐릭터로 바뀌어 나오지 않게), 작품 칸이 비었으면 채움 */
+function charIn(name){var t=norm(name),w=f.work.value.trim();return Object.keys(SIM.CH).filter(function(c){return t.indexOf(norm(c))>-1&&(!w||f.dataset.autoWork===w||SIM.CH[c].work===w)}).sort(function(a,b){return b.length-a.length})[0]||''}
+f.name.addEventListener('input',function(){var k=find(f.name.value);if(k)f.kind.value=k;var c=charIn(f.name.value);if(c&&(!f.work.value.trim()||f.dataset.autoWork===f.work.value.trim())){f.work.value=SIM.CH[c].work;f.dataset.autoWork=f.work.value}});
+f.addEventListener('submit',function(){f.char.value=charIn(f.name.value)},true);
+})();
+
+/* 손님이 좋아하는 색 (말 안 하면 없음) */
+window.SM.favColor=function(o){return (o&&(o.color||(o.prefs&&o.prefs.color)))||''};

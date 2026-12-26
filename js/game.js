@@ -21,7 +21,7 @@ function applyLook(){var h=document.documentElement;h.dataset.grade=SM.grade().i
 var UP={shelf:{n:'진열대 확장',d:'장르 자리 +1',c:[30000,70000,150000]},ad:{n:'광고판',d:'영업 중 손님 +25%',c:[20000,50000,100000]},table:{n:'포장 테이블',d:'포장 제한 시간 +20초',c:[15000,40000,80000]}};
 var SKIN={basic:{n:'기본',c:0},pastel:{n:'파스텔',c:10000},neon:{n:'네온',c:20000},wood:{n:'원목',c:20000},night:{n:'밤하늘',c:30000}};
 function buy(k){var u=UP[k],lv=G.up[k];if(lv>=u.c.length)return;if(!SM.pay('expense',u.c[lv],'업그레이드: '+u.n+' '+(lv+1)+'단계'))return;G.up[k]++;SM.save();SM.sfx&&SM.sfx('coin');SM.toast(u.n+' '+G.up[k]+'단계가 됐어요. '+u.d);render()}
-function skin(k){if(!G.skins[k]){if(!SM.pay('expense',SKIN[k].c,'가챠 기계 스킨: '+SKIN[k].n))return;G.skins[k]=1}G.up.skin=k;SM.save();applyLook();render()}
+function skin(k){if(!G.skins[k]){if(!SM.pay('expense',SKIN[k].c,'스쿱대 분위기: '+SKIN[k].n))return;G.skins[k]=1}G.up.skin=k;SM.save();applyLook();render()}
 var packLimit=function(){return 90+20*G.up.table};
 
 /* ---------- 일일 미션 ---------- */
@@ -117,7 +117,7 @@ function render(){if(SM.cur!=='game')return;var g=SM.grade(),L=SM.level(),ms=mis
     (m.got?'<span class="pill st-on">받음</span>':'<button class="btn '+(mDone(m)?'primary':'ghost')+' sm" data-claim="'+i+'"'+(mDone(m)?'':' disabled')+'>보상 받기</button>')+'</li>'}).join('')+'</ul></section>'+
   '<section class="box"><h3>주간 랭킹</h3><p class="hint">'+((cfg.days||0)%7+1)+'일째 · 7일마다 순위대로 보상 (1위 3만 원)</p><ol class="rk">'+R.map(function(r){return '<li class="'+(r.me?'me':'')+'"><span>'+esc(r.n)+'</span><b>'+won(r.v)+'</b></li>'}).join('')+'</ol></section></div>'+
   '<section class="box"><h3>업그레이드 상점</h3><p class="hint">보유 현금 '+won(SM.cash())+'</p><div class="ups">'+Object.keys(UP).map(function(k){var u=UP[k],lv=G.up[k],mx=lv>=u.c.length;return '<div class="up"><b>'+u.n+'</b><small>'+u.d+'</small><span class="lvd">'+'●'.repeat(lv)+'○'.repeat(u.c.length-lv)+'</span>'+(mx?'<span class="pill st-on">최대</span>':'<button class="btn sub sm" data-up="'+k+'">'+won(u.c[lv])+'</button>')+'</div>'}).join('')+
-  '<div class="up"><b>가챠 기계 스킨</b><small>추첨 화면 기계 모양이 바뀌어요</small><div class="skins">'+Object.keys(SKIN).map(function(k){var s=SKIN[k];return '<button class="sk sk-'+k+(G.up.skin===k?' on':'')+'" data-skin="'+k+'">'+s.n+(G.skins[k]?'':' '+won(s.c))+'</button>'}).join('')+'</div></div></div></section>'}
+  '<div class="up"><b>스쿱대 분위기</b><small>스쿱 푸는 화면의 색감이 바뀌어요</small><div class="skins">'+Object.keys(SKIN).map(function(k){var s=SKIN[k];return '<button class="sk sk-'+k+(G.up.skin===k?' on':'')+'" data-skin="'+k+'">'+s.n+(G.skins[k]?'':' '+won(s.c))+'</button>'}).join('')+'</div></div></div></section>'}
 SM.views.game=render;
 sec.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.claim)claim(+t.dataset.claim);if(t.dataset.up)buy(t.dataset.up);if(t.dataset.skin)skin(t.dataset.skin)});
 /* 대시보드 카드 · 탭 알림 */

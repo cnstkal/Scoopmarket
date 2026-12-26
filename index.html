@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="css/base.css?v=9">
 <link rel="stylesheet" href="css/store.css?v=9">
 <link rel="stylesheet" href="css/admin.css?v=9">
-<link rel="stylesheet" href="css/machine.css?v=9">
+<link rel="stylesheet" href="css/machine.css?v=30">
 <link rel="stylesheet" href="css/pack.css?v=9">
-<link rel="stylesheet" href="css/ops.css?v=27">
+<link rel="stylesheet" href="css/ops.css?v=32">
 </head>
 <body>
 <header class="top">
@@ -66,6 +66,7 @@
         <ul class="cart-list" id="cartList"></ul>
         <label>주문자 이름<input name="name" required placeholder="이름 또는 닉네임"></label>
         <label>쿠폰 코드<input name="code" placeholder="있으면 입력 (첫 구매 할인은 자동 적용)"></label>
+        <label>좋아하는 색 (선택)<select name="color"><option value="">상관없어요</option><option value="pink">분홍색</option><option value="blue">하늘색</option><option value="yellow">노란색</option><option value="purple">보라색</option><option value="green">민트색</option><option value="orange">주황색</option><option value="red">빨간색</option><option value="white">흰색</option><option value="black">검정색</option><option value="brown">갈색</option></select></label>
         <label>요청사항<textarea name="req" rows="4" placeholder="예: 쿠로미 위주로 부탁드려요. 스티커보다는 키링이 좋아요."></textarea></label>
         <div class="sum"><span>총 결제 금액</span><b id="buyTotal">0원</b></div>
         <button class="btn primary lg" id="buyBtn">결제하고 주문하기</button>
@@ -101,50 +102,14 @@
   </section>
   <section class="view" id="v-draw">
     <div class="stage">
-      <div class="gm" id="gm">
-        <canvas id="globe" width="560" height="560" aria-label="구슬이 담긴 가챠 기계"></canvas>
-        <svg class="gm-body" viewBox="0 0 400 330" aria-hidden="true">
-          <defs>
-            <linearGradient id="gMint" x1="0" x2="1"><stop offset="0" stop-color="#7FC3AE"/><stop offset=".16" stop-color="#A8DCCB"/><stop offset=".42" stop-color="#C9EBDF"/><stop offset=".62" stop-color="#A8DCCB"/><stop offset="1" stop-color="#76B9A4"/></linearGradient>
-            <linearGradient id="gLil" x1="0" x2="1"><stop offset="0" stop-color="#9580BD"/><stop offset=".3" stop-color="#C6B5E3"/><stop offset=".55" stop-color="#B7A2D8"/><stop offset="1" stop-color="#8E78B8"/></linearGradient>
-            <linearGradient id="gSil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".5" stop-color="#C9CDD4"/><stop offset="1" stop-color="#9DA3AD"/></linearGradient>
-            <radialGradient id="gKnob" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E3E6EA"/><stop offset="1" stop-color="#A2A8B2"/></radialGradient>
-            <linearGradient id="gHole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3A38"/><stop offset="1" stop-color="#4F625D"/></linearGradient>
-            <linearGradient id="gBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F48"/><stop offset="1" stop-color="#262A31"/></linearGradient>
-          </defs>
-          <!-- 라일락 칼라 링 -->
-          <path d="M92 6h216a14 14 0 0 1 14 14v18H78V20A14 14 0 0 1 92 6z" fill="url(#gLil)"/>
-          <rect x="78" y="34" width="244" height="4" fill="#fff" opacity=".35"/>
-          <!-- 민트 본체 -->
-          <rect x="40" y="38" width="320" height="252" rx="26" fill="url(#gMint)"/>
-          <rect x="40" y="38" width="320" height="252" rx="26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
-          <rect x="56" y="54" width="288" height="6" rx="3" fill="#fff" opacity=".35"/>
-          <!-- 라일락 패널 -->
-          <rect x="66" y="80" width="268" height="104" rx="18" fill="url(#gLil)"/>
-          <rect x="66" y="80" width="268" height="104" rx="18" fill="none" stroke="#fff" stroke-opacity=".45"/>
-          <text x="96" y="122" font-size="15" font-weight="700" fill="#fff" letter-spacing="-.3" style="font-family:Pretendard,sans-serif">scoop market</text>
-          <text x="96" y="142" font-size="10.5" fill="#fff" fill-opacity=".8" style="font-family:Pretendard,sans-serif">구슬 하나, 굿즈 한 줌</text>
-          <!-- 동전 투입구 -->
-          <rect x="96" y="154" width="54" height="14" rx="7" fill="url(#gSil)"/><rect x="108" y="159" width="30" height="4" rx="2" fill="#4A515C"/>
-          <!-- 손잡이 -->
-          <g id="knob" class="knob" style="transform-origin:262px 132px">
-            <circle cx="262" cy="132" r="40" fill="url(#gKnob)"/>
-            <circle cx="262" cy="132" r="40" fill="none" stroke="#fff" stroke-opacity=".8"/>
-            <circle cx="262" cy="132" r="31" fill="none" stroke="#A9AFB8" stroke-dasharray="3 5" stroke-width="2"/>
-            <rect x="226" y="125" width="72" height="14" rx="7" fill="url(#gSil)" stroke="#9DA3AD" stroke-width=".8"/>
-            <circle cx="262" cy="132" r="7" fill="#B7A2D8"/>
-          </g>
-          <!-- 배출구 -->
-          <rect x="138" y="204" width="124" height="70" rx="20" fill="url(#gHole)"/>
-          <rect x="146" y="212" width="108" height="20" rx="10" fill="#fff" opacity=".08"/>
-          <path d="M140 228h120" stroke="#fff" stroke-opacity=".18"/>
-          <rect x="138" y="204" width="124" height="70" rx="20" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
-          <!-- 받침 -->
-          <rect x="30" y="288" width="340" height="30" rx="12" fill="url(#gBase)"/>
-          <rect x="42" y="290" width="316" height="3" rx="1.5" fill="#fff" opacity=".18"/>
-        </svg>
-        <div class="out" id="outBead" hidden></div>
+      <div class="sc3" id="sc3">
+        <div id="sc3d"></div>
         <div class="bonus-pop" id="bonusPop" hidden>하나 더!</div>
+        <p class="sc-hint">스푼을 끌어 컵에 담갔다가 접시 위에서 놓으세요. 컵을 톡 누르면 한 스쿱을 바로 퍼요.</p>
+      <div class="actions">
+        <button class="btn primary lg" id="drawBtn">스쿱 푸기</button>
+        <label class="chk"><input type="checkbox" id="fast"> 빠르게</label>
+      </div>
       </div>
     </div>
 
@@ -152,10 +117,6 @@
       <label>추첨할 주문<select id="drawOrder"></select></label>
       <div id="drawReq" class="req" hidden></div>
       <div id="drawInfo" class="info tbl-wrap"></div>
-      <div class="actions">
-        <button class="btn primary lg" id="drawBtn">추첨 시작</button>
-        <label class="chk"><input type="checkbox" id="fast"> 빠르게</label>
-      </div>
       <div class="scoop-h" id="trayHead"></div>
       <ol class="tray" id="tray"></ol>
       <div id="doneSum" hidden></div>
@@ -272,7 +233,7 @@
   </section>
   <section class="view" id="v-beads">
     <div class="sect-h"><h2>구슬 설정</h2><button class="btn sub" id="addBead">구슬 추가</button></div>
-    <p class="hint">여기 비율과 개수는 새 스쿱을 만들 때 기본값이에요. 스쿱마다 스쿱 관리에서 따로 바꿀 수 있어요. 구슬 색은 상품 종류를 정해요. 비율은 기계 안에서 그 색이 나올 확률, 등장 개수는 한 스쿱에서 그 색이 최소·최대 몇 번 나올지입니다. 기본 수량은 상품에 수량이 없을 때만 써요.</p>
+    <p class="hint">여기 비율과 개수는 새 스쿱을 만들 때 기본값이에요. 스쿱마다 스쿱 관리에서 따로 바꿀 수 있어요. 구슬 색은 상품 종류를 정해요. 비율은 컵 안에서 그 색이 나올 확률, 등장 개수는 한 스쿱에서 그 색이 최소·최대 몇 번 나올지입니다. 기본 수량은 상품에 수량이 없을 때만 써요.</p>
     <div class="tbl-wrap"><table class="btable" id="beadTable"></table></div>
 
     <div class="box bonus-box">
@@ -354,18 +315,17 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="js/clock.js?v=9"></script>
 <script src="js/works.js?v=8"></script>
-<script src="js/sim.js?v=8"></script>
+<script src="js/sim.js?v=34"></script>
 <script src="js/sim-more.js?v=8"></script>
 <script src="js/core.js?v=9"></script>
 <script src="js/engine.js?v=9"></script>
-<script src="js/machine.js?v=9"></script>
-<script src="js/draw.js?v=9"></script>
-<script src="js/orders.js?v=22"></script>
+<script src="js/draw.js?v=30"></script>
+<script src="js/orders.js?v=34"></script>
 <script src="js/customers.js?v=9"></script>
 <script src="js/reviews.js?v=9"></script>
 <script src="js/products.js?v=9"></script>
 <script src="js/scoops.js?v=24"></script>
-<script src="js/store.js?v=22"></script>
+<script src="js/store.js?v=34"></script>
 <script src="js/buy.js?v=9"></script>
 <script src="js/promo.js?v=22"></script>
 <script src="js/cal.js?v=9"></script>
@@ -373,12 +333,12 @@
 <script src="js/trend.js?v=9"></script>
 <script src="js/dash.js?v=9"></script>
 <script src="js/genre.js?v=11"></script>
-<script src="js/extra.js?v=22"></script><script src="js/asmr.js?v=20"></script>
+<script src="js/extra.js?v=30"></script><script src="js/asmr.js?v=20"></script>
 <script src="js/cloud.js?v=9"></script>
-<script src="js/goods.js?v=24"></script>
-<script src="js/game.js?v=23"></script>
-<script src="js/mobile.js?v=13"></script><script src="js/plate.js?v=21"></script>
+<script src="js/goods.js?v=34"></script>
+<script src="js/game.js?v=30"></script>
+<script src="js/mobile.js?v=13"></script>
 <script src="js/main.js?v=22"></script>
-<script type="module" src="js/pack3d.js?v=21"></script>
+<script type="module" src="js/scoop3d.js?v=34"></script><script type="module" src="js/pack3d.js?v=34"></script>
 </body>
 </html>

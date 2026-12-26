@@ -110,7 +110,7 @@ var KINDS={
   etc:{n:'기타 캐릭터 소품',g:'생활 잡화',bead:'green',size:'m',cost:1500,price:4500,shape:'box'}
 };
 var KK=Object.keys(KINDS);
-var COLN={pink:'분홍색',blue:'하늘색',yellow:'노란색',purple:'보라색'};
+var COLN={pink:'분홍색',blue:'하늘색',yellow:'노란색',purple:'보라색',green:'민트색',orange:'주황색',red:'빨간색',white:'흰색',black:'검정색',brown:'갈색'};
 
 /* 창고 기본 상품: 캐릭터마다 3~5종, 재고는 들쭉날쭉(품절·소량 포함) */
 function warehouse(sizes,uid){
