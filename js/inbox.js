@@ -562,6 +562,23 @@ SM.INBOX=[
   it('in-sanrio-bag-gudetama-canvas','구데타마 캔버스 토트백','bag',580,'구데타마','img/new/in-sanrio-bag-gudetama-canvas.jpg','산리오',5),
   it('in-sanrio-cup-gudetama-mug','구데타마 세라믹 머그컵','cup',2182,'구데타마','img/new/in-sanrio-cup-gudetama-mug.jpg','산리오',5),
   it('in-sanrio-key-gudetama-plush','구데타마 봉제 키링','key',3220,'구데타마','img/new/in-sanrio-key-gudetama-plush.jpg','산리오',5),
+  it('in-sanrio-sleep-pajama-usahana','우사하나 꽃 토끼 잠옷 세트','sleep',7505,'우사하나','img/new/in-sanrio-sleep-pajama-usahana.jpg','산리오',5),
+  it('in-sanrio-etc-usahana-cardholder','우사하나 3D 카드홀더','etc',4420,'우사하나','img/new/in-sanrio-etc-usahana-cardholder.jpg','산리오',5),
+  it('in-sanrio-pencilcase-usahana-plush','우사하나 크라운 필통','pencilcase',3750,'우사하나','img/new/in-sanrio-pencilcase-usahana-plush.jpg','산리오',5),
+  it('in-sanrio-phonecase-usahana-magnetic','우사하나 러브하트 자석 케이스','phonecase',1929,'우사하나','img/new/in-sanrio-phonecase-usahana-magnetic.jpg','산리오',5),
+  it('in-sanrio-sleep-pillow-usahana','우사하나 롤 쿠션 인형','sleep',4137,'우사하나','img/new/in-sanrio-sleep-pillow-usahana.jpg','산리오',5),
+  it('in-sanrio-wallet-usahana-purse','우사하나 체크 3단 지갑','wallet',6004,'우사하나','img/new/in-sanrio-wallet-usahana-purse.jpg','산리오',5),
+  it('in-sanrio-tumbler-usahana','우사하나 316 스테인리스 텀블러','tumbler',2344,'우사하나','img/new/in-sanrio-tumbler-usahana.jpg','산리오',5),
+  it('in-sanrio-bag-usahana-drawstring','우사하나 끈 파우치 가방','bag',2168,'우사하나','img/new/in-sanrio-bag-usahana-drawstring.jpg','산리오',5),
+  it('in-sanrio-plush-usahana-charm','우사하나 잠옷 봉제 인형 참','plush',3382,'우사하나','img/new/in-sanrio-plush-usahana-charm.jpg','산리오',5),
+  it('in-sanrio-key-usahana-double','우사하나 하트 더블 아크릴 키링','key',487,'우사하나','img/new/in-sanrio-key-usahana-double.jpg','산리오',5),
+  it('in-sanrio-etc-usahana-desk','우사하나 책상 스트레스 장식','etc',2332,'우사하나','img/new/in-sanrio-etc-usahana-desk.jpg','산리오',5),
+  it('in-sanrio-key-usahana-pipetto','우사하나 뿌딱 키링','key',301,'우사하나','img/new/in-sanrio-key-usahana-pipetto.jpg','산리오',5),
+  it('in-sanrio-pouch-usahana-face','우사하나 얼굴형 파우치','pouch',2492,'우사하나','img/new/in-sanrio-pouch-usahana-face.jpg','산리오',5),
+  it('in-sanrio-key-usahana-marshmallow','우사하나 마시멜로 고양이 카라비너','key',443,'우사하나','img/new/in-sanrio-key-usahana-marshmallow.jpg','산리오',5),
+  it('in-sanrio-note-usahana-kokuyo','우사하나 코쿠요 B5 노트','note',1466,'우사하나','img/new/in-sanrio-note-usahana-kokuyo.jpg','산리오',5),
+  it('in-sanrio-key-usahana-rainbow','우사하나 무지개 카라비너 키링','key',693,'우사하나','img/new/in-sanrio-key-usahana-rainbow.jpg','산리오',5),
+  it('in-sanrio-clip-usahana-bangs','우사하나 앞머리 클립 2종','clip',327,'우사하나','img/new/in-sanrio-clip-usahana-bangs.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
