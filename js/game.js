@@ -121,6 +121,6 @@ sec.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)
 /* 대시보드 카드 · 탭 알림 */
 var _d=SM.views.dash;SM.views.dash=function(){_d.apply(this,arguments);var ms=missions(),n=ms.filter(function(m){return !m.got&&mDone(m)}).length,k=document.createElement('button');k.className='kpi';k.dataset.go='game';
   k.innerHTML='<span>'+SM.grade().n+' · 오늘의 미션</span><b>'+ms.filter(function(m){return m.got}).length+' / '+ms.length+'</b><small>'+(n?'받을 보상 '+n+'개':'가게 성장에서 확인')+'</small>';$('#kpis').appendChild(k)};
-setInterval(function(){var ms=missions(),n=ms.filter(function(m){return !m.got&&mDone(m)}).length;tb.classList.toggle('dot',n>0);applyLook()},3000);
+setInterval(function(){var ms=missions(),n=ms.filter(function(m){return !m.got&&mDone(m)}).length;tb.classList.toggle('has-dot',n>0);applyLook()},3000);
 missions();applyLook();
 })();

@@ -20,10 +20,10 @@ SM.avatarOf=function(o){var c=SM.cust(o.custId);return c?SIM.avatar(c):'<span cl
 
 /* 요청한 상품이 창고에 있는지 운영자에게 알려줌 (선택은 하지 않음) */
 function stockIssues(o){var P=o.prefs;if(!P)return [];var out=[],ps=S().products;
-  if(P.must){var m=ps.filter(function(p){return p.char===P.must.char&&p.kind===P.must.kind})[0],nm=P.must.char+' '+SM.kindName(P.must.kind);
+  if(P.must){var m=SM.genericHave(P.must.char,P.must.kind)[0],nm=(SIM.CH[P.must.char]||{}).work+' '+SM.kindName(P.must.kind)+'('+P.must.char+')';
     if(!m)out.push(nm+'은(는) 창고에 없는 상품이에요.');else if(m.stock<1)out.push(nm+' 품절');else if(m.stock<3)out.push(nm+' 재고 '+m.stock+'개');
     else if(!o.lines.some(function(l){return l.cand.indexOf(m.id)>-1}))out.push(nm+'은(는) 주문한 스쿱 후보에 없어요.')}
-  (P.likes||[]).slice(0,4).forEach(function(ch){var have=ps.filter(function(p){return p.char===ch&&p.stock>0});if(!have.length)out.push(ch+' 상품이 모두 품절이거나 없어요.');
+  (P.likes||[]).slice(0,3).forEach(function(ch){var have=SM.genericHave(ch).filter(function(p){return p.stock>0});if(!have.length)out.push((SIM.CH[ch]||{}).work+' 상품('+ch+')이 모두 품절이거나 없어요.');
     else if(!o.lines.some(function(l){return l.cand.some(function(id){var p=SM.prod(id);return p&&p.char===ch&&p.stock>0})}))out.push(ch+' 상품이 주문한 스쿱 후보에 없어요.')});
   (P.kinds||[]).forEach(function(k){if(!ps.some(function(p){return p.kind===k&&p.stock>0&&(!P.likes.length||P.likes.indexOf(p.char)>-1)}))out.push('원하는 '+SM.kindName(k)+'이(가) 재고에 없어요.')});
   return out}
