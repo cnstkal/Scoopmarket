@@ -621,6 +621,15 @@ SM.INBOX=[
   it('in-sanrio-bracelet-minnatabo-diamond','미나노타보 블루 다이아 팔찌','bracelet',2427,'미나노타보','img/new/in-sanrio-bracelet-minnatabo-diamond.jpg','산리오',5),
   it('in-sanrio-tee-minnatabo-red','미나노타보 반팔 티셔츠 (레드)','tee',4044,'미나노타보','img/new/in-sanrio-tee-minnatabo-red.jpg','산리오',5),
   it('in-sanrio-key-minnatabo-acrylic','미나노타보 양면 아크릴 키링','key',1484,'미나노타보','img/new/in-sanrio-key-minnatabo-acrylic.jpg','산리오',5),
+  it('in-sanrio-wallet-sugarbunnies-bifold','슈가바니즈 반지갑 (폼폼 참)','wallet',6734,'슈가바니즈','img/new/in-sanrio-wallet-sugarbunnies-bifold.jpg','산리오',5),
+  it('in-sanrio-key-sugarbunnies-gacha-set','슈가바니즈 디저트 미니 참 (5종)','key',1365,'슈가바니즈','img/new/in-sanrio-key-sugarbunnies-gacha-set.jpg','산리오',5),
+  it('in-sanrio-plushkey-sugarbunnies-maid','슈가바니즈 메이드 하트 인형 참','plushkey',2405,'슈가바니즈','img/new/in-sanrio-plushkey-sugarbunnies-maid.jpg','산리오',5),
+  it('in-sanrio-pencilcase-sugarbunnies-heart','슈가바니즈 하트 퀼팅 필통','pencilcase',2656,'슈가바니즈','img/new/in-sanrio-pencilcase-sugarbunnies-heart.jpg','산리오',5),
+  it('in-sanrio-key-sugarbunnies-blindbox','슈가바니즈 디저트 인형 키링 (블라인드)','key',1383,'슈가바니즈','img/new/in-sanrio-key-sugarbunnies-blindbox.jpg','산리오',5),
+  it('in-sanrio-clip-sugarbunnies-dessert','슈가바니즈 디저트 사이드 집게','clip',315,'슈가바니즈','img/new/in-sanrio-clip-sugarbunnies-dessert.jpg','산리오',5),
+  it('in-sanrio-key-sugarbunnies-sliding','슈가바니즈 아크릴 슬라이딩 키링','key',424,'슈가바니즈','img/new/in-sanrio-key-sugarbunnies-sliding.jpg','산리오',5),
+  it('in-sanrio-pouch-sugarbunnies-plush','슈가바니즈 핑크 봉제 파우치','pouch',4094,'슈가바니즈','img/new/in-sanrio-pouch-sugarbunnies-plush.jpg','산리오',5),
+  it('in-sanrio-key-sugarbunnies-magnet','슈가바니즈 마그네틱 커플 키링','key',236,'슈가바니즈','img/new/in-sanrio-key-sugarbunnies-magnet.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
