@@ -279,3 +279,13 @@ html[data-grade="3"] body{background:linear-gradient(180deg,#FBF0D8 0,var(--lil-
 .kinds-box{margin-top:16px}.kchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .kchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 11px;font-size:13px}.kchip button{border:0;background:none;color:var(--mut);cursor:pointer;padding:0 3px;font-size:14px}
 .kform{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.kform input,.kform select{width:auto;flex:1;min-width:110px}
+.draw-top{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:16px;margin-bottom:18px;align-items:start}
+@media(max-width:760px){.draw-top{grid-template-columns:1fr}}
+.note-card{background:#F3D38A;background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,90,30,.12) 27px 28px);border-radius:6px;padding:16px 18px;transform:rotate(-1.2deg);box-shadow:0 6px 16px rgba(120,90,30,.18);color:#3B2F1C}
+.nc-h{display:flex;justify-content:space-between;font-weight:800;font-size:16px}.nc-l{margin:10px 0 6px;font-size:15px;font-weight:600}.nc-f{margin:0;font-size:17px;font-weight:800}
+.bead-board{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 16px}.bead-board h3{margin:0 0 10px;font-size:15px}
+.bead-board ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 16px}
+.bead-board li{display:flex;gap:10px;align-items:flex-start}.bead-board li>div{display:flex;flex-direction:column}.bead-board small{font-size:12px;color:var(--mut);line-height:1.45}
+.bb-b{flex:none;width:22px;height:22px;background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--c) 40%);margin-top:2px}
+.sh-round{border-radius:50%}.sh-star{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.sh-flower{border-radius:40% 60% 45% 55%/55% 45% 60% 40%}.sh-heart{clip-path:path('M11 20 C-6 8 4 -3 11 5 C18 -3 28 8 11 20Z')}.sh-drop{border-radius:50% 50% 50% 0;transform:rotate(-45deg)}

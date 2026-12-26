@@ -7,7 +7,7 @@ renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=
 wrap.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#F3F1EC');
 const cam=new THREE.PerspectiveCamera(38,1,.1,100);
-const orbit={th:0,ph:.8,r:14,tx:0,ty:1.1,tz:-1.7};
+const orbit={th:0,ph:.74,r:14.5,tx:0,ty:1.5,tz:-1.9};
 function placeCam(){const s=Math.sin(orbit.ph);cam.position.set(orbit.tx+orbit.r*s*Math.sin(orbit.th),orbit.ty+orbit.r*Math.cos(orbit.ph),orbit.tz+orbit.r*s*Math.cos(orbit.th));cam.lookAt(orbit.tx,orbit.ty,orbit.tz);cam.updateMatrixWorld();need()}
 
 /* 조명: 부드러운 하늘빛 + 그림자 */
@@ -27,20 +27,25 @@ const edge=mesh(BOX(14,.06,.06),M('#A8DCCB'),false,false);edge.position.set(0,.0
 /* 택배 상자: 바닥·벽 두께가 있는 골판지 */
 const B={x:0,z:-.6,w:3.4,d:2.6,h:1.25,t:.06};B.floor=.06;B.in={x0:B.x-B.w/2+B.t,x1:B.x+B.w/2-B.t,z0:B.z-B.d/2+B.t,z1:B.z+B.d/2-B.t};
 function cardTex(c1,c2){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle=c1;g.fillRect(0,0,256,256);g.globalAlpha=.08;for(let i=0;i<256;i+=6){g.fillStyle=i%12?c2:'#fff';g.fillRect(0,i,256,2)}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
-const cardOut=M('#C9A273',{map:cardTex('#C9A273','#8a6a43')}),cardIn=M('#B88F5E',{map:cardTex('#B88F5E','#6e5130')});
+const cardOut=M('#F7C6D9',{map:cardTex('#ffffff','#9a8f96'),roughness:.85}),cardIn=M('#FBE3EC',{map:cardTex('#ffffff','#b5aab0'),roughness:.9});
+const PASTEL=['#F7C6D9','#CDE4F7','#CFEBD8','#E2D6F5','#FBE5C4','#F8D3C9','#CBEFEA','#F6E7A8','#F3D1EC'];
+function boxColor(id){let h=0;for(const ch of String(id||''))h=(h*31+ch.charCodeAt(0))>>>0;const c=new THREE.Color(PASTEL[h%PASTEL.length]);cardOut.color.copy(c);cardIn.color.copy(c.clone().lerp(new THREE.Color('#ffffff'),.4));paperM.color.copy(c.clone().lerp(new THREE.Color('#ffffff'),.6));need&&need()}
 const box=new THREE.Group();box.position.set(B.x,0,B.z);scene.add(box);
 const bfloor=mesh(BOX(B.w,B.floor,B.d),cardIn);bfloor.position.y=B.floor/2;box.add(bfloor);
+/* 바닥에 까는 포장지 (상자 색에 맞춰 바뀜) */const paperTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=3;for(let i=-256;i<512;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i+256,256);g.stroke();g.beginPath();g.moveTo(i,256);g.lineTo(i+256,0);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2.4);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const paperM=M('#fff',{map:paperTex,roughness:1});const paper=mesh(new THREE.PlaneGeometry(B.w-2*B.t-.04,B.d-2*B.t-.04),paperM,false,true);paper.rotation.x=-Math.PI/2;paper.position.y=B.floor+.003;box.add(paper);
 [[0,B.d/2-B.t/2,B.w,B.t],[0,-B.d/2+B.t/2,B.w,B.t],[B.w/2-B.t/2,0,B.t,B.d-2*B.t],[-B.w/2+B.t/2,0,B.t,B.d-2*B.t]].forEach(([x,z,w,d])=>{const g=new THREE.Group(),o=mesh(BOX(w,B.h,d),[cardOut,cardOut,cardOut,cardOut,cardIn,cardIn]);o.position.y=B.h/2;g.position.set(x,0,z);g.add(o);box.add(g)});
 const boxHit=mesh(BOX(B.w,.02,B.d),new THREE.MeshBasicMaterial({visible:false}),false,false);boxHit.position.y=B.h;boxHit.userData.k='boxtop';box.add(boxHit);
 /* 덮개 4장 (경첩 회전) */
-const flaps=[];[['l',-B.w/2,0,B.w/2,B.d],['r',B.w/2,0,B.w/2,B.d],['f',0,B.d/2,B.w,B.d/2],['b',0,-B.d/2,B.w,B.d/2]].forEach(([k,x,z,w,d],i)=>{const piv=new THREE.Group();piv.position.set(x,B.h,z);
-  const f=mesh(BOX(k==='l'||k==='r'?w:w-.02,.03,k==='l'||k==='r'?d-.02:d),i<2?cardOut:M('#BF976A',{map:cardTex('#BF976A','#7d5d39')}));
+/* 메일러 상자: 양옆 작은 날개 2장 + 앞 접이 날개 + 뒤에 붙은 큰 뚜껑 */
+const flaps=[];[['l',-B.w/2,0,.5,B.d*.86],['r',B.w/2,0,.5,B.d*.86],['f',0,B.d/2,B.w*.92,.42],['b',0,-B.d/2,B.w+.04,B.d+.04]].forEach(([k,x,z,w,d],i)=>{const piv=new THREE.Group();piv.position.set(x,B.h,z);
+  const f=mesh(BOX(k==='l'||k==='r'?w:w-.02,.03,k==='l'||k==='r'?d-.02:d),k==='b'?cardOut:cardIn);
   if(k==='l')f.position.x=-w/2;if(k==='r')f.position.x=w/2;if(k==='f')f.position.z=d/2;if(k==='b')f.position.z=-d/2;
   f.userData.k='flap';f.userData.i=i;piv.add(f);piv.userData={k,open:1,v:1};box.add(piv);flaps.push(piv)});
 /* 덮개 각도 단순화: v=1 열림(밖으로 누움), v=0 닫힘(안으로 덮음) */
 function flapAngle(p){const v=p.userData.v,k=p.userData.k,ang=v*.28+(1-v)*(-Math.PI);
   if(k==='l')p.rotation.z=ang;else if(k==='r')p.rotation.z=-ang;else if(k==='f')p.rotation.x=ang;else p.rotation.x=-ang;
-  p.position.y=B.h+(1-v)*((k==='f'||k==='b')?.035:0)}
+  p.position.y=B.h+(1-v)*(k==='b'?.07:k==='f'?.035:0)}
 flaps.forEach(flapAngle);
 /* 테이프와 라벨 */
 const tape=mesh(BOX(1,.012,.42),M('#B7A2D8',{roughness:.35,transparent:true,opacity:.92}),false,false);tape.visible=false;box.add(tape);
@@ -55,8 +60,8 @@ const fillGeo=new THREE.IcosahedronGeometry(.09,0),fillMats=[M('#ffffff'),M('#F1
 /* 서랍장 */
 const cab=new THREE.Group();scene.add(cab);let drawers=[];
 const CAB={z:-4.15,d:1.5,h:.75};
-function buildCabinet(groups){cab.clear();drawers=[];const n=Math.max(1,groups.length),rows=n<=6?1:n<=14?2:n<=27?3:4,cols=Math.ceil(n/rows),W=Math.min(10,cols*1.02),dw=W/cols,H=CAB.h*rows,Y0=.95;
-  const top=mesh(BOX(W+.2,.06,CAB.d+.1),M('#F5F2EC')),back=mesh(BOX(W+.2,H,.06),M('#EDE8E0'));top.position.set(0,Y0+H,CAB.z);back.position.set(0,Y0+H/2,CAB.z-CAB.d/2);const base=mesh(BOX(W+.2,Y0,CAB.d+.1),M('#E6E0D6'));base.position.set(0,Y0/2,CAB.z);cab.add(top,back,base);
+function buildCabinet(groups){cab.clear();drawers=[];const n=Math.max(1,groups.length),rows=n<=6?1:n<=14?2:n<=27?3:4,cols=Math.ceil(n/rows),W=Math.min(10,cols*1.02),dw=W/cols,H=CAB.h*rows,Y0=1.75;
+  const top=mesh(BOX(W+.2,.06,CAB.d+.1),M('#F5F2EC')),back=mesh(BOX(W+.2,H,.06),M('#EDE8E0'));top.position.set(0,Y0+H,CAB.z);back.position.set(0,Y0+H/2,CAB.z-CAB.d/2);const bot=mesh(BOX(W+.2,.08,CAB.d+.1),M('#EDE8E0'));bot.position.set(0,Y0-.04,CAB.z);cab.add(top,back,bot);[-1,1].forEach(sx=>[-1,1].forEach(sz=>{const lg=mesh(BOX(.1,Y0,.1),M('#D9D2C6'));lg.position.set(sx*(W/2+.02),Y0/2,CAB.z+sz*(CAB.d/2-.05));cab.add(lg)}));
   [-1,1].forEach(s=>{const sd=mesh(BOX(.06,H,CAB.d),M('#EDE8E0'));sd.position.set(s*(W/2+.07),Y0+H/2,CAB.z);cab.add(sd)});
   groups.forEach((g,i)=>{const d=new THREE.Group(),col=i%cols,row=Math.floor(i/cols),x=-W/2+dw*(col+.5);d.position.set(x,Y0+row*CAB.h,CAB.z);d.userData.col=col;
     const trayM=M('#EFEBE4'),wood=M('#FBFAF7');const fl=mesh(BOX(dw-.1,.05,CAB.d-.1),trayM);fl.position.y=.08;d.add(fl);
@@ -106,7 +111,7 @@ SM.views.pack=function(){
   const p=os.find(o=>o.id===want)||os[0];if(p)sel.value=p.id;load();resize()};
 $('#packOrder').onchange=load;
 
-function load(){O=cur();itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;box.position.x=B.x;
+function load(){O=cur();boxColor(O&&O.id);itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;box.position.x=B.x;
   if(!O){buildCabinet([]);ui();need();return}
   const pk=P(O),n=SM.packNeed(O),c={};pk.placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});
   const groups={},ws={};Object.values(n).forEach(x=>{const p=SM.prod(x.pid)||x,k=p.kind||'x',b=SM.bead(p.bead||x.bead)||{color:'#ccc'};ws[SM.workOf(p)]=1;(groups[k]=groups[k]||{name:SM.kindName(k),color:b.color,list:[],left:0}).list.push(x);groups[k].left+=Math.max(0,x.n-(c[x.pid]||0))});
@@ -116,8 +121,8 @@ function load(){O=cur();itemsGrp.clear();fillGrp.clear();units=[];label.visible=
   pk.placed.forEach(u=>{const p=SM.prod(u.pid)||u;const m=makeItem(p);m.position.set(u.x,u.y,u.z);m.rotation.y=u.ry||0;m.userData.u=u;itemsGrp.add(m)});
   for(let i=0;i<pk.fill*18;i++)addFill(true);
   flaps.forEach((f,i)=>{f.userData.v=i<(pk.flaps||0)?0:1;flapAngle(f)});
-  if(pk.tape){tape.visible=true;tape.scale.x=B.w+.1;tape.position.set(0,B.h+.05,0)}
-  if(pk.label){label.material=M('#fff',{map:labelTex(O)});label.visible=true;label.position.set(B.x+.6,B.h+.07,B.z+.5);label.rotation.set(0,-.08,0)}else{label.material=M('#fff',{map:labelTex(O)})}
+  if(pk.tape){tape.visible=true;tape.scale.x=B.w+.1;tape.position.set(0,B.h+.11,0)}
+  if(pk.label){label.material=M('#fff',{map:labelTex(O)});label.visible=true;label.position.set(B.x+.6,B.h+.12,B.z+.5);label.rotation.set(0,-.08,0)}else{label.material=M('#fff',{map:labelTex(O)})}
   if(pk.tape&&!pk.label){label.visible=true;label.position.set(B.x+B.w/2+1.3,.01,B.z+.4)}
   ui();need()}
 function remaining(){const n=SM.packNeed(O),c={};P(O).placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});return {n,c}}
@@ -158,7 +163,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(
   if(o.userData.k==='flap'&&pk.step===3){closeFlap(o.userData.i);return}
   if(o.userData.k==='label'&&pk.step===5&&!pk.label){drag={label:true};return}
   if((o===boxHit||o===bfloor||o.parent===box)&&pk.step===1&&all()){pk.fill++;for(let i=0;i<18;i++)addFill(false);if(pk.fill>=3){pk.step=2}SM.save();ui();return}
-  if(top&&pk.step===4){const v=hitPlane(B.h+.05);tapeDrag={x0:v.x};tape.visible=true;tape.position.set(v.x-B.x,B.h+.05,0);tape.scale.x=.01;return}
+  if(top&&pk.step===4){const v=hitPlane(B.h+.11);tapeDrag={x0:v.x};tape.visible=true;tape.position.set(v.x-B.x,B.h+.11,0);tape.scale.x=.01;return}
   if(top&&pk.step===6){boxDrag={x0:hitPlane(B.h).x,bx:box.position.x};return}
   startCam(e)});
 function startCam(e){camDrag={x:e.clientX,y:e.clientY,th:orbit.th,ph:orbit.ph}}
@@ -170,12 +175,12 @@ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.
   setPtr(e);
   if(drag&&drag.m){const v=hitPlane(drag.lift);if(v){drag.m.position.x=v.x;drag.m.position.z=v.z;const ib=inBox(v.x,v.z);shadowHint(ib?v:null,drag.m);need()}return}
   if(drag&&drag.label){const v=hitPlane(B.h+.3);if(v){label.position.set(v.x,B.h+.3,v.z);need()}return}
-  if(tapeDrag){const v=hitPlane(B.h+.05);if(v){const x1=Math.max(tapeDrag.x0,Math.min(B.x+B.w/2+.05,v.x)),w=Math.max(.01,x1-tapeDrag.x0);tape.scale.x=w;tape.position.x=tapeDrag.x0-B.x+w/2;need()}return}
+  if(tapeDrag){const v=hitPlane(B.h+.11);if(v){const x1=Math.max(tapeDrag.x0,Math.min(B.x+B.w/2+.05,v.x)),w=Math.max(.01,x1-tapeDrag.x0);tape.scale.x=w;tape.position.x=tapeDrag.x0-B.x+w/2;need()}return}
   if(boxDrag){const v=hitPlane(B.h);if(v){box.position.x=boxDrag.bx+Math.max(0,v.x-boxDrag.x0);label.position.x=box.position.x+.6;need()}return}
   if(camDrag){orbit.th=camDrag.th-(e.clientX-camDrag.x)*.006;orbit.ph=Math.max(.35,Math.min(1.3,camDrag.ph-(e.clientY-camDrag.y)*.005));placeCam()}});
 function endPtr(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;const pk=O&&P(O);
   if(drag&&drag.m){drop(drag.m);drag=null;hint.visible=false}
-  else if(drag&&drag.label){drag=null;const lx=label.position.x,lz=label.position.z;if(inBox(lx,lz)){pk.label=1;pk.step=6;tween(label.position,'y',B.h+.07,200);SM.save();SM.toast('배송 라벨을 붙였어요. 상자를 오른쪽으로 끌어 보내세요.')}else{label.position.set(B.x+B.w/2+1.3,.01,B.z+.4)}ui();need()}
+  else if(drag&&drag.label){drag=null;const lx=label.position.x,lz=label.position.z;if(inBox(lx,lz)){pk.label=1;pk.step=6;tween(label.position,'y',B.h+.12,200);SM.save();SM.toast('배송 라벨을 붙였어요. 상자를 오른쪽으로 끌어 보내세요.')}else{label.position.set(B.x+B.w/2+1.3,.01,B.z+.4)}ui();need()}
   else if(tapeDrag){if(tape.scale.x>B.w*.75){tape.scale.x=B.w+.1;tape.position.x=0;pk.tape=1;pk.step=5;SM.sfx&&SM.sfx('tape');label.visible=true;label.position.set(B.x+B.w/2+1.3,.01,B.z+.4);SM.save();SM.toast('테이프로 밀봉했어요.')}else tape.visible=false;tapeDrag=null;ui();need()}
   else if(boxDrag){if(box.position.x-boxDrag.bx>2.2){finish()}else{tween(box.position,'x',boxDrag.bx,250);label.position.x=boxDrag.bx+.6}boxDrag=null}
   camDrag=null}

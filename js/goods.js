@@ -73,3 +73,16 @@ box.addEventListener('submit',function(e){e.preventDefault();var x=e.target,n=x.
   S().kindsCustom.push(c);addKind(c.k,[c.n,c.g,c.bead,c.size,c.cost,c.price,c.shape,c.art]);cfg.drawers.push(c.k);SM.save();SM.toast(n+' 카테고리와 서랍을 만들었어요.');kindsUI();SM.views.products()});
 var _vp=SM.views.products;SM.views.products=function(){_vp.apply(this,arguments);kindsUI()};
 })();
+
+/* ---------- 추첨 화면: 주문 메모 카드 + 구슬 안내판 ---------- */
+(function(){
+var SM=window.SM,$=SM.$,esc=SM.esc,S=function(){return SM.S},K=SIM.KINDS;
+var v=$('#v-draw'),top=document.createElement('div');top.className='draw-top';v.insertBefore(top,v.firstChild);
+var SH=['star','round','flower','heart','drop'];
+function render(){var o=SM.order($('#drawOrder').value),kinds=SM.drawerKinds();
+  var by={};kinds.forEach(function(k){var b=K[k].bead;(by[b]=by[b]||[]).push(K[k].n)});
+  var note=o?'<div class="note-card"><div class="nc-h"><span>#'+esc(String(o.id).slice(-5).toUpperCase())+'</span><span>'+esc(o.customer)+'</span></div><p class="nc-l">'+o.lines.map(function(l){return esc(l.name)+' '+l.count+'개'}).join(' + ')+'</p><p class="nc-f">♡ '+esc(SM.matchText(o))+'</p></div>':'';
+  top.innerHTML=note+'<div class="bead-board"><h3>구슬 안내판</h3><ul>'+S().beads.map(function(b,i){return '<li><i class="bb-b sh-'+SH[i%SH.length]+'" style="--c:'+b.color+'"></i><div><b>'+esc(b.name)+'</b><small>'+esc((by[b.id]||[]).join(' · ')||'연결된 카테고리 없음')+'</small></div></li>'}).join('')+'</ul></div>'}
+var _d=SM.views.draw;SM.views.draw=function(){_d.apply(this,arguments);render()};
+$('#drawOrder').addEventListener('change',render);
+})();
