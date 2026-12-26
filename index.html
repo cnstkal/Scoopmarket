@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/admin.css?v=10">
 <link rel="stylesheet" href="css/machine.css?v=31">
 <link rel="stylesheet" href="css/pack.css?v=9">
-<link rel="stylesheet" href="css/ops.css?v=55">
+<link rel="stylesheet" href="css/ops.css?v=56">
 </head>
 <body>
 <header class="top">
@@ -101,17 +101,16 @@
     </div>
 
     <div class="desk">
+      <div id="doneSum" hidden></div>
       <label>추첨할 주문<select id="drawOrder"></select></label>
       <div id="drawReq" class="req" hidden></div>
       <div id="drawInfo" class="info tbl-wrap"></div>
       <div class="scoop-h" id="trayHead"></div>
       <ol class="tray" id="tray"></ol>
-      <div id="doneSum" hidden></div>
     </div>
   </section>
   <section class="view" id="v-pack">
     <div class="pk-top"><label>포장할 주문<select id="packOrder"></select></label><div class="prog" id="packProg"></div></div>
-    <dl class="pk-money" id="packMoney" hidden></dl>
     <div class="pk-memo" id="packMemo" hidden></div>
     <div class="pk3-wrap">
       <aside class="pk-check" id="packCheck"></aside>
@@ -292,7 +291,7 @@
 <script src="js/sim-more.js?v=8"></script>
 <script src="js/core.js?v=19"></script><script src="js/pick.js?v=2"></script>
 <script src="js/engine.js?v=11"></script>
-<script src="js/draw.js?v=34"></script>
+<script src="js/draw.js?v=35"></script>
 <script src="js/orders.js?v=38"></script>
 <script src="js/customers.js?v=10"></script>
 <script src="js/reviews.js?v=10"></script>
@@ -312,6 +311,6 @@
 <script src="js/game.js?v=46"></script>
 <script src="js/mobile.js?v=14"></script>
 <script src="js/main.js?v=23"></script>
-<script type="module" src="js/scoop3d.js?v=42"></script><script type="module" src="js/pack3d.js?v=49"></script>
+<script type="module" src="js/scoop3d.js?v=42"></script><script type="module" src="js/pack3d.js?v=50"></script>
 </body>
 </html>
