@@ -9,7 +9,7 @@ var REN={plush:'봉제인형',pouch:'파우치',key:'아크릴 키링',clip:'헤
 Object.keys(REN).forEach(function(k){if(K[k])K[k].n=REN[k]});
 var NEW={plushkey:['봉제 키링인형','캐릭터 굿즈','blue','s',2500,7000,'plush','plush'],cushion:['쿠션','생활 잡화','purple','xl',7000,18000,'soft','plush'],backpack:['백팩','패션·수납 잡화','purple','xl',9000,24000,'bag','bag'],
   fileholder:['파일홀더','문구류','yellow','m',800,2500,'flat','sticker'],bracelet:['악세사리','패션·수납 잡화','blue','s',1200,4000,'small','key'],
-  lunchbox:['도시락','생활 잡화','green','l',4000,11000,'box','cup'],mousepad:['마우스패드','문구류','yellow','m',2500,7000,'flat','sticker'],phonecase:['휴대폰 케이스','캐릭터 굿즈','blue','m',3500,10000,'stand','acryl'],
+  lunchbox:['도시락','생활 잡화','green','l',4000,11000,'box','cup'],mousepad:['마우스패드','문구류','yellow','m',2500,7000,'flat','sticker'],phonecase:['케이스','캐릭터 굿즈','blue','m',3500,10000,'stand','acryl'],
   randombox:['랜덤박스','캐릭터 굿즈','purple','m',3000,9000,'box','cup'],postcard:['엽서','문구류','pink','s',300,1200,'flat','sticker'],poster:['포스터','문구류','pink','m',800,3000,'flat','sticker']};
 function addKind(k,a){K[k]={n:a[0],g:a[1],bead:a[2],size:a[3],cost:a[4],price:a[5],shape:a[6],art:a[7]}}
 Object.keys(NEW).forEach(function(k){if(!K[k])addKind(k,NEW[k])});
@@ -181,7 +181,7 @@ var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Dat
 
 /* 상품명을 읽고 카테고리 자동 선택 (예: '시사 미니 파우치' → 파우치). 뒤에 나오는 말, 같으면 긴 말이 우선 */
 (function(){var f=window.SM.$('#regForm'),K=SIM.KINDS,norm=function(s){return s.replace(/[\s·]/g,'')};
-var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',폰케이스:'phonecase',케이스:'phonecase',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리띠:'헤어밴드',토트:'미니 토트백',슬리퍼:'실내화·슬리퍼',실내화:'실내화·슬리퍼',수납함:'미니 수납함',숟가락:'plate',젓가락:'plate',접시:'plate',그릇:'plate',수저:'plate',포크:'plate',식기:'plate',목걸이:'bracelet',반지:'bracelet',팔찌:'bracelet',악세사리:'bracelet',액세서리:'bracelet',악세서리:'bracelet',무드램프:'lamp',담요:'담요',블랭킷:'담요',블랑켓:'담요',무릎담요:'담요',키캡:'키캡'};
+var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',폰케이스:'phonecase',케이스:'phonecase',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',에어팟케이스:'phonecase',버즈케이스:'phonecase',머리띠:'헤어밴드',토트:'미니 토트백',슬리퍼:'실내화·슬리퍼',실내화:'실내화·슬리퍼',수납함:'미니 수납함',숟가락:'plate',젓가락:'plate',접시:'plate',그릇:'plate',수저:'plate',포크:'plate',식기:'plate',목걸이:'bracelet',반지:'bracelet',팔찌:'bracelet',악세사리:'bracelet',액세서리:'bracelet',악세서리:'bracelet',무드램프:'lamp',담요:'담요',블랭킷:'담요',블랑켓:'담요',무릎담요:'담요',키캡:'키캡'};
 '의류 옷 블라우스 드레스 수영복 속옷 티셔츠 셔츠 반팔 긴팔 후드 후드티 후드집업 맨투맨 스웨트 니트 가디건 자켓 재킷 점퍼 패딩 조끼 롱코트 바지 팬츠 레깅스 치마 스커트 미니원피스 잠옷 파자마 양말'.split(' ').forEach(function(w){ALIAS[w]='의류'});
 '전자기기 디지털카메라 카메라 디카 이어폰 헤드폰 헤드셋 에어팟 스피커 블루투스 충전기 보조배터리 케이블 선풍기 가습기 마우스 키보드 게임기 스마트워치 USB usb'.split(' ').forEach(function(w){ALIAS[w]='전자기기'});
 /* 화장품 낱말: 하나라도 이름에 들어가면 화장품 ('립 파우치'처럼 뒤에 다른 상품 말이 오면 그쪽이 우선) */
@@ -192,8 +192,11 @@ function find(name,all){var t=norm(name),best=null,keys=all||[].map.call(f.kind.
   Object.keys(ALIAS).forEach(function(a){var v=ALIAS[a];test(a,keys.indexOf(v)>-1?v:byName(v))});
   keys.forEach(function(k){if(K[k])test(K[k].n,k)});
   return best&&best.k}
-/* 의류·전자기기 카테고리가 생기기 전에 등록한 상품은 한 번만 옮김 */
-(function(){var SM=window.SM,S=SM.S;[['clothes','clothesMoveV'],['digital','digitalMoveV']].forEach(function(m){var k=m[0];
+/* '휴대폰 케이스'를 '케이스'로 바꿈: 이미 만든 구슬 이름과 기본 상품명도 */
+(function(){var SM=window.SM,S=SM.S,b=SM.bead('k_phonecase');if(S.cfg.caseNameV)return;
+  if(b)b.name=b.cat='케이스';S.products.forEach(function(p){if(p.name==='휴대폰 케이스')p.name='케이스'});S.cfg.caseNameV=1;SM.save()})();
+/* 케이스·의류·전자기기: 카테고리가 생기거나 바뀌기 전에 등록한 상품은 한 번만 옮김 */
+(function(){var SM=window.SM,S=SM.S;[['phonecase','caseMoveV'],['clothes','clothesMoveV'],['digital','digitalMoveV']].forEach(function(m){var k=m[0];
   if(S.cfg[m[1]]||!K[k]||!SM.bead('k_'+k))return;
   S.products.forEach(function(p){if(p.kind!==k&&find(p.name,Object.keys(K))===k){p.kind=k;p.bead='k_'+k;p.size=K[k].size}});
   S.cfg[m[1]]=1;SM.save()})})();
