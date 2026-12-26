@@ -467,11 +467,13 @@ SM.INBOX=[
   it('in-sanrio-phonecase-pompompurin-soft','폼폼푸린 소프트 핸드폰 케이스','phonecase',428,'폼폼푸린','img/new/in-sanrio-phonecase-pompompurin-soft.jpg','산리오',5),
   it('in-sanrio-etc-airpods-pompompurin-pro','폼폼푸린 에어팟 프로 케이스 (키링)','etc',1333,'폼폼푸린','img/new/in-sanrio-etc-airpods-pompompurin-pro.jpg','산리오',5),
   it('in-sanrio-mirror-hand-pompompurin','폼폼푸린 핸드 손거울','mirror',439,'폼폼푸린','img/new/in-sanrio-mirror-hand-pompompurin.jpg','산리오',5),
-  it('in-sanrio-clip-multi-pompompurin-a','폼폼푸린 푸딩 집게','clip',388,'폼폼푸린','img/new/in-sanrio-clip-multi-pompompurin-a.jpg','산리오',5),
-  it('in-sanrio-clip-multi-pompompurin-b','폼폼푸린 친구들 집게','clip',388,'폼폼푸린','img/new/in-sanrio-clip-multi-pompompurin-b.jpg','산리오',5),
   it('in-sanrio-plush-halffish-pompompurin','폼폼푸린 반물고기 인형','plush',4764,'폼폼푸린','img/new/in-sanrio-plush-halffish-pompompurin.jpg','산리오',5),
   it('in-sanrio-figure-fluffy-pompompurin','폼폼푸린 푹신 일상 블라인드 피규어','figure',5326,'폼폼푸린','img/new/in-sanrio-figure-fluffy-pompompurin.jpg','산리오',5),
   it('in-sanrio-etc-amulet-pompompurin','폼폼푸린 DIY 부적 펜던트','etc',467,'폼폼푸린','img/new/in-sanrio-etc-amulet-pompompurin.jpg','산리오',5),
+  it('in-sanrio-clip-multi-pompompurin','폼폼푸린 멀티 집게 (2종)','clip',388,'폼폼푸린','img/new/in-sanrio-clip-multi-pompompurin.jpg','산리오',5),
+  it('in-sanrio-sticker-keroppi-60','케로피 방수 스티커 60장','sticker',643,'케로피','img/new/in-sanrio-sticker-keroppi-60.jpg','산리오',20),
+  it('in-sanrio-key-keroppi-set','케로피 더블 아크릴 키링 (24종)','key',1737,'케로피','img/new/in-sanrio-key-keroppi-set.jpg','산리오',5),
+  it('in-sanrio-clip-keroppi-retro','케로피 레트로 머리핀','clip',380,'케로피','img/new/in-sanrio-clip-keroppi-retro.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
