@@ -44,6 +44,8 @@ function claim(i){var m=missions()[i];if(!m||m.got||!mDone(m))return;m.got=true;
 /* ---------- 영업 시간 (9시~21시, 1초 = 1분) ---------- */
 var open=false,HW=function(h){return h>=12&&h<14?6:h>=18&&h<21?6:h>=9&&h<12?2:3};
 var top=$('.top-r'),ob=document.createElement('button');ob.className='btn sub sm';ob.id='openBtn';top.insertBefore(ob,top.firstChild);
+SM.shopOpen=function(){return open};
+var _visit0=SM.visit;SM.visit=function(){if(!open)return null;return _visit0.apply(this,arguments)};
 function obText(){var d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');ob.textContent=open?'영업 중 '+hm:'영업 시작';ob.classList.toggle('live',open)}
 ob.onclick=function(){if(!open&&new Date().getHours()>=21){SM.toast('오늘 영업은 끝났어요. 하루 마감을 눌러 정산해 주세요.');return}open=!open;if(open){var d=new Date();if(d.getHours()<9){d.setHours(9,0,0,0);window.SHOPCLOCK.add(d.getTime()-Date.now())}SM.toast('가게 문을 열었어요. 점심(12~14시)과 저녁(18~21시)에 손님이 몰려요.')}obText()};
 function speed(){try{var s=JSON.parse(localStorage.getItem('scoopmarket-ui')||'{}').speed;return s==='fast'?2:s==='slow'?.5:1}catch(e){return 1}}
@@ -124,3 +126,11 @@ var _d=SM.views.dash;SM.views.dash=function(){_d.apply(this,arguments);var ms=mi
 setInterval(function(){var ms=missions(),n=ms.filter(function(m){return !m.got&&mDone(m)}).length;tb.classList.toggle('has-dot',n>0);applyLook()},3000);
 missions();applyLook();
 })();
+
+/* 재고는 0에서 시작 + 영업 전에 들어온 주문 정리 (한 번만) */
+(function(){var SM=window.SM,S=SM.S,cfg=S.cfg;if(cfg.stock0)return;
+  S.products.forEach(function(p){p.stock=0});
+  var gone=S.orders.filter(function(o){return o.status==='new'}).map(function(o){return o.id});
+  S.orders=S.orders.filter(function(o){return gone.indexOf(o.id)<0});S.ledger=S.ledger.filter(function(t){return !(t.type==='sale'&&gone.indexOf(t.ref)>-1)});
+  S.customers.forEach(function(c){c.orders=(c.orders||[]).filter(function(id){return gone.indexOf(id)<0})});
+  cfg.stock0=1;SM.save();setTimeout(function(){SM.badge&&SM.badge();SM.views[SM.cur]&&SM.views[SM.cur]()},0)})();

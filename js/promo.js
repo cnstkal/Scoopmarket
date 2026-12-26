@@ -19,7 +19,7 @@ $('#postForm').onsubmit=function(e){e.preventDefault();var f=e.target,ad=Math.ma
   if(ad&&!SM.pay('ad',ad,'홍보 게시물: '+f.title.value.trim()))return;
   var w=TYPES[f.type.value]||1,ch=f.channel.value,base=(ch==='인스타그램'?900:600)*w*(1+Math.min(3,ad/20000))*(0.6+SM.rnd()*.8);
   var p={id:SM.uid(),at:Date.now(),type:f.type.value,channel:ch,title:f.title.value.trim(),body:f.body.value.trim(),sid:f.sid.value||null,ad:ad,reach:Math.round(base),lr:.04+SM.rnd()*.06,cr:.004+SM.rnd()*.01,orders:[]};
-  S().posts.push(p);SM.save();
+  S().posts.push(p);SM.save();if(SM.shopOpen&&!SM.shopOpen()){f.title.value='';f.body.value='';f.ad.value=0;SM.views.promo();SM.toast('게시물을 올렸어요. 영업을 시작하면 보고 온 손님이 들어와요.');return}
   /* 게시물을 보고 바로 들어온 손님 */
   var n=SM.rint(0,2)+(ad?1:0)+(w>1.2?1:0),got=0;for(var i=0;i<n;i++){if(SM.visit({s:ch,postId:p.id}))got++}
   f.title.value='';f.body.value='';f.ad.value=0;SM.views.promo();SM.toast('게시물을 올렸어요.'+(got?' 벌써 손님 '+got+'명이 보고 주문했어요.':''))};

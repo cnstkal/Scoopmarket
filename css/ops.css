@@ -336,3 +336,7 @@ html[data-grade="3"] body{background:linear-gradient(180deg,#FBF0D8 0,var(--lil-
 .deco-row button{border:1px solid var(--line,#e8e4ec);background:#fff;border-radius:999px;padding:6px 10px;font-size:12.5px;cursor:pointer;min-height:34px}
 .deco-row button.sw{width:34px;padding:0;background:var(--c)}.deco-row button.on{outline:2px solid #6E5A8E;outline-offset:1px;background-color:var(--mint-l,#E6F5EF)}.deco-row button.sw.on{background:var(--c)}
 @media (prefers-reduced-motion:reduce){.pl-bead,.pl-cup{animation:none;opacity:1}.pl-cup{display:none}}
+/* 두 번 터치 확대 막기(핀치 줌은 됨) · 입력할 때 확대 막기 */
+html,body,button,a,input,select,textarea,label,canvas,[data-q],.cup,.pl-bead{touch-action:manipulation}
+#pk3d canvas{touch-action:none}
+@media (max-width:760px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}

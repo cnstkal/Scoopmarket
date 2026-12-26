@@ -79,7 +79,7 @@ SM.visit=function(forced){var cs=S().customers,back=cs.filter(function(c){return
   if(!lines.length)return null;
   if(!isBack)cs.push(c);c.source=c.source||src.s;
   var o=SM.createOrder({custId:c.id,customer:c.name,request:r.request,prefs:r.prefs,source:src.s,postId:src.postId,lines:lines});c.orders.push(o.id);SM.save();return o};
-$('#visitBtn').onclick=function(){var o=SM.visit();if(!o)return;ordF='todo';SM.views.orders();SM.toast(o.customer+' 님이 '+SM.lineName(o)+'을(를) 주문했어요. (+'+won(SM.paidOf(o))+')')};
+$('#visitBtn').onclick=function(){if(SM.shopOpen&&!SM.shopOpen()){SM.toast('영업 시작을 눌러야 손님이 와요.');return}var o=SM.visit();if(!o)return;ordF='todo';SM.views.orders();SM.toast(o.customer+' 님이 '+SM.lineName(o)+'을(를) 주문했어요. (+'+won(SM.paidOf(o))+')')};
 
 $('#orderList').addEventListener('click',function(e){var a=e.target.dataset.a;if(!a)return;var o=SM.order(e.target.closest('.ord').dataset.id);
   if(a==='edit'){editing=o;li=0;loadPicked();filter={chip:null,stock:true};SM.views.orders();$('#orderForm').scrollIntoView({behavior:'smooth',block:'start'})}

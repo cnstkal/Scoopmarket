@@ -23,7 +23,7 @@ function cartView(){var ids=Object.keys(cart).filter(function(id){return cart[id
   $('#buyTotal').textContent=won(tot);$('#buyBtn').disabled=!ids.length}
 window.SM.$('#scoopShelf').addEventListener('click',function(e){var d=e.target.dataset.q;if(!d)return;var id=e.target.closest('.sccard').dataset.id,st=SM.scState(SM.scoop(id));if(+d>0&&SM.scGenre){var g=SM.scGenre(SM.scoop(id)),other=Object.keys(cart).filter(function(k){return cart[k]>0&&k!==id}).map(function(k){return SM.scGenre(SM.scoop(k))}).filter(function(x){return x&&g&&x!==g})[0];if(other){SM.toast(other+' 스쿱과 '+g+' 스쿱은 장르가 달라 한 주문에 담을 수 없어요. 따로 주문해 주세요.');return}}var n=Math.max(0,(cart[id]||0)+(+d));if(st.left!=null)n=Math.min(n,st.left);cart[id]=Math.min(n,10);SM.views.store()});
 $('#storeWork').onchange=SM.views.store;
-$('#buyForm').onsubmit=function(e){e.preventDefault();var f=e.target,lines=Object.keys(cart).filter(function(id){return cart[id]>0}).map(function(id){return {sid:id,count:cart[id]}});if(!lines.length)return;
+$('#buyForm').onsubmit=function(e){e.preventDefault();if(SM.shopOpen&&!SM.shopOpen()){SM.toast('지금은 영업 전이에요. 영업 시작 후에 주문할 수 있어요.');return}var f=e.target,lines=Object.keys(cart).filter(function(id){return cart[id]>0}).map(function(id){return {sid:id,count:cart[id]}});if(!lines.length)return;
   var o=SM.createOrder({customer:f.name.value.trim(),request:f.req.value.trim(),source:'스토어',lines:lines,code:(f.code?f.code.value.trim():'')});if(f.code)f.code.value='';cart={};f.req.value='';SM.badge();SM.views.store();
   var ok=$('#buyOk');ok.hidden=false;ok.textContent=won(SM.paidOf(o))+' 결제 완료'+(o.discount?' ('+o.coupon+' '+won(o.discount)+' 할인)':'')+'. 사장님이 요청사항을 보고 스쿱을 구성해요.'};
 $('.logo').onclick=function(e){e.preventDefault();SM.go('dash')};
