@@ -38,7 +38,7 @@ SM.views.orders=function(){
   var os=S().orders.filter(inFilter).sort(function(a,b){return b.created-a.created});
   $('#orderList').innerHTML=os.length?os.map(function(o){var c=SM.cust(o.custId),st=stage(o),m=SM.money(o),iss=o.status==='new'||o.status==='ready'?stockIssues(o):[],pk=o.packing||{},sh=o.ship||{};
     var u=SM.packUnits?SM.packUnits(o):{got:0,need:0};
-    return '<article class="ord" data-id="'+o.id+'"><header>'+SM.avatarOf(o)+'<div class="who"><b>'+esc(o.customer)+(c?' <span class="grade g'+SM.grade(c).k+'">'+SM.grade(c).n+'</span>':'')+'</b><small>'+(c?esc(c.nick)+' · '+SIM.PERSONAS[c.persona]:'스토어 주문')+' · '+esc(o.source)+' · '+SM.date(o.created)+'</small></div><em class="pill '+st[1]+'">'+st[0]+'</em></header>'+
+    return '<article class="ord" data-id="'+o.id+'"><header>'+SM.avatarOf(o)+'<div class="who"><b>'+esc(o.customer)+(c?' <span class="grade g'+SM.grade(c).k+'">'+SM.grade(c).n+'</span>':'')+'</b><small>'+(c?esc(c.nick)+' · '+SIM.PERSONAS[c.persona]+(c.styleName?' · '+c.styleName+' 말투':''):'스토어 주문')+' · '+esc(o.source)+' · '+SM.date(o.created)+'</small></div><em class="pill '+st[1]+'">'+st[0]+'</em></header>'+
       '<p class="olines">'+o.lines.map(function(l){return '<span>'+esc(l.name)+' <b>×'+l.count+'</b></span>'}).join('')+'<span class="mut">'+won(SM.paidOf(o))+(o.refunded?' 환불됨':'')+'</span></p>'+
       (o.request?'<q class="rq">'+esc(o.request)+'</q>':'')+SM.tagsOf(o.prefs)+
       (m.done?'<p class="facts">추첨 '+m.done+'/'+SM.total(o)+' · 상품 원가 '+won(m.goods)+' · 수익 '+won(m.profit)+(o.status==='done'&&!pk.done?' · 포장 '+u.got+'/'+u.need:'')+'</p>':'')+

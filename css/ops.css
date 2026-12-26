@@ -200,3 +200,4 @@ html[data-theme=dark] .toast{background:#2E323B;color:#fff}
 .set-panel{max-height:calc(100vh - 80px);overflow:auto}
 .set-panel .cloud{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 #cloudSt{font-size:12px}
+.tag.lil{background:var(--lil-l);color:var(--lil-d)}

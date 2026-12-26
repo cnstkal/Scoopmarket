@@ -17,7 +17,7 @@ SM.views.customers=function(){var q=$('#custSearch').value.trim().toLowerCase();
       (open===c.id?'<tr class="cdetail"><td colspan="7">'+detail(c,s)+'</td></tr>':'')}).join('')+'</tbody></table>':'<p class="empty">아직 고객이 없어요. 주문 관리에서 가상 고객 받기를 눌러 보세요.</p>'};
 function detail(c,s){var got={};s.os.forEach(function(o){SM.items(o).forEach(function(x){got[x.name]=(got[x.name]||0)+x.qty})});var works={};c.likes.forEach(function(x){var w=(SIM.CH[x]||{}).work;if(w)works[w]=1});
   var last=s.os.filter(function(o){return o.request}).pop();
-  return '<div class="cd"><div class="cd-l">'+SIM.avatar(c,'lg')+'<div><b>'+esc(c.nick)+'</b><small>'+esc(c.name)+' · '+SIM.PERSONAS[c.persona]+'</small></div></div>'+
+  return '<div class="cd"><div class="cd-l">'+SIM.avatar(c,'lg')+'<div><b>'+esc(c.nick)+'</b><small>'+esc(c.name)+' · '+SIM.PERSONAS[c.persona]+(c.styleName?' · '+c.styleName+' 말투':'')+'</small></div></div>'+
     '<dl class="cd-dl"><dt>첫 구매</dt><dd>'+(s.first?new Date(s.first).toLocaleDateString('ko-KR'):'-')+'</dd><dt>최근 구매</dt><dd>'+(s.last?new Date(s.last).toLocaleDateString('ko-KR'):'-')+'</dd><dt>누적</dt><dd>'+s.n+'회 · '+won(s.spend)+'</dd><dt>유입 경로</dt><dd>'+esc(c.source||'-')+'</dd>'+
     '<dt>선호 캐릭터</dt><dd>'+esc(c.likes.join(', ')||'없음')+'</dd><dt>선호 장르</dt><dd>'+esc(c.likesWork||Object.keys(works).join(', ')||'-')+'</dd>'+(c.kinds.length?'<dt>굿즈 취향</dt><dd>'+c.kinds.map(SM.kindName).join(', ')+'</dd>':'')+
     '<dt>싫어함</dt><dd>'+esc(c.dislikes.join(', ')||'없음')+(c.avoid.length?' · '+c.avoid.map(SM.kindName).join(', '):'')+'</dd>'+(last?'<dt>최근 요청</dt><dd>'+esc(last.request)+'</dd>':'')+'</dl>'+

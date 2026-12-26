@@ -63,12 +63,16 @@ var WORKS=[
   {w:'명탐정 코난',ch:[['코난','blue'],['괴도 키드','white']]},
   {w:'아이돌 응원봉 굿즈',ch:[['응원봉 곰','pink']]}
 ];
+/* 추가 작품 (works.js) */
+var EXW={};(function(){var C={p:'pink',b:'blue',y:'yellow',u:'purple',g:'green',o:'orange',k:'black',w:'white',n:'brown'},have={},seen={};WORKS.forEach(function(w){have[w.w]=1;w.ch.forEach(function(c){seen[c[0]]=1})});
+  String(window.WORKS_EXTRA||'').split('\n').forEach(function(l){var x=l.split('|');if(x.length<2||have[x[0]])return;var ch=x[1].split(',').map(function(t){t=t.trim();var i=t.lastIndexOf(' ');return [t.slice(0,i),C[t.slice(i+1)]||'white']}).filter(function(c){if(!c[0]||seen[c[0]])return false;seen[c[0]]=1;return true});
+    if(ch.length){WORKS.push({w:x[0],ch:ch});have[x[0]]=1;EXW[x[0]]=1}})})();
 var CH={};WORKS.forEach(function(w){w.ch.forEach(function(c){CH[c[0]]={work:w.w,color:c[1]}})});
 var ALLCH=Object.keys(CH);
 /* 손님이 고르는 캐릭터: 큰 작품일수록 자주, 그리고 날마다 몇몇 캐릭터가 화제가 됨 */
 var MAINW={'산리오':5,'치이카와':5,'포켓몬':4,'디즈니':3,'짱구':3,'리락쿠마':2.5,'카카오프렌즈':2.5,'스밋코구라시':2,'피너츠':2,'미피':2,'BT21':2,'닌텐도':2,'망그러진 곰':2,'농담곰':2};
 function buzz(){var d=new Date(),k=d.getFullYear()*400+d.getMonth()*31+d.getDate(),out={};for(var i=0;i<6;i++){k=(k*9301+49297)%233280;out[ALLCH[k%ALLCH.length]]=3.5}return out}
-function pickCh(not){var b=buzz(),tot=0,ws=ALLCH.map(function(c){var w=(not&&not.indexOf(c)>-1)?0:(MAINW[CH[c].work]||1)*(b[c]||1);tot+=w;return w}),r=rnd()*tot;for(var i=0;i<ws.length;i++){r-=ws[i];if(r<0)return ALLCH[i]}return ALLCH[0]}
+function pickCh(not){var b=buzz(),tot=0,ws=ALLCH.map(function(c){var w=(not&&not.indexOf(c)>-1)?0:(MAINW[CH[c].work]||(EXW[CH[c].work]?.15:1))*(b[c]||1);tot+=w;return w}),r=rnd()*tot;for(var i=0;i<ws.length;i++){r-=ws[i];if(r<0)return ALLCH[i]}return ALLCH[0]}
 function pickChs(n){var o=[];while(o.length<n)o.push(pickCh(o));return o}
 
 /* 굿즈 종류 → 구슬·크기·가격 */
@@ -113,7 +117,7 @@ function warehouse(sizes,uid){
   var out=[];
   var MAIN=['산리오','치이카와','포켓몬','디즈니','짱구','리락쿠마'];
   ALLCH.forEach(function(c){
-    var main=MAIN.indexOf(CH[c].work)>-1;if(!main&&!chance(.3))return;
+    var main=MAIN.indexOf(CH[c].work)>-1;if(!main&&!chance(EXW[CH[c].work]?.2:.3))return;
     var n=main?rint(3,5):rint(2,3),ks=sample(KK,n);
     if(chance(.6)&&ks.indexOf('plush')<0)ks[0]='plush';
     ks.forEach(function(k){var K=KINDS[k],q=sizes[K.size].q,r=rnd(),stock=r<.1?0:r<.25?rint(1,3):rint(5,K.size==='s'?40:18);

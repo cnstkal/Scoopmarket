@@ -38,3 +38,40 @@ SIM.makeOrder=function(c,products,opts){var best=null,bs=2;
   for(var k=0;k<6;k++){var r=enrich(base(c,products,opts),c,opts),m=0;mem.t.forEach(function(t){m=Math.max(m,sim(r.request,t))});if(m<bs){best=r;bs=m}if(m<.34)break}
   mem.t.push(best.request);if(mem.t.length>150)mem.t.shift();try{localStorage.setItem(RK,JSON.stringify(mem))}catch(e){}return best};
 })();
+
+/* ---------- 말투 더하기: 기본 말투(5가지) 위에 손님마다 개성 말투를 덧입힘 ---------- */
+(function(){
+'use strict';
+var SIM=window.SIM,rnd=function(){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296},ch=function(p){return rnd()<p},pk=function(a){return a[Math.floor(rnd()*a.length)]};
+function map(s,pairs){pairs.forEach(function(p){s=s.replace(p[0],p[1])});return s}
+var END=function(t){return [[/주세요/g,t.ju],[/주실 수 있을까요\?/g,t.ju2||t.ju],[/해요(?=[.!?~ ㅎㅠ]|$)/g,t.hae],[/좋아요/g,t.joa],[/있어요/g,t.it],[/없어요/g,t.eop],[/이에요/g,t.yi||t.ye],[/예요/g,t.ye],[/같아요/g,t.gat],[/싶어요/g,t.sip],[/돼요/g,t.dwe],[/할게요/g,t.hal],[/감사합니다|감사해요/g,t.gam],[/드려요/g,t.dr]]};
+var ST={
+ banmal:{n:'반말',f:function(s){return map(s,END({ju:'줘',ju2:'줄 수 있어?',hae:'해',joa:'좋아',it:'있어',eop:'없어',ye:'야',yi:'이야',gat:'같아',sip:'싶어',dwe:'돼',hal:'할게',gam:'고마워',dr:'해'})).replace(/게요/g,'게').replace(/네요/g,'네').replace(/죠/g,'지').replace(/어요/g,'어').replace(/아요/g,'아').replace(/세요/g,'셔')}},
+ eumsum:{n:'음슴체',f:function(s){return map(s,END({ju:'주셈',hae:'함',joa:'좋음',it:'있음',eop:'없음',ye:'임',gat:'같음',sip:'싶음',dwe:'됨',hal:'하겠음',gam:'감사함',dr:'드림'}))}},
+ army:{n:'다나까',f:function(s){return map(s,END({ju:'주십시오',ju2:'주실 수 있겠습니까?',hae:'합니다',joa:'좋습니다',it:'있습니다',eop:'없습니다',ye:'입니다',gat:'같습니다',sip:'싶습니다',dwe:'됩니다',hal:'하겠습니다',gam:'감사합니다!',dr:'드립니다'}))}},
+ sageuk:{n:'사극체',f:function(s){return map(s,END({ju:'주시오',hae:'하오',joa:'좋소',it:'있소',eop:'없소',ye:'이오',gat:'같소',sip:'싶소',dwe:'되오',hal:'하리다',gam:'고맙소',dr:'드리오'}))}},
+ gyeong:{n:'경상도',f:function(s){return map(s,END({ju:'주이소',hae:'해예',joa:'좋아예',it:'있어예',eop:'없어예',ye:'라예',gat:'같아예',sip:'싶어예',dwe:'돼예',hal:'할게예',gam:'고맙습니데이',dr:'드려예'})).replace(/진짜|정말/g,'억수로')}},
+ jeolla:{n:'전라도',f:function(s){return map(s,END({ju:'주쇼잉',hae:'해부러요',joa:'좋당께요',it:'있당께요',eop:'없어라',ye:'여라',gat:'같어라',sip:'싶어라',dwe:'돼부러요',hal:'할랑께요',gam:'고마워라',dr:'드려라'})).replace(/진짜|정말|너무/g,'겁나')}},
+ chung:{n:'충청도',f:function(s){return map(s,END({ju:'주세유',hae:'해유',joa:'좋아유',it:'있어유',eop:'없어유',ye:'여유',gat:'같아유',sip:'싶어유',dwe:'돼유',hal:'할게유',gam:'고마워유',dr:'드려유'}))}},
+ cute:{n:'애교체',f:function(s){return s.replace(/요([.!?]|$)/g,'용$1').replace(/니다([.!?]|$)/g,'니당$1')+(ch(.4)?' >_<':'')}},
+ nyang:{n:'냥체',f:function(s){return s.replace(/요([.!?]|$)/g,'요냥$1').replace(/다([.!?]|$)/g,'다냥$1')}},
+ mz:{n:'줄임말',f:function(s){return s.replace(/진짜|정말/g,'찐').replace(/너무/g,'넘').replace(/감사합니다|감사해요/g,'ㄱㅅㄱㅅ').replace(/좋아요/g,'좋아용').replace(/최고/g,'킹왕짱')+(ch(.5)?' ㅋㅋ':'')}},
+ chic:{n:'시크',f:function(s){return s.replace(/[!]+/g,'.').replace(/\s*(ㅎㅎ|ㅠㅠ|ㅋㅋ|[\u{1F300}-\u{1FAFF}\u2728\u2764])+/gu,'').replace(/\.\.+/g,'.')}},
+ shy:{n:'수줍음',f:function(s,i){return (!i&&ch(.6)?pk(['저.. ','혹시.. ','그.. ']):'')+s.replace(/[.!]$/,'…')}},
+ hurry:{n:'급함',f:function(s){return s.replace(/[.]$/,'!!').replace(/천천히 보내 주셔도 돼요[^\n]*/,'최대한 빨리요!!')}},
+ eng:{n:'영어 섞기',f:function(s){return s.replace(/귀여운/g,'cute한').replace(/좋아요/g,'좋아요 so much').replace(/감사합니다|감사해요/g,'Thank you!').replace(/부탁드려요/g,'부탁드려요 please').replace(/최애/g,'my 최애')}},
+ ajae:{n:'아재',f:function(s){return s.replace(/좋아요/g,'좋구먼요').replace(/요\.$/,'요 허허.')}},
+ posi:{n:'긍정왕',f:function(s){return s+(ch(.35)?pk([' 최고예요!',' 벌써 행복해요!',' 완전 기대돼요!']):'')}},
+ humble:{n:'공손 과다',f:function(s,i){return (!i&&ch(.6)?pk(['혹시 괜찮으시다면 ','정말 죄송하지만 ','번거로우시겠지만 ']):'')+s.replace(/감사합니다|감사해요/g,'정말 진심으로 감사드립니다 (_ _)')}},
+ robot:{n:'로봇체',f:function(s){return map(s,END({ju:'주길 요망',hae:'함',joa:'선호함',it:'있음',eop:'없음',ye:'임',gat:'같음',sip:'희망함',dwe:'됨',hal:'예정',gam:'감사함',dr:'드림'})).replace(/[!]+/g,'.')}},
+ mom:{n:'엄마 말투',f:function(s){return s.replace(/\.$/,'^^').replace(/저한테/g,'우리 애한테')}},
+ kao:{n:'이모티콘 문자',f:function(s){return s+(ch(.45)?' '+pk(['(*´▽`*)','(๑•̀ㅂ•́)و✧','(っ´ω`)ﾉ','ʕ•ᴥ•ʔ','(ฅ´ω`ฅ)','(｡•̀ᴗ-)✧']):'')}},
+ poet:{n:'감성',f:function(s,i){return (!i&&ch(.5)?pk(['오늘 같은 날엔, ','작은 행복을 기다리며, ']):'')+s.replace(/[!]+/g,'.')}}
+};
+var KEYS=Object.keys(ST);SIM.STYLES=ST;
+function apply(text,c){var st=c&&ST[c.style];if(!st||!text)return text;return text.split('\n').map(function(l,i){return st.f(l,i)}).join('\n')}
+var mc=SIM.makeCustomer;SIM.makeCustomer=function(){var c=mc.apply(this,arguments);if(ch(.6)){c.style=pk(KEYS);c.styleName=ST[c.style].n}return c};
+var mo=SIM.makeOrder;SIM.makeOrder=function(c){var r=mo.apply(this,arguments);r.request=apply(r.request,c);return r};
+var nr=SIM.noticeReply;SIM.noticeReply=function(c){var r=nr.apply(this,arguments);r.text=apply(r.text,c);return r};
+var rv=SIM.review;SIM.review=function(o,c){var r=rv.apply(this,arguments);if(r&&r.text)r.text=apply(r.text,c);return r};
+})();
