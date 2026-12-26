@@ -630,6 +630,12 @@ SM.INBOX=[
   it('in-sanrio-key-sugarbunnies-sliding','슈가바니즈 아크릴 슬라이딩 키링','key',424,'슈가바니즈','img/new/in-sanrio-key-sugarbunnies-sliding.jpg','산리오',5),
   it('in-sanrio-pouch-sugarbunnies-plush','슈가바니즈 핑크 봉제 파우치','pouch',4094,'슈가바니즈','img/new/in-sanrio-pouch-sugarbunnies-plush.jpg','산리오',5),
   it('in-sanrio-key-sugarbunnies-magnet','슈가바니즈 마그네틱 커플 키링','key',236,'슈가바니즈','img/new/in-sanrio-key-sugarbunnies-magnet.jpg','산리오',5),
+  it('in-sanrio-plushkey-cinnamoroll-mocha','시나모롤 모카 인형 키링','plushkey',1452,'시나모롤','img/new/in-sanrio-plushkey-cinnamoroll-mocha.jpg','산리오',5),
+  it('in-sanrio-plushkey-cinnamoroll-rhinestone','시나모롤 하트 라인스톤 인형 참 (뽑기 4종)','plushkey',3115,'시나모롤','img/new/in-sanrio-plushkey-cinnamoroll-rhinestone.jpg','산리오',5),
+  it('in-sanrio-note-cinnamoroll-a7','시나모롤 엔젤 A7 루즈리프 노트','note',2211,'시나모롤','img/new/in-sanrio-note-cinnamoroll-a7.jpg','산리오',5),
+  it('in-sanrio-sleep-pillow-cinnamoroll-mocha','시나모롤 모카 양면 쿠션','sleep',1312,'시나모롤','img/new/in-sanrio-sleep-pillow-cinnamoroll-mocha.jpg','산리오',5),
+  it('in-sanrio-sticker-cinnamoroll-family','시나모롤 패밀리 입체 스티커 (3종)','sticker',2508,'시나모롤','img/new/in-sanrio-sticker-cinnamoroll-family.jpg','산리오',20),
+  it('in-sanrio-pouch-cinnamoroll-mocha','시나모롤 모카 화장품 파우치','pouch',2984,'시나모롤','img/new/in-sanrio-pouch-cinnamoroll-mocha.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
