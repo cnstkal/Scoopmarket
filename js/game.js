@@ -66,7 +66,7 @@ setInterval(packWatch,500);
 /* ---------- VIP 손님 ---------- */
 var VIPC=['같은 상품이 두 번 나오면 실망할 거예요.','최애 캐릭터 비중이 반 이상이어야 해요.','포장이 조금이라도 엉성하면 별점 깎습니다.','배송은 오늘 안에 출발해야 해요.','스티커·씰류는 넣지 말아 주세요.'];
 var _visit=SM.visit;SM.visit=function(){var before=S().orders.length,r=_visit.apply(this,arguments);if(S().orders.length>before&&SM.rnd()<.08+SM.grade().i*.02){var o=S().orders.slice().sort(function(a,b){return b.created-a.created})[0];
-  o.vip={cond:SIM.pick(VIPC),reward:SM.rint(15,30)*1000};o.request='[VIP] '+o.vip.cond+'\n'+(o.request||'');SM.save();SM.toast('VIP 손님 '+o.customer+' 님이 왔어요! 만족시키면 '+won(o.vip.reward)+' 보너스.')}return r};
+  o.vip={cond:SIM.pick(VIPC),reward:SM.rint(15,30)*1000};if(/스티커/.test(o.vip.cond)&&o.prefs){o.prefs.avoid=(o.prefs.avoid||[]).concat(['sticker','tape','memo','postcard']).filter(function(x,i,a){return a.indexOf(x)===i})}o.request='[VIP] '+o.vip.cond+'\n'+(o.request||'');SM.save();SM.toast('VIP 손님 '+o.customer+' 님이 왔어요! 만족시키면 '+won(o.vip.reward)+' 보너스.')}return r};
 var _mr=SM.makeReview;SM.makeReview=function(o){var r=_mr.apply(this,arguments),v=o.review;if(!v)return r;
   if(o.packing&&o.packing.late){v.stars=Math.max(1,v.stars-1);v.text+=' 포장이 좀 늦게 된 것 같아요.'}
   if(o.vip&&!o.vip.done){o.vip.done=1;var good=o.packing&&o.packing.done&&!o.packing.late&&(o.packing.fill||0)>=3;if(!good)v.stars=Math.max(1,v.stars-1);

@@ -169,17 +169,17 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(
 function startCam(e){camDrag={x:e.clientX,y:e.clientY,th:orbit.th,ph:orbit.ph}}
 function startItem(it,e){const src=it.userData.src,pk=P(O);let m=it;
   if(src){/* 서랍에서 꺼냄: 실제 크기로 새로 만들고 들어 올림 */const p=SM.prod(src.pid)||{id:src.pid};m=makeItem(p);const wp=new THREE.Vector3();it.getWorldPosition(wp);m.position.copy(wp);m.userData.from=src;itemsGrp.add(m);it.visible=false;m.userData.ghostOf=it}
-  const D=fp(m);drag={m,lift:B.h+.5,off:0};m.userData.prevY=m.position.y;tween(m.position,'y',B.h+.5,160);need()}
+  const D=fp(m);drag={m,lift:B.h+.5,off:0,sx:e.clientX,sy:e.clientY,moved:false};m.userData.prevY=m.position.y;tween(m.position,'y',B.h+.5,160);need()}
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pts.size===2){const [a,b]=[...pts.values()];orbit.r=Math.max(5.5,Math.min(24,pinch.r*pinch.d/Math.hypot(a.x-b.x,a.y-b.y)));placeCam();return}
   setPtr(e);
-  if(drag&&drag.m){const v=hitPlane(drag.lift);if(v){drag.m.position.x=v.x;drag.m.position.z=v.z;const ib=inBox(v.x,v.z);shadowHint(ib?v:null,drag.m);need()}return}
+  if(drag&&drag.m){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.moved=true;const v=hitPlane(drag.lift);if(v){drag.m.position.x=v.x;drag.m.position.z=v.z;const ib=inBox(v.x,v.z);shadowHint(ib?v:null,drag.m);need()}return}
   if(drag&&drag.label){const v=hitPlane(B.h+.3);if(v){label.position.set(v.x,B.h+.3,v.z);need()}return}
   if(tapeDrag){const v=hitPlane(B.h+.11);if(v){const x1=Math.max(tapeDrag.x0,Math.min(B.x+B.w/2+.05,v.x)),w=Math.max(.01,x1-tapeDrag.x0);tape.scale.x=w;tape.position.x=tapeDrag.x0-B.x+w/2;need()}return}
   if(boxDrag){const v=hitPlane(B.h);if(v){box.position.x=boxDrag.bx+Math.max(0,v.x-boxDrag.x0);label.position.x=box.position.x+.6;need()}return}
   if(camDrag){orbit.th=camDrag.th-(e.clientX-camDrag.x)*.006;orbit.ph=Math.max(.35,Math.min(1.3,camDrag.ph-(e.clientY-camDrag.y)*.005));placeCam()}});
 function endPtr(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;const pk=O&&P(O);
-  if(drag&&drag.m){drop(drag.m);drag=null;hint.visible=false}
+  if(drag&&drag.m){/* 톡 누르기만 하면 상자 안 빈자리에 바로 담김 (모바일) */if(!drag.moved&&drag.m.userData.from){drag.m.position.x=B.x;drag.m.position.z=B.z}drop(drag.m);drag=null;hint.visible=false}
   else if(drag&&drag.label){drag=null;const lx=label.position.x,lz=label.position.z;if(inBox(lx,lz)){pk.label=1;pk.step=6;tween(label.position,'y',B.h+.12,200);SM.save();SM.toast('배송 라벨을 붙였어요. 상자를 오른쪽으로 끌어 보내세요.')}else{label.position.set(B.x+B.w/2+1.3,.01,B.z+.4)}ui();need()}
   else if(tapeDrag){if(tape.scale.x>B.w*.75){tape.scale.x=B.w+.1;tape.position.x=0;pk.tape=1;pk.step=5;SM.sfx&&SM.sfx('tape');label.visible=true;label.position.set(B.x+B.w/2+1.3,.01,B.z+.4);SM.save();SM.toast('테이프로 밀봉했어요.')}else tape.visible=false;tapeDrag=null;ui();need()}
   else if(boxDrag){if(box.position.x-boxDrag.bx>2.2){finish()}else{tween(box.position,'x',boxDrag.bx,250);label.position.x=boxDrag.bx+.6}boxDrag=null}
@@ -205,7 +205,7 @@ function back(m,src){if(src){itemsGrp.remove(m);if(m.userData.ghostOf)m.userData
 function settle(m,y){tween(m.position,'y',y,260,t=>1-Math.pow(1-t,3)+Math.sin(t*Math.PI)*.04)}
 function refreshDrawers(){const {n,c}=remaining();drawers.forEach((d,i)=>{d.userData.g.left=d.userData.g.list.reduce((a,x)=>a+Math.max(0,x.n-(c[x.pid]||0)),0);fillDrawer(i)});
   /* 서랍 앞판 숫자 갱신 */const gl=drawers.map(d=>d.userData.g),open=drawers.map(d=>d.userData.v);buildCabinet(gl);drawers.forEach((d,i)=>{d.userData.v=open[i];d.position.z=CAB.z+open[i]*1.25;fillDrawer(i)})}
-function toggleDrawer(i){const d=drawers[i],to=d.userData.v>.5?0:1;if(to)drawers.forEach((o,j)=>{if(j!==i&&o.userData.col===d.userData.col&&o.userData.v>.5)toggleDrawer(j)});const st=d.userData.v,t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/380),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;d.userData.v=st+(to-st)*e;d.position.z=CAB.z+d.userData.v*1.25;return k>=1})}
+function toggleDrawer(i){const d=drawers[i],to=d.userData.v>.5?0:1;if(to)drawers.forEach((o,j)=>{if(j!==i&&o.userData.col===d.userData.col&&o.userData.v>.5)toggleDrawer(j)});const st=d.userData.v,t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/380),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;d.userData.v=st+(to-st)*e;if(k>=1)drawChips();d.position.z=CAB.z+d.userData.v*1.25;return k>=1})}
 function closeFlap(i){const pk=P(O),order=[0,1,2,3],next=order[pk.flaps||0];if(i!==next&&!(pk.flaps<2&&i<2)&&!(pk.flaps>=2&&i>=2)){SM.toast('양옆 덮개를 먼저 닫아 주세요.');return}
   const f=flaps[i];if(f.userData.v===0)return;const t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/520);f.userData.v=1-(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);flapAngle(f);return k>=1});
   pk.flaps=(pk.flaps||0)+1;if(pk.flaps>=4){pk.step=4;itemsGrp.children.forEach(m=>{if(m.userData.u&&m.userData.u.where==='box')m.visible=false});fillGrp.visible=false}SM.save();ui()}
@@ -216,7 +216,9 @@ function finish(){const pk=P(O),fee=O.lines.reduce((a,l)=>a+l.pack*l.count,0);if
 
 /* ---------- 오른쪽 패널 ---------- */
 const STEPS=['상자 안 확인','완충재 넣기','내부 정리','덮개 닫기','테이프 붙이기','배송 라벨 붙이기','상자 내보내기'];
-function ui(){if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
+const chips=document.createElement('div');chips.className='drw-chips';wrap.after(chips);chips.addEventListener('click',e=>{const t=e.target.closest('[data-drw]');if(t)toggleDrawer(+t.dataset.drw)});
+function drawChips(){if(!O){chips.innerHTML='';return}chips.innerHTML='<span class="mut sm">담을 서랍</span>'+drawers.map((d,i)=>[d,i]).filter(([d])=>!d.userData.g.decoy&&d.userData.g.left>0).map(([d,i])=>'<button data-drw="'+i+'" class="'+(d.userData.v>.5?'on':'')+'"><i style="background:'+d.userData.g.color+'"></i>'+esc(d.userData.g.name)+' '+d.userData.g.left+'</button>').join('')}
+function ui(){drawChips();if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
   const pk=P(O),n=SM.packNeed(O),c={},t={};pk.placed.forEach(u=>{if(u.where==='box')c[u.pid]=(c[u.pid]||0)+1;else t[u.pid]=(t[u.pid]||0)+1});const u=SM.packUnits(O),ok=all();
   $('#packProg').innerHTML='<span>'+esc(O.customer)+' 님</span><div class="bar"><i style="width:'+Math.round(u.got/(u.need||1)*100)+'%"></i></div><b>'+u.got+' / '+u.need+'묶음</b>';
   const miss=Object.values(n).filter(x=>(c[x.pid]||0)<x.n),extra=Object.keys(c).filter(k=>!n[k]||c[k]>n[k].n);
@@ -234,7 +236,7 @@ $('#packSteps').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s||!
   SM.save();ui()});
 
 /* ---------- 그리기: 바뀐 게 있을 때만 ---------- */
-function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?50:38;cam.updateProjectionMatrix();const fit=14.5*Math.max(1,1.15/cam.aspect)*(w<600?.72:1);if(!orbit.user)orbit.r=Math.min(24,fit);placeCam()}
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?50:38;cam.updateProjectionMatrix();const fit=14.5*Math.max(1,1.15/cam.aspect)*(w<600?.56:1);if(!orbit.user)orbit.r=Math.min(24,fit);placeCam()}
 new ResizeObserver(resize).observe(wrap);
 function loop(t){requestAnimationFrame(loop);if(anims.length){anims=anims.filter(f=>!f(t));dirty=true}if(dirty&&wrap.offsetParent){renderer.render(scene,cam);dirty=false}}
 placeCam();requestAnimationFrame(loop);

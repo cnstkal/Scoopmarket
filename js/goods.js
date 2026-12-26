@@ -107,3 +107,32 @@ setInterval(function(){S().kindsCustom.forEach(function(c){if(!SM.bead('k_'+c.k)
 /* 새 상품은 카테고리의 구슬을 따라감 */
 var f=SM.$('#regForm');f.addEventListener('submit',function(){var b=SM.bead('k_'+f.kind.value);if(b)f.bead.value=b.id},true);
 })();
+
+/* ---------- 한 주문 = 한 장르: 장르가 다른 스쿱은 같이 살 수 없음 ---------- */
+(function(){
+var SM=window.SM,S=function(){return SM.S},isWork=function(w){return SIM.WORKS.some(function(x){return x.w===w})};
+SM.scGenre=function(sc){if(!sc)return null;if(sc.auto)return sc.auto;return sc.genre&&isWork(sc.genre)?sc.genre:null};
+var _co=SM.createOrder;SM.createOrder=function(d){var G=(d.prefs&&d.prefs.work)||null,gs=d.lines.map(function(x){return SM.scGenre(SM.scoop(x.sid))});
+  if(!G||!gs.some(function(g){return g===G}))G=gs.filter(Boolean)[0]||G;
+  var keep=d.lines.filter(function(x,i){if(gs[i]&&G&&gs[i]!==G)return false;var sc=SM.scoop(x.sid);return !G||sc.cand.some(function(id){var p=SM.prod(id);return p&&SM.workOf(p)===G})});
+  if(!keep.length)keep=d.lines.slice(0,1);d.lines=keep;
+  var o=_co.apply(this,arguments);if(o&&G){o.genre=G;o.lines.forEach(function(l){l.cand=l.cand.filter(function(id){var p=SM.prod(id);return p&&SM.workOf(p)===G})});if(o.prefs)o.prefs.work=G;SM.save()}return o};
+/* 주문 목록·포장에 장르 표시 */
+var _ln=SM.lineName;SM.lineName=function(o){var s=_ln.apply(this,arguments);return o.genre&&s.indexOf(o.genre)<0?'['+o.genre+'] '+s:s};
+})();
+
+/* ---------- 손님이 빼 달라고 한 카테고리가 나오면, 나온 만큼 다시 뽑음 ---------- */
+(function(){
+var SM=window.SM,S=function(){return SM.S};
+var inner=SM.drawScoop;SM.drawScoop=function(l){var r=inner.apply(this,arguments);if(!r||!r.items)return r;
+  var o=S().orders.filter(function(x){return x.lines.indexOf(l)>-1})[0],av=(o&&o.prefs&&o.prefs.avoid)||[];if(!av.length)return r;
+  var bad=r.items.filter(function(x){return av.indexOf(x.kind)>-1});if(!bad.length)return r;
+  bad.forEach(function(x){var p=SM.prod(x.pid);if(p)p.stock+=x.qty});
+  var map={},keep=[];r.items.forEach(function(x,i){if(av.indexOf(x.kind)<0){map[i]=keep.length;keep.push(x)}});
+  r.seq=r.seq.filter(function(e){return e.t!=='bead'||map[e.i]!=null}).map(function(e){return e.t==='bead'?{t:'bead',i:map[e.i]}:e});
+  var tmp=Object.assign({},l,{bMin:bad.length,bMax:bad.length,bonus:{on:false},cand:l.cand.filter(function(id){var p=SM.prod(id);return p&&av.indexOf(p.kind)<0})}),r2=tmp.cand.length?inner(tmp):null;
+  var likes=(o.prefs.likes||[]),j=0;
+  (r2&&r2.items||[]).forEach(function(x){x.redraw=1;if(!x.char||likes.indexOf(x.char)<0)x.char=likes.length?likes[j++%likes.length]:x.char;keep.push(x);r.seq.push({t:'bead',i:keep.length-1})});
+  r.items=keep;r.redone=bad.map(function(x){return SM.kindName(x.kind)});r.base=keep.filter(function(x){return !x.bonus}).length;
+  if((r2&&r2.items||[]).length<bad.length)r.soldOut=true;SM.toast(r.redone.filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+'은(는) 손님이 빼 달라고 해서 '+bad.length+'번 다시 뽑았어요.');return keep.length?r:null};
+})();
