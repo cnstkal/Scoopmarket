@@ -17,7 +17,6 @@ SM.restock=function(id,qty,quiet){var p=SM.prod(id),q=Math.round(+qty||0);if(!p)
 /* 전체 재입고: 합계가 가진 돈보다 크면 하나도 사지 않음 */
 SM.restockAll=function(L){L=L.map(function(x){return {p:SM.prod(x.id),q:Math.round(+x.q||0)}}).filter(function(x){return x.p&&x.q>0});var sum=L.reduce(function(a,x){return a+Math.round((+x.p.cost||0)*x.q)},0);
   if(!L.length){SM.toast('재입고할 개수를 1개 이상 적어 주세요.');return false}
-  if(sum>SM.cash()){SM.toast('돈이 '+won(sum-SM.cash())+' 모자라요. 개수를 줄여 주세요.');return false}
   L.forEach(function(x){SM.restock(x.p.id,x.q,true)});SM.save();SM.toast(L.length+'종 '+L.reduce(function(a,x){return a+x.q},0)+'개를 재입고했어요. 매입비 '+won(sum)+'이 차감됐어요.');return true};
 var paidNote=function(p,qty){var total=Math.round((+p.cost||0)*qty);return total>0?' 매입비 '+won(total)+'이 차감됐어요.':''};
 
@@ -84,7 +83,6 @@ $('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(
   if(rows.some(function(r,i){return rows.some(function(q,k){return k<i&&q.n.trim()===r.n.trim()})})){SM.toast('이름이 똑같은 상품이 있어요. 서로 다르게 적어 주세요.');return}
   var list=rows.length?rows.map(function(o){return {p:make(o),blob:regBlob}}):[{p:make(null),blob:regBlob}],total=SM.regTotal();
   /* 전부 살 돈이 있을 때만 등록 (일부만 등록되지 않게) */
-  if(total>SM.cash()){SM.toast('잔액이 부족해요. 매입비 '+won(total)+', 보유 현금 '+won(SM.cash())+'.');return}
   list.forEach(function(x){charge(x.p,x.p.stock)});
   S().cfg.lastHead=SM.headChar?SM.headChar(base):'';
   S().products=list.map(function(x){return x.p}).concat(S().products);SM.save();

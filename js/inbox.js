@@ -223,7 +223,6 @@ SM.takeInbox=function(){var S=SM.S,seen=S.cfg.inbox=S.cfg.inbox||{},added=[],spe
     if(seen[x.id]||old){seen[x.id]=1;return}
     var K=SIM.KINDS[x.kind];if(!K)return;
     var total=x.cost*x.stock;
-    if(total>SM.cash()){short++;return}
     var bead=SM.kindBead(x.kind).id;
     if(total>0)SM.pay('purchase',total,x.name+' '+x.stock+'개 매입');
     S.products.unshift({id:x.id,name:x.name,char:x.char,work:x.work,kind:x.kind,bead:bead,size:K.size,qMin:1,qMax:1,cost:x.cost,price:K.price,stock:x.stock});

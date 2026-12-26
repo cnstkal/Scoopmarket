@@ -64,7 +64,8 @@ SM.cash=function(){return SM.S.ledger.reduce(function(a,t){return a+t.amt},0)};
 SM.tx=function(type,amt,memo,ref){var t={id:SM.uid(),at:Date.now(),type:type,amt:Math.round(amt),memo:memo||'',ref:ref||''};SM.S.ledger.push(t);return t};
 /* 택배·포장은 돈이 없어도 진행하고 잔액이 마이너스가 됨 */
 SM.payNeg=function(type,amt,memo,ref){SM.tx(type,-amt,memo,ref);return true};
-SM.pay=function(type,amt,memo,ref){if(amt>SM.cash()){SM.toast('잔액이 부족해요. 지금 보유 현금 '+SM.won(SM.cash())+'.');return false}SM.tx(type,-amt,memo,ref);return true};
+/* 매입도 돈이 모자라면 잔액이 마이너스가 됨 */
+SM.pay=function(type,amt,memo,ref){if(type!=='purchase'&&amt>SM.cash()){SM.toast('잔액이 부족해요. 지금 보유 현금 '+SM.won(SM.cash())+'.');return false}SM.tx(type,-amt,memo,ref);return true};
 
 /* ---------- 주문 구조: 주문 안에 스쿱 종류별 줄(line) ---------- */
 SM.units=function(o){var u=[];o.lines.forEach(function(l,li){l.res.forEach(function(r,i){u.push({l:l,li:li,i:i,r:r})})});return u};
