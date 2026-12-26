@@ -217,3 +217,25 @@ html[data-theme=dark] .toast{background:#2E323B;color:#fff}
 .gw.on{border-color:var(--mint-d);background:var(--mint-l)}
 .kpi.lvk{background:var(--lil-l);border-color:transparent}
 .kpis{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+#openBtn.live{background:var(--mint);color:var(--ink)}
+#dayBtn.pulse{animation:pls 1s ease-in-out infinite alternate}@keyframes pls{to{box-shadow:0 0 0 6px var(--lil-l)}}
+.tabs button.dot{position:relative}.tabs button.dot::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--lil-d)}
+.pk-hud{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 18px;box-shadow:0 6px 20px rgba(60,50,90,.12)}
+.pk-hud b{font-size:20px;font-variant-numeric:tabular-nums}.pk-hud span{font-size:13px;color:var(--mut)}.pk-hud.warn b{color:#D98A2B}.pk-hud.late b{color:#D0524F}
+.vipb{display:inline-block;background:linear-gradient(90deg,#F6D98A,#E9B8E0);color:#4A3A20;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.day-grade{display:flex;gap:16px;align-items:center;margin:4px 0 14px}.day-grade>div:last-child{display:flex;flex-direction:column}.day-grade small{color:var(--mut);font-size:12.5px}
+.gr{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;font-weight:900;background:var(--soft)}.gr.gS{background:linear-gradient(135deg,#F6D98A,#E9B8E0)}.gr.gA{background:var(--mint)}.gr.gB{background:var(--lil-l)}
+.day-ev{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:13.5px}
+.g-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}.g-top .box{display:flex;flex-direction:column;gap:2px}.g-top b{font-size:26px;letter-spacing:-.03em}.g-top small{font-size:12px;color:var(--mut)}
+.g-top .g-grade{background:var(--mint-l)}.g-top .ev-on{background:var(--lil-l)}
+.g-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}@media(max-width:900px){.g-grid{grid-template-columns:1fr}}
+.ms{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:10px}.ms li{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px}.ms li>div{flex:1}.ms li.got{opacity:.6}
+.ms .bar{height:7px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0}.ms .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--lil))}.ms small{font-size:12px;color:var(--mut)}
+.rk{padding:0;margin:6px 0 0;list-style:none;counter-reset:r}.rk li{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;counter-increment:r}.rk li span::before{content:counter(r)'위  ';color:var(--mut);font-size:12px}.rk li.me{background:var(--mint-l);font-weight:700}
+.ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}.up{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.up small{color:var(--mut);font-size:12px}.lvd{color:var(--lil-d);letter-spacing:3px}
+.skins{display:flex;flex-wrap:wrap;gap:6px}.sk{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;background:var(--bg)}.sk.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html[data-skin=pastel] #globe{filter:saturate(.7) brightness(1.08)}html[data-skin=neon] #globe{filter:hue-rotate(190deg) saturate(1.7) contrast(1.1)}html[data-skin=wood] #globe{filter:sepia(.55) saturate(1.2)}html[data-skin=night] #globe{filter:hue-rotate(230deg) brightness(.85) saturate(1.4)}
+html[data-grade="1"] body{background:linear-gradient(180deg,var(--mint-l) 0,transparent 240px) no-repeat}
+html[data-grade="2"] body{background:linear-gradient(180deg,var(--lil-l) 0,transparent 320px) no-repeat}
+html[data-grade="3"] body{background:linear-gradient(180deg,#FBF0D8 0,var(--lil-l) 160px,transparent 420px) no-repeat}
+.ms li b,.ms li small,.ms .bar{display:block}

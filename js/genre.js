@@ -21,7 +21,7 @@ syncAuto();
 
 /* ---------- 장르 열기 패널 ---------- */
 SM.workScoop=function(w){return S().scoops.filter(function(sc){return sc.status!=='end'&&(sc.auto===w||(sc.genre===w&&sc.kind==='기본'))})[0]};
-function works(){var m={};S().products.forEach(function(p){var w=SM.workOf(p),x=m[w]=m[w]||{w:w,n:0,st:0,chars:{}};x.n++;if(p.stock>0)x.st++;x.chars[p.char]=1});return Object.keys(m).map(function(k){return m[k]})}
+function works(){var m={};SIM.WORKS.forEach(function(x){m[x.w]={w:x.w,n:0,st:0,chars:{}}});S().products.forEach(function(p){var w=SM.workOf(p),x=m[w]=m[w]||{w:w,n:0,st:0,chars:{}};x.n++;if(p.stock>0)x.st++;x.chars[p.char]=1});return Object.keys(m).map(function(k){return m[k]})}
 SM.openGenre=function(w){var L=SM.level(),old=S().scoops.filter(function(sc){return sc.auto===w&&sc.status==='end'})[0];if(SM.workScoop(w)){SM.toast('이미 열려 있는 장르예요.');return}
   if(SM.slotsUsed()>=L.slots){SM.toast('열 수 있는 장르가 가득 찼어요. 숙련도 Lv.'+(L.lv+1)+'이 되면 2개 더 열 수 있어요.');return}
   if(old){old.status='on';old.start=SM.day();old.end=''}else{var ps=inWork(w),c={};ps.forEach(function(p){c[p.char]=(c[p.char]||0)+1});var top=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,4);
@@ -34,10 +34,15 @@ function panel(){var L=SM.level(),X=SM.xp(),used=SM.slotsUsed(),full=used>=L.slo
   var pct=Math.round((L.xp-L.cur)/Math.max(1,L.next-L.cur)*100);
   box.innerHTML='<div class="gb-top"><div class="lv"><b>Lv.'+L.lv+'</b><div><span>숙련도 '+L.xp+' / '+L.next+'</span><div class="bar"><i style="width:'+pct+'%"></i></div><small>추첨 1스쿱 +2 · 포장 완료 +5 · 리뷰 별점만큼 · 문의 해결 +5 · 하루 마감 +3</small></div></div>'+
     '<div class="slots"><b>'+used+' / '+L.slots+'</b><span>열린 장르</span><small>Lv.'+(L.lv+1)+'에 '+(L.slots+2)+'자리</small></div></div>'+
-    '<div class="sect-h"><h3>장르 고르기</h3><input type="search" id="gbQ" placeholder="작품 검색" value="'+esc(q)+'"></div><p class="hint">상품 창고에 등록된 작품만 고를 수 있어요. 연 장르의 스쿱은 그 작품 상품만 후보로 써요.</p>'+
-    '<div class="gb-list">'+ws.slice(0,120).map(function(x){var sc=SM.workScoop(x.w),ok=x.st>=3;return '<div class="gw'+(sc?' on':'')+'"><div><b>'+esc(x.w)+'</b><small>상품 '+x.n+'종 · 재고 있는 '+x.st+'종 · 캐릭터 '+Object.keys(x.chars).length+'</small></div>'+
-      (sc?'<span class="pill st-on">판매 중</span><button class="x" data-gclose="'+sc.id+'">닫기</button>':'<button class="btn '+(full||!ok?'ghost':'primary')+' sm" data-gopen="'+esc(x.w)+'"'+(full||!ok?' disabled':'')+' title="'+(!ok?'재고 있는 상품이 3종 이상이어야 해요':full?'자리가 가득 찼어요':'')+'">'+(!ok?'상품 부족':full?'잠김':'열기')+'</button>')+'</div>'}).join('')+'</div>'+(ws.length>120?'<p class="hint">검색으로 더 찾을 수 있어요.</p>':'')}
-box.addEventListener('click',function(e){var t=e.target;if(t.dataset.gopen)SM.openGenre(t.dataset.gopen);if(t.dataset.gclose)SM.closeGenre(t.dataset.gclose)});
+    '<div class="sect-h"><h3>장르 고르기</h3><input type="search" id="gbQ" placeholder="작품 검색" value="'+esc(q)+'"></div><p class="hint">등록된 작품 '+works().length+'개 중에서 골라요. 장르를 열려면 그 작품 상품이 재고와 함께 3종 이상 있어야 해요. \'상품 등록\'으로 작품 안에 들어갈 굿즈를 등록하세요.</p>'+
+    '<div class="gb-list">'+ws.slice(0,160).map(function(x){var sc=SM.workScoop(x.w),ok=x.st>=3;return '<div class="gw'+(sc?' on':'')+'"><div><b>'+esc(x.w)+'</b><small>상품 '+x.n+'종 · 재고 있는 '+x.st+'종 · 캐릭터 '+Object.keys(x.chars).length+'</small></div>'+
+      '<button class="x" data-greg="'+esc(x.w)+'" title="이 작품 상품 등록">상품 등록</button>'+(sc?'<span class="pill st-on">판매 중</span><button class="x" data-gclose="'+sc.id+'">닫기</button>':!ok?'<span class="pill" title="재고 있는 상품이 3종 이상이어야 열 수 있어요">상품 '+x.st+'/3</span>':'<button class="btn '+(full?'ghost':'primary')+' sm" data-gopen="'+esc(x.w)+'"'+(full?' disabled title="자리가 가득 찼어요"':'')+'>'+(full?'잠김':'열기')+'</button>')+'</div>'}).join('')+'</div>'+(ws.length>160?'<p class="hint">검색으로 더 찾을 수 있어요.</p>':'')}
+box.addEventListener('click',function(e){var t=e.target;if(t.dataset.gopen)SM.openGenre(t.dataset.gopen);if(t.dataset.gclose)SM.closeGenre(t.dataset.gclose);if(t.dataset.greg)SM.regFor(t.dataset.greg)});
+SM.regFor=function(w){SM.go('products');var f=$('#regForm'),W=SIM.WORKS.filter(function(x){return x.w===w})[0];f.work.value=w;f.char.value=W?W.ch[0][0]:'';charList();f.scrollIntoView({block:'start'});f.name.focus();SM.toast(w+' 상품을 등록해요. 캐릭터·카테고리·원가·재고를 채워 주세요.')};
+var wl=document.createElement('datalist');wl.id='workList';document.body.appendChild(wl);$('#regForm').work.setAttribute('list','workList');
+function charList(){var f=$('#regForm'),W=SIM.WORKS.filter(function(x){return x.w===f.work.value.trim()})[0],have={};S().products.forEach(function(p){if(SM.workOf(p)===f.work.value.trim())have[p.char]=1});
+  var cs=(W?W.ch.map(function(c){return c[0]}):[]).concat(Object.keys(have));$('#charList').innerHTML=cs.filter(function(c,i){return cs.indexOf(c)===i}).map(function(c){return '<option value="'+esc(c)+'">'}).join('')}
+$('#regForm').work.addEventListener('input',charList);$('#regForm').work.addEventListener('focus',function(){var ws={};SIM.WORKS.forEach(function(x){ws[x.w]=1});S().products.forEach(function(p){ws[SM.workOf(p)]=1});wl.innerHTML=Object.keys(ws).map(function(w){return '<option value="'+esc(w)+'">'}).join('')});
 box.addEventListener('input',function(e){if(e.target.id!=='gbQ')return;q=e.target.value.trim().toLowerCase();var pos=e.target.selectionStart;panel();var n=$('#gbQ');n.focus();n.setSelectionRange(pos,pos)});
 /* 새 스쿱 직접 개설도 자리 제한 적용 (시즌·럭키박스·가격대 특별은 제외) */
 $('#scNew').addEventListener('click',function(e){var L=SM.level();if(SM.slotsUsed()>=L.slots){e.stopImmediatePropagation();SM.toast('장르 자리가 가득 찼어요. 기존 스쿱을 닫거나 숙련도를 올려 주세요. 시즌·럭키박스 스쿱은 스쿱 수정에서 종류를 바꾸면 자리를 차지하지 않아요.')}},true);
