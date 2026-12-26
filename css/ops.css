@@ -386,3 +386,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:600px){.ord header{align-items:flex-start}.ord .who small{white-space:normal}.ord header>:last-child{flex:none;white-space:nowrap}}
 @media (max-width:1000px){.cal-wrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){#evForm .grid3{grid-template-columns:minmax(0,1fr)}#evForm input,#evForm select{width:100%;min-width:0;box-sizing:border-box}}
+.re-all{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;background:var(--soft);border-radius:14px;margin-bottom:6px}.re-all label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:14px}.re-all input{width:58px!important;min-width:0;text-align:center;padding:0 4px!important}.re-all span{flex:1;font-size:13px;color:var(--mut);white-space:nowrap}.re-all span.neg{color:var(--red,#B5483F)}.re-all .btn{white-space:nowrap}

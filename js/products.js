@@ -12,8 +12,13 @@ var sizeMap=function(){var m={};Object.keys(SM.SIZES).forEach(function(k){m[k]=S
 /* 재고를 늘린 만큼 원가 × 개수를 매입비로 차감. 돈이 모자라면 false */
 function charge(p,qty){var total=Math.round((+p.cost||0)*qty);return total<=0||SM.pay('purchase',total,p.name+' '+qty+'개 매입')}
 /* 바로 재입고: 원가만큼 현금에서 빠지고 재고가 늘어남 */
-SM.restock=function(id,qty){var p=SM.prod(id),q=Math.round(+qty||0);if(!p)return false;if(q<1){SM.toast('재입고할 개수를 1개 이상 적어 주세요.');return false}
-  if(!charge(p,q))return false;p.stock=(+p.stock||0)+q;var t=Date.now();S().pos.push({id:SM.uid(),at:t,pid:p.id,name:p.name,vendor:'',link:'',qty:q,unit:+p.cost||0,total:Math.round((+p.cost||0)*q),eta:'',status:'done',doneAt:t});SM.save();SM.toast(p.name+' '+q+'개를 재입고했어요.'+paidNote(p,q));return true};
+SM.restock=function(id,qty,quiet){var p=SM.prod(id),q=Math.round(+qty||0);if(!p)return false;if(q<1){SM.toast('재입고할 개수를 1개 이상 적어 주세요.');return false}
+  if(!charge(p,q))return false;p.stock=(+p.stock||0)+q;var t=Date.now();S().pos.push({id:SM.uid(),at:t,pid:p.id,name:p.name,vendor:'',link:'',qty:q,unit:+p.cost||0,total:Math.round((+p.cost||0)*q),eta:'',status:'done',doneAt:t});if(quiet)return true;SM.save();SM.toast(p.name+' '+q+'개를 재입고했어요.'+paidNote(p,q));return true};
+/* 전체 재입고: 합계가 가진 돈보다 크면 하나도 사지 않음 */
+SM.restockAll=function(L){L=L.map(function(x){return {p:SM.prod(x.id),q:Math.round(+x.q||0)}}).filter(function(x){return x.p&&x.q>0});var sum=L.reduce(function(a,x){return a+Math.round((+x.p.cost||0)*x.q)},0);
+  if(!L.length){SM.toast('재입고할 개수를 1개 이상 적어 주세요.');return false}
+  if(sum>SM.cash()){SM.toast('돈이 '+won(sum-SM.cash())+' 모자라요. 개수를 줄여 주세요.');return false}
+  L.forEach(function(x){SM.restock(x.p.id,x.q,true)});SM.save();SM.toast(L.length+'종 '+L.reduce(function(a,x){return a+x.q},0)+'개를 재입고했어요. 매입비 '+won(sum)+'이 차감됐어요.');return true};
 var paidNote=function(p,qty){var total=Math.round((+p.cost||0)*qty);return total>0?' 매입비 '+won(total)+'이 차감됐어요.':''};
 
 /* ---------- 등록 폼 ---------- */
