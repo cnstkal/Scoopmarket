@@ -1,6 +1,6 @@
 /* 3D 포장 작업대: 서랍을 열고, 상품을 집어 들어 상자에 쌓고, 완충재·덮개·테이프·라벨로 마무리 */
 import * as THREE from './vendor/three.module.min.js';
-import {makeModel,dimsOf} from './models3d.js?v=4';
+import {makeModel,dimsOf} from './models3d.js?v=5';
 const SM=window.SM,$=SM.$,esc=SM.esc;
 const wrap=$('#pk3d');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
@@ -133,7 +133,7 @@ const labelMat=o=>M('#fff',{map:labelTex(o),alphaTest:.5,roughness:.7});
 const label=mesh(flat(1.6,1.05),M('#ffffff'),true,true);label.userData.k='label';label.visible=false;scene.add(label);
 /* 완충재 */
 const fillGrp=new THREE.Group();box.add(fillGrp);
-const fillGeo=new THREE.IcosahedronGeometry(.09,0),fillMats=[M('#ffffff'),M('#F1ECF8'),M('#E6F5EF')];
+const fillGeo=new THREE.IcosahedronGeometry(.11,0),fillMats=[M('#ffffff'),M('#D9CBF2'),M('#BFE8D8'),M('#FFD9E4')];
 
 /* 서랍장 */
 const cab=new THREE.Group();scene.add(cab);let drawers=[];
@@ -191,7 +191,7 @@ function groupsNow(){const {n,c}=remaining(),groups={},ws={};if(O.genre)ws[O.gen
   return order.map(k=>{if(groups[k])return groups[k];const K=SIM.KINDS[k]||{},b=SM.bead(K.bead)||{color:'#ccc'},g={k,name:SM.kindName(k),color:b.color,list:[],left:0,decoy:1};SM.S.products.filter(p=>p.kind===k&&p.stock>0).sort((a,b)=>(ws[SM.workOf(b)]?1:0)-(ws[SM.workOf(a)]?1:0)).slice(0,2).forEach(p=>g.list.push({pid:p.id,n:2,decoy:1}));return g})}
 /* 서랍에 보이는 개수: 고르는 상품은 재고가 있으면 하나씩 */
 const cnt=(x,c)=>x.pick?((SM.prod(x.pid)||{}).stock>0?1:0):Math.max(0,x.n-(c[x.pid]||0));
-function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();units=[];label.visible=false;tape.visible=false;setSize(O?sizeOf(O):[3.6,2.66,1.25]);
+function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();fillGrp.visible=!(O&&O.packing&&O.packing.flaps>=4);/* 앞 상자를 닫을 때 숨긴 완충재를 다시 보이게 */units=[];label.visible=false;tape.visible=false;setSize(O?sizeOf(O):[3.6,2.66,1.25]);
   if(!O){buildCabinet([]);ui();need();return}
   const pk=P(O),gl=groupsNow();buildCabinet(gl);resize();
   gl.forEach((g,i)=>fillDrawer(i));
@@ -207,7 +207,7 @@ function fillDrawer(i){const d=drawers[i],grp=d.userData.items;grp.clear();const
   const w=d.userData.w,cols=Math.max(1,Math.min(list.length,Math.max(2,Math.floor(w/.55)))),rows=Math.ceil(list.length/cols);
   list.slice(0,cols*4).forEach((x,j)=>{const p=SM.prod(x.pid)||x,m=makeItem(p),D=m.userData.D,sc=Math.min(1,(w/cols-.06)/Math.max(D.w,D.d),(1.25/Math.max(1,Math.min(4,rows)))/Math.max(D.w,D.d),.5/D.h);
     m.scale.setScalar(sc);m.position.set(-w/2+(w/cols)*(j%cols+.5),.105,-.55+Math.floor(j/cols)*(1.25/Math.max(1,Math.min(4,rows)))+.15);m.userData.src={pid:x.pid,drawer:i,pick:x.pick};if(x.decoy)m.userData.decoy=1;grp.add(m)});need()}
-function addFill(instant){const m=new THREE.Mesh(fillGeo,fillMats[Math.floor(SM.rnd()*3)]);m.castShadow=true;const x=B.in.x0+.1+SM.rnd()*(B.in.x1-B.in.x0-.2)-B.x,z=B.in.z0+.1+SM.rnd()*(B.in.z1-B.in.z0-.2)-B.z;
+function addFill(instant){const m=new THREE.Mesh(fillGeo,fillMats[Math.floor(SM.rnd()*fillMats.length)]);m.castShadow=true;const x=B.in.x0+.1+SM.rnd()*(B.in.x1-B.in.x0-.2)-B.x,z=B.in.z0+.1+SM.rnd()*(B.in.z1-B.in.z0-.2)-B.z;
   const top=restAt(x+B.x,z+B.z,{w:.15,d:.15},null)+.05;m.rotation.set(SM.rnd()*3,SM.rnd()*3,0);m.scale.setScalar(.7+SM.rnd()*.8);
   if(instant)m.position.set(x,top,z);else{m.position.set(x,B.h+1.2,z);tween(m.position,'y',top,380+SM.rnd()*300)}fillGrp.add(m)}
 
