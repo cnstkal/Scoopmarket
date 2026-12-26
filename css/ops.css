@@ -381,3 +381,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pk-memo b{font-size:13px;color:var(--mut)}.pk-memo p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.pk-memo .tags{margin-top:8px}
 .dt-i small{display:block;font-size:12px;color:var(--mut)}.dt-i em.no{background:#FBE9E8;color:#B3261E}
 .dt-n{padding:6px 0 2px;font-size:14px}.dt-n p{margin:0 0 8px}
+.pk-act:not(:empty){margin-bottom:18px}
