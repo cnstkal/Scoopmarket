@@ -97,6 +97,7 @@ var KINDS={
   memo:{n:'메모지',g:'문구류',bead:'pink',size:'s',cost:500,price:1500,shape:'flat'},
   tape:{n:'마스킹테이프',g:'문구류',bead:'pink',size:'s',cost:600,price:2000,shape:'cyl'},
   sticker:{n:'스티커',g:'문구류',bead:'pink',size:'s',cost:300,price:1000,shape:'flat'},
+  stationery:{n:'문구 소품',g:'문구류',bead:'yellow',size:'s',cost:800,price:2500,shape:'flat'},
   acryl:{n:'아크릴 스탠드',g:'캐릭터 굿즈',bead:'blue',size:'m',cost:2500,price:7000,shape:'stand'},
   badge:{n:'캔뱃지',g:'캐릭터 굿즈',bead:'blue',size:'s',cost:700,price:2000,shape:'disc'},
   pcard:{n:'포토카드',g:'캐릭터 굿즈',bead:'pink',size:'s',cost:300,price:1500,shape:'flat'},
