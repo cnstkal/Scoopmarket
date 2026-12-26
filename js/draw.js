@@ -114,16 +114,16 @@ async function flushBonus(fast,bs,list){if(!list||!list.length)return;
 function poolPart(list){var items=[],seq=[];list.forEach(function(e){var off=items.length;items.push.apply(items,e.p.items);e.p.seq.forEach(function(x){seq.push(x.t==='bead'?{t:'bead',i:x.i+off}:x)})});return {items:items,seq:seq}}
 SM.scoopHooks={take:function(){var o=cur();if(more){if(more.on)return null;more.on=true;$('#drawBtn').disabled=true;return more.ps[more.k]}
     if(!o||busy){if(!o)SM.toast('풀 주문이 없어요. 손님이 주문하면 바로 뽑을 수 있어요.');return null}
-    var u=units(o).filter(function(x){return !x.r})[0];if(!u){if(!pend.length){SM.toast('이 주문은 스쿱을 다 펐어요.');return null}var pp=poolPart(pend);hold={pool:true,list:pend};pend=[];setBusy(true);state();return pp}
+    var u=units(o).filter(function(x){return !x.r})[0];if(!u){var mine=pend.filter(function(e){return e.oid===o.id});if(!mine.length){SM.toast('이 주문은 스쿱을 다 펐어요.');return null}var pp=poolPart(mine);hold={pool:true,list:mine};pend=pend.filter(function(e){return e.oid!==o.id});setBusy(true);state();return pp}
     if(!drawUnit(o,u)){SM.toast(SM.noDraw(o));return null}
-    setBusy(true);hold={u:u,ps:parts(u.r)};state();return hold.ps[0]},
+    setBusy(true);hold={u:u,ps:parts(u.r),oid:o.id};state();return hold.ps[0]},
   pour:async function(p,bs){if(more){var m=more;if(m.ps[m.k]===p)await moreDone(m,bs);return}
     var h=hold;if(!h)return;
     if(h.pool){hold=null;await flushBonus($('#fast').checked,bs,h.list);finish();return}
     if(h.ps[0]!==p)return;hold=null;running=cur().id;var fast=$('#fast').checked;
     await reveal(h.u,p,bs,fast,true,true);
     /* 하나 더! 구슬은 바로 띄우지 않고 모아 뒀다가, 이 주문의 스쿱을 전부 푼 뒤 한꺼번에 */
-    for(var j=1;j<h.ps.length;j++)pend.push({u:h.u,p:h.ps[j]});
-    finish();var o=cur();if(pend.length&&o&&!units(o).some(function(x){return !x.r}))pop('하나 더 구슬이 남았어요! 스쿱으로 한 번 더 퍼 주세요');
+    for(var j=1;j<h.ps.length;j++)pend.push({u:h.u,p:h.ps[j],oid:h.oid});
+    finish();var o=cur();if(o&&pend.some(function(e){return e.oid===o.id})&&!units(o).some(function(x){return !x.r}))pop('하나 더 구슬이 남았어요! 스쿱으로 한 번 더 퍼 주세요');
   }};
 })();
