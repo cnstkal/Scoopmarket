@@ -157,7 +157,11 @@ var _ln=SM.lineName;SM.lineName=function(o){var s=_ln.apply(this,arguments);retu
 (function(){var SM=window.SM,f=SM.$('#regForm'),K=SIM.KINDS;
 f.addEventListener('submit',function(){var k=K[f.kind.value]||{},q=(SM.SIZES[k.size]||{q:[1,2]}).q,b=SM.bead('k_'+f.kind.value);
   if(b)f.bead.value=b.id;if(k.size&&f.size.querySelector('option[value="'+k.size+'"]'))f.size.value=k.size;f.qMin.value=q[0];f.qMax.value=q[1];f.price.value=0},true);
-f.stock.defaultValue=f.stock.value=1;/* 재고 기본 1개, 등록하고 나면 다시 1 */
+f.stock.defaultValue=f.stock.value=5;/* 재고 기본 5개, 등록하고 나면 다시 5 */
+/* 재고 칸을 누르면 비워서 바로 적게 하고, 안 적고 나가면 원래 값으로 */
+f.addEventListener('focusin',function(e){var t=e.target;if(t.name!=='stock'&&t.dataset.mq==null)return;t.dataset.was=t.value;t.value='';delete t.dataset.typed});
+f.addEventListener('input',function(e){if(e.target.dataset.was!=null)e.target.dataset.typed=1});
+f.addEventListener('focusout',function(e){var t=e.target,was=t.dataset.was;if(was==null)return;delete t.dataset.was;if(t.value!=='')return;t.value=was;if(t.dataset.typed)t.dispatchEvent(new Event('input',{bubbles:true}))});
 /* 처음 시작: 가진 돈 100만 원 (한 번만) */
 var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Date.now(),type:'capital',amt:1000000,memo:'초기 자본금'}];S.cfg.cash1m=1;SM.save()}
 })();
@@ -184,8 +188,8 @@ var WIDE={화장품:'beauty',코스메틱:'beauty',의류:'wear',옷:'wear',전�
 var WIDENAME={코스메틱:'화장품',옷:'의류',액세서리:'악세사리',악세서리:'악세사리'};
 var STOP={세트:1,랜덤:1,한정:1,한정판:1,신상:1,정품:1,미니:1,대형:1,소형:1,중형:1,분홍:1,핑크:1,파랑:1,노랑:1,초록:1,보라:1,하양:1,화이트:1,블랙:1,검정:1,빨강:1,버전:1,시리즈:1,굿즈:1,상품:1,캐릭터:1,디자인:1,ver:1};
 /* 이름에서 작품·캐릭터·괄호·수량을 뺀 낱말들 */
-function words(name){var drop=Object.keys(SIM.CH).concat(SIM.WORKS.map(function(x){return x.w}).filter(function(w){return w!=='원피스'||f.work.value.trim()===w}),[f.work.value.trim()],Object.keys(WAL)).filter(function(x){return x.length>1}).sort(function(a,b){return b.length-a.length});
-  var s=String(name).replace(/\([^)]*\)|\[[^\]]*\]/g,' ');drop.forEach(function(d){s=s.split(d).join(' ')});
+function words(name){var drop=Object.keys(SIM.CH).concat(SIM.WORKS.map(function(x){return x.w}).filter(function(w){return w!=='원피스'||f.work.value.trim()===w}),[f.work.value.trim()],Object.keys(WAL)).filter(function(x){return x.length>2}).sort(function(a,b){return b.length-a.length});
+  var s=String(name).replace(/\([^)]*\)|\[[^\]]*\]/g,' ');s=s.split(/\s+/).filter(function(x){return !(x.length<3&&SIM.CH[x])}).join(' ');drop.forEach(function(d){s=s.split(d).join(' ')});
   return s.split(/[\s·,\/+&_-]+/).filter(function(w){return w&&!/^\d+[가-힣a-z]{0,2}$/i.test(w)})}
 function classify(name,guess){var t=norm(name),best=null;
   if(t.indexOf('랜덤')>-1&&K.randombox)return {k:'randombox'};/* '랜덤 뱃지'처럼 랜덤이면 품목과 상관없이 랜덤박스 */
@@ -206,17 +210,25 @@ function classify(name,guess){var t=norm(name),best=null;
 
 /* 이름에 캐릭터가 있으면 그 캐릭터 상품으로 저장 (다른 캐릭터로 바뀌어 나오지 않게), 작품 칸이 비었으면 채움 */
 /* 작품을 부르는 다른 이름 */
-var WAL={'먼작귀':'치이카와','먼가작고귀여운녀석':'치이카와','먼가작고귀여운것':'치이카와','chiikawa':'치이카와','ちいかわ':'치이카와'};
+var WAL={'먼작귀':'치이카와','먼가작고귀여운녀석':'치이카와','먼가작고귀여운것':'치이카와','chiikawa':'치이카와','ちいかわ':'치이카와',"귀칼":"귀멸의 칼날","주술":"주술회전","스파패":"스파이 패밀리","포켓몬스터":"포켓몬","짱구는못말려":"짱구","크레용신짱":"짱구","지브리":"스튜디오 지브리","동숲":"동물의 숲","코난":"명탐정 코난"};
 SM.workName=function(w){return WAL[norm(w)]||String(w).trim()};
 /* 이름에 적힌 작품: 다른 이름은 붙여 써도, 작품 이름은 따로 떨어진 낱말일 때만 */
 function workIn(name){var t=norm(name),a=Object.keys(WAL).filter(function(x){return t.indexOf(x)>-1})[0];if(a)return WAL[a];
   var s=' '+String(name).replace(/[()\[\],\/·]+/g,' ').replace(/\s+/g,' ')+' ';return SIM.WORKS.map(function(x){return x.w}).filter(function(w){return w!=='원피스'&&s.indexOf(' '+w+' ')>-1}).sort(function(a,b){return b.length-a.length})[0]||''}
 /* 이름 속 캐릭터. 작품을 알면 그 작품에서만 찾고, 한 글자 이름(킹 등)은 따로 떨어진 낱말일 때만 */
-function charOf(name,w){var t=norm(name),ws=String(name).split(/[\s()\[\],\/·]+/);return Object.keys(SIM.CH).filter(function(c){return (!w||SIM.CH[c].work===w)&&(c.length<2||c==='오데'?ws.indexOf(c)>-1:t.indexOf(norm(c))>-1)}).sort(function(a,b){return b.length-a.length})[0]||''}
+/* 줄여 부르는 이름 → 원래 이름 */
+var CAL={"키티":"헬로키티","멜로디":"마이멜로디","마멜":"마이멜로디","시나모":"시나모롤","폼폼":"폼폼푸린","푸린푸린":"폼폼푸린","한교":"한교동","배드바츠":"배드바츠마루","케로피":"케로케로케로피","트윈스타":"리틀트윈스타","하치":"하치와레","찌이카와":"치이카와","흰둥":"흰둥이","도널드":"도널드 덕","미키":"미키 마우스","미니마우스":"미니 마우스","미키마우스":"미키 마우스","푸우":"곰돌이 푸","춘식":"춘식이","코리락":"코리락쿠마","잔망 루피":"잔망루피","루피 잔망":"잔망루피","피카츄우":"피카츄","잠만":"잠만보","고라":"고라파덕"};
+var real=function(c){return SIM.CH[c]?c:CAL[c]};
+/* 두 글자 이하는 '유리컵', '무지개'처럼 다른 낱말에 섞이므로 따로 적었을 때만. 아래 이름들은 붙여 써도 알아봄 */
+var GLUE={'짱구':1,'커비':1,'푸린':1,'키티':1,'하치':1,'뿌까':1};
+/* 이름에 적힌 그대로의 캐릭터 글자 */
+function charText(name,w){var t=norm(name),ws=String(name).split(/[\s()\[\],\/·]+/);return Object.keys(SIM.CH).concat(Object.keys(CAL)).filter(function(c){var r=real(c);if(!r||(w&&SIM.CH[r].work!==w))return false;return c.length<3&&!GLUE[c]?ws.indexOf(c)>-1||ws.indexOf(c+'의')>-1:t.indexOf(norm(c))>-1}).sort(function(a,b){return norm(b).length-norm(a).length})[0]||''}
+function charOf(name,w){var c=charText(name,w);return c?real(c):''}
 function charIn(name){var w=SM.workName(f.work.value);return charOf(name,w&&f.dataset.autoWork!==f.work.value.trim()?w:workIn(name))}
 f.work.addEventListener('change',function(){f.work.value=SM.workName(f.work.value)});
 /* 이름 맨 앞의 캐릭터 이름('모몽가 아크릴 키링' → '모몽가 '). '먼작귀 모몽가 …'처럼 작품 뒤에 와도 거기까지 */
-SM.headChar=function(name){name=String(name).trim();var c=charIn(name),i=c?name.indexOf(c):-1;return i===0||(i>0&&norm(SM.workName(name.slice(0,i)))===norm(SIM.CH[c].work))?name.slice(0,i+c.length)+' ':''};
+SM.charText=function(name){var c=charIn(name);return c?charText(name,SIM.CH[c].work):''};
+SM.headChar=function(name){name=String(name).trim();var x=charIn(name),c=x?SM.charText(name):'',i=c?name.indexOf(c):-1;return i===0||(i>0&&norm(SM.workName(name.slice(0,i)))===norm(SIM.CH[x].work))?name.slice(0,i+c.length)+' ':''};
 /* 바로 직전에 등록한 캐릭터 이름을 상품명 앞에 미리 넣음 */
 SM.keepChar=function(){var h=SM.S.cfg.lastHead;if(!h||f.name.value.trim())return;f.name.value=h;f.dataset.keep=h;f.name.dispatchEvent(new Event('input',{bubbles:true}))};
 SM.charIn=charIn;SM.workIn=workIn;SM.classify=classify;
@@ -245,6 +257,8 @@ f.addEventListener('submit',function(){f.work.value=SM.workName(f.work.value);f.
 
 /* 새로 추가한 캐릭터: 이미 등록한 상품도 이름에 있으면 채움 (한 번만) */
 (function(){var S=SM.S,NEWCH=['카니','아노코','데카츠요','갑옷씨','오데','풍뎅이','고블린'];if(S.cfg.kaniV)return;S.products.forEach(function(p){if(!p.char&&String(p.name).split(/[\s()]+/).some(function(x){return NEWCH.indexOf(x)>-1})){p.char=String(p.name).split(/[\s()]+/).filter(function(x){return NEWCH.indexOf(x)>-1})[0];if(!p.work||p.work==='기타')p.work='치이카와'}});S.cfg.kaniV=1;SM.save()})();
+/* 새로 알아듣게 된 캐릭터: 캐릭터가 비어 있는 상품을 채움 (한 번만) */
+(function(){var S=SM.S;if(S.cfg.chV2)return;S.products.forEach(function(p){if(p.char)return;var own=p.work&&p.work!=='기타'?p.work:'',w=own||workIn(p.name),c=charOf(p.name,w);if(c){p.char=c;if(!own)p.work=SIM.CH[c].work}});S.cfg.chV2=1;SM.save()})();
 SM.keepChar();
 /* 묶음 카테고리를 품목별로 나눔 (한 번만): 이미 등록한 상품도 이름대로 옮김 */
 (function(){var S=SM.S,cfg=S.cfg;if(cfg.splitV)return;

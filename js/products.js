@@ -33,14 +33,14 @@ var rows=[],chipKey='';
 var num=function(v){return Math.max(0,Math.round(+v||0))};
 var rowStock=function(r){return r.stock==null?num($('#regForm').stock.value):r.stock},rowCost=function(r){return r.cost==null?num($('#regForm').cost.value):r.cost};
 /* '치이카와 키링' + 하치와레 = '하치와레 키링' */
-function nameFor(c){var f=$('#regForm'),b=f.name.value.trim(),was=b&&SM.charIn?SM.charIn(b):'';if(!b)b=(SIM.KINDS[f.kind.value]||{}).n||'';if(was&&b.indexOf(was)>-1)return b.replace(was,c);
+function nameFor(c){var f=$('#regForm'),b=f.name.value.trim(),was=b&&SM.charText?SM.charText(b):'';if(!b)b=(SIM.KINDS[f.kind.value]||{}).n||'';if(was&&b.indexOf(was)>-1)return b.replace(was,c);
   /* 작품 이름으로 시작하면 그 뒤에: '먼작귀 키링' + 하치와레 = '먼작귀 하치와레 키링' */
   var h=b.split(' ')[0];return b!==h&&SM.workIn&&SM.workIn(h)?h+' '+c+b.slice(h.length):c+' '+b}
 function rowsHtml(){$('#multiRows').innerHTML=rows.map(function(r,i){return '<div class="mr"><input class="mr-n" data-mn="'+i+'" value="'+esc(r.n)+'" placeholder="상품명" aria-label="'+(i+1)+'번째 상품명"><button type="button" class="mr-x" data-mx="'+i+'" aria-label="빼기">×</button><label>재고<input type="number" min="0" inputmode="numeric" data-mq="'+i+'" value="'+rowStock(r)+'"></label><label>원가<input type="number" min="0" inputmode="numeric" data-mc="'+i+'" value="'+rowCost(r)+'"></label></div>'}).join('');chipKey='';multi()}
 /* 위 칸이 바뀌면 따라가는 줄만 갱신 */
 function multi(){var f=$('#regForm'),w=f.work.value.trim(),W=SIM.WORKS.filter(function(x){return x.w===w})[0];
   rows.forEach(function(r,i){if(r.auto){r.n=nameFor(r.c);$('[data-mn="'+i+'"]').value=r.n}if(r.stock==null)$('[data-mq="'+i+'"]').value=rowStock(r);if(r.cost==null)$('[data-mc="'+i+'"]').value=rowCost(r)});
-  var key=w+'|'+rows.map(function(r){return r.c}).join();if(key!==chipKey){chipKey=key;$('#multiChips').innerHTML=(W?W.ch.map(function(x){var on=rows.some(function(r){return r.c===x[0]});return '<button type="button" data-mch="'+esc(x[0])+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+esc(x[0])+'</button>'}).join(''):'')+'<button type="button" data-madd>+ 직접 추가</button>'}
+  var key=w+'|'+rows.map(function(r){return r.c}).join();if(key!==chipKey){chipKey=key;$('#multiChips').innerHTML=(W?W.ch.concat((W.more||[]).map(function(n){return [n]})).map(function(x){var on=rows.some(function(r){return r.c===x[0]});return '<button type="button" data-mch="'+esc(x[0])+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'">'+esc(x[0])+'</button>'}).join(''):'')+'<button type="button" data-madd>+ 직접 추가</button>'}
   $('#multiHint').textContent=W?'사진 속 캐릭터를 누르면 이름이 다른 상품으로 하나씩 등록돼요.':'상품명이나 작품 칸에 작품을 적으면 캐릭터가 나와요. 직접 추가해도 돼요.';
   $('#multiSum').textContent=rows.length?'아래 상품 '+rows.length+'종이 같은 사진으로 따로 등록돼요 · 매입비 '+won(SM.regTotal()):'';
   $('#regForm .reg-go button').textContent=rows.length?rows.length+'종 따로 등록':'창고에 등록'}
@@ -88,7 +88,7 @@ $('#regForm').onsubmit=function(e){e.preventDefault();var f=e.target,n=function(
   list.forEach(function(x){charge(x.p,x.p.stock)});
   S().cfg.lastHead=SM.headChar?SM.headChar(base):'';
   S().products=list.map(function(x){return x.p}).concat(S().products);SM.save();
-  Promise.all(list.map(function(x){return x.blob?SM.putPhoto(x.p.id,x.blob):null})).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';delete f.dataset.keep;/* 장르는 남기되, 다음 이름에서 다른 장르가 보이면 바뀌게 */f.dataset.autoWork=f.dataset.heldWork=f.work.value.trim();f.photo.value='';if(SM.keepChar)SM.keepChar();f.stock.value=1;rows=[];rowsHtml();render();
+  Promise.all(list.map(function(x){return x.blob?SM.putPhoto(x.p.id,x.blob):null})).then(function(){regBlob=null;var box=$('#regPhoto');box.style.backgroundImage='';box.classList.remove('has');f.name.value='';delete f.dataset.keep;/* 장르는 남기되, 다음 이름에서 다른 장르가 보이면 바뀌게 */f.dataset.autoWork=f.dataset.heldWork=f.work.value.trim();f.photo.value='';if(SM.keepChar)SM.keepChar();f.stock.value=5;rows=[];rowsHtml();render();
     SM.toast((list.length>1?'상품 '+list.length+'종을 따로따로':list[0].p.name+' 상품을')+' 창고에 등록했어요.'+(total>0?' 매입비 '+won(total)+'이 차감됐어요.':''))})};
 
 /* ---------- 창고 표 ---------- */

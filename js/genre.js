@@ -46,7 +46,7 @@ box.addEventListener('click',function(e){var t=e.target;if(t.dataset.gopen)SM.op
 SM.regFor=function(w){SM.go('products');var f=$('#regForm'),W=SIM.WORKS.filter(function(x){return x.w===w})[0];f.work.value=w;f.char.value=W?W.ch[0][0]:'';charList();f.scrollIntoView({block:'start'});f.name.focus();SM.toast(w+' 상품을 등록해요. 캐릭터·카테고리·원가·재고를 채워 주세요.')};
 var wl=document.createElement('datalist');wl.id='workList';document.body.appendChild(wl);$('#regForm').work.setAttribute('list','workList');
 function charList(){var f=$('#regForm'),W=SIM.WORKS.filter(function(x){return x.w===f.work.value.trim()})[0],have={};S().products.forEach(function(p){if(SM.workOf(p)===f.work.value.trim())have[p.char]=1});
-  var cs=(W?W.ch.map(function(c){return c[0]}):[]).concat(Object.keys(have));$('#charList').innerHTML=cs.filter(function(c,i){return cs.indexOf(c)===i}).map(function(c){return '<option value="'+esc(c)+'">'}).join('')}
+  var cs=(W?W.ch.concat((W.more||[]).map(function(n){return [n]})).map(function(c){return c[0]}):[]).concat(Object.keys(have));$('#charList').innerHTML=cs.filter(function(c,i){return cs.indexOf(c)===i}).map(function(c){return '<option value="'+esc(c)+'">'}).join('')}
 $('#regForm').work.addEventListener('input',charList);$('#regForm').work.addEventListener('focus',function(){var ws={};SIM.WORKS.forEach(function(x){ws[x.w]=1});S().products.forEach(function(p){ws[SM.workOf(p)]=1});wl.innerHTML=Object.keys(ws).map(function(w){return '<option value="'+esc(w)+'">'}).join('')});
 box.addEventListener('input',function(e){if(e.target.id!=='gbQ')return;q=e.target.value.trim().toLowerCase();var pos=e.target.selectionStart;panel();var n=$('#gbQ');n.focus();n.setSelectionRange(pos,pos)});
 /* 새 스쿱 직접 개설도 자리 제한 적용 (시즌·럭키박스·가격대 특별은 제외) */
