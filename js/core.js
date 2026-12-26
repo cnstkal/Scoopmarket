@@ -104,6 +104,7 @@ var ART={
   keycap:'<path d="M14 62l8-36a6 6 0 0 1 6-5h24a6 6 0 0 1 6 5l8 36a4 4 0 0 1-4 5H18a4 4 0 0 1-4-5z" fill="C" '+L+'/><rect x="26" y="26" width="28" height="28" rx="7" fill="#fff" opacity=".55" '+L+'/>',
   clothes:'<path d="M28 14l-16 10 7 13 7-4v33h28V33l7 4 7-13-16-10c-2 5-6 7-12 7s-10-2-12-7z" fill="C" '+L+'/>',
   digital:'<rect x="12" y="26" width="56" height="38" rx="7" fill="C" '+L+'/><path d="M26 26l4-8h16l4 8" '+L+'/><circle cx="40" cy="45" r="12" fill="#fff" '+L+'/><circle cx="40" cy="45" r="5" fill="C"/><circle cx="59" cy="34" r="2.5" fill="#3A3D45"/>',
+  mat:'<rect x="14" y="24" width="52" height="32" rx="10" fill="C" '+L+'/><rect x="22" y="31" width="36" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2.5" opacity=".8"/><path d="M14 32H8M14 40H8M14 48H8M66 32h6M66 40h6M66 48h6" '+L+'/>',
   cosmetic:'<path d="M20 36V22l14-10v24z" fill="C" '+L+'/><path d="M18 36h18v10H18z" fill="#fff" '+L+'/><path d="M16 46h22v22H16z" fill="C" '+L+'/><circle cx="56" cy="54" r="13" fill="C" '+L+'/><circle cx="56" cy="54" r="7" fill="#fff" opacity=".55"/>',
   bag:'<path d="M18 30h44l-3 36H21z" fill="C" '+L+'/><path d="M30 30v-6a10 10 0 0 1 20 0v6" '+L+'/>'
 };
