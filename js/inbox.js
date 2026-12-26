@@ -487,6 +487,22 @@ SM.INBOX=[
   it('in-sanrio-phonecase-keroppi-clear','케로피 투명 핸드폰 케이스','phonecase',564,'케로피','img/new/in-sanrio-phonecase-keroppi-clear.jpg','산리오',5),
   it('in-sanrio-phonecase-keroppi-pattern','케로피 풀패턴 핸드폰 케이스','phonecase',1037,'케로피','img/new/in-sanrio-phonecase-keroppi-pattern.jpg','산리오',5),
   it('in-sanrio-pen-keroppi-press','케로피 프레스 볼펜','pen',718,'케로피','img/new/in-sanrio-pen-keroppi-press.jpg','산리오',5),
+  it('in-sanrio-sleep-pillow-badtz','바쯔마루 던짐 쿠션','sleep',1927,'바쯔마루','img/new/in-sanrio-sleep-pillow-badtz.jpg','산리오',5),
+  it('in-sanrio-phonecase-badtz-tiled','바쯔마루 풀프린트 케이스','phonecase',1929,'바쯔마루','img/new/in-sanrio-phonecase-badtz-tiled.jpg','산리오',5),
+  it('in-sanrio-daily-apron-badtz','바쯔마루 앞치마','daily',877,'바쯔마루','img/new/in-sanrio-daily-apron-badtz.jpg','산리오',5),
+  it('in-sanrio-etc-necklace-badtz','바쯔마루 지르콘 목걸이','etc',2166,'바쯔마루','img/new/in-sanrio-etc-necklace-badtz.jpg','산리오',5),
+  it('in-sanrio-note-badtz','바쯔마루 노트','note',1104,'바쯔마루','img/new/in-sanrio-note-badtz.jpg','산리오',5),
+  it('in-sanrio-tumbler-badtz','바쯔마루 텀블러','tumbler',2613,'바쯔마루','img/new/in-sanrio-tumbler-badtz.jpg','산리오',5),
+  it('in-sanrio-bag-badtz-foldable','바쯔마루 접이식 장바구니','bag',950,'바쯔마루','img/new/in-sanrio-bag-badtz-foldable.jpg','산리오',5),
+  it('in-sanrio-phonecase-badtz-skin','바쯔마루 스킨필 케이스','phonecase',742,'바쯔마루','img/new/in-sanrio-phonecase-badtz-skin.jpg','산리오',5),
+  it('in-sanrio-phonecase-badtz-clear','바쯔마루 투명 케이스','phonecase',165,'바쯔마루','img/new/in-sanrio-phonecase-badtz-clear.jpg','산리오',5),
+  it('in-sanrio-tee-badtz','바쯔마루 반팔 티셔츠','tee',5785,'바쯔마루','img/new/in-sanrio-tee-badtz.jpg','산리오',5),
+  it('in-sanrio-pen-badtz-zebra','바쯔마루 제브라 볼펜','pen',728,'바쯔마루','img/new/in-sanrio-pen-badtz-zebra.jpg','산리오',5),
+  it('in-sanrio-etc-airpods-badtz','바쯔마루 에어팟 케이스','etc',691,'바쯔마루','img/new/in-sanrio-etc-airpods-badtz.jpg','산리오',5),
+  it('in-sanrio-etc-pendant-badtz','바쯔마루 링 목걸이','etc',2486,'바쯔마루','img/new/in-sanrio-etc-pendant-badtz.jpg','산리오',5),
+  it('in-sanrio-etc-earring-badtz','바쯔마루 귀걸이','etc',847,'바쯔마루','img/new/in-sanrio-etc-earring-badtz.jpg','산리오',5),
+  it('in-sanrio-sticker-badtz-50','바쯔마루 이모지 스티커 50장','sticker',384,'바쯔마루','img/new/in-sanrio-sticker-badtz-50.jpg','산리오',20),
+  it('in-sanrio-ring-badtz','바쯔마루 반지','ring',1100,'바쯔마루','img/new/in-sanrio-ring-badtz.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
