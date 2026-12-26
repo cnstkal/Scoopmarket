@@ -503,6 +503,21 @@ SM.INBOX=[
   it('in-sanrio-etc-earring-badtz','바쯔마루 귀걸이','etc',847,'바쯔마루','img/new/in-sanrio-etc-earring-badtz.jpg','산리오',5),
   it('in-sanrio-sticker-badtz-50','바쯔마루 이모지 스티커 50장','sticker',384,'바쯔마루','img/new/in-sanrio-sticker-badtz-50.jpg','산리오',20),
   it('in-sanrio-ring-badtz','바쯔마루 반지','ring',1100,'바쯔마루','img/new/in-sanrio-ring-badtz.jpg','산리오',5),
+  it('in-sanrio-etc-airpods-hangyodon','항고돈 에어팟 케이스 (키링)','etc',695,'항고돈','img/new/in-sanrio-etc-airpods-hangyodon.jpg','산리오',5),
+  it('in-sanrio-tumbler-hangyodon','항고돈 플로팅볼 빨대 텀블러','tumbler',2611,'항고돈','img/new/in-sanrio-tumbler-hangyodon.jpg','산리오',5),
+  it('in-sanrio-phonecase-hangyodon-3d','항고돈 3D 핸드폰 케이스','phonecase',1737,'항고돈','img/new/in-sanrio-phonecase-hangyodon-3d.jpg','산리오',5),
+  it('in-sanrio-figure-outdoor-hangyodon','항고돈 아웃도어 블라인드 피규어','figure',1470,'항고돈','img/new/in-sanrio-figure-outdoor-hangyodon.jpg','산리오',5),
+  it('in-sanrio-pouch-hangyodon-storage','항고돈 생리대 수납 파우치','pouch',950,'항고돈','img/new/in-sanrio-pouch-hangyodon-storage.jpg','산리오',5),
+  it('in-sanrio-key-squishy-hangyodon','항고돈 스트레스 해소 키링','key',732,'항고돈','img/new/in-sanrio-key-squishy-hangyodon.jpg','산리오',5),
+  it('in-sanrio-mirror-fold-hangyodon','항고돈 접이식 거울','mirror',491,'항고돈','img/new/in-sanrio-mirror-fold-hangyodon.jpg','산리오',5),
+  it('in-sanrio-pen-hangyodon-cloud','항고돈 클라우드 그립 볼펜','pen',445,'항고돈','img/new/in-sanrio-pen-hangyodon-cloud.jpg','산리오',5),
+  it('in-sanrio-phonecase-hangyodon-mirror','항고돈 미러 케이스','phonecase',861,'항고돈','img/new/in-sanrio-phonecase-hangyodon-mirror.jpg','산리오',5),
+  it('in-sanrio-bag-hangyodon-canvas','항고돈 캔버스 숄더백','bag',748,'항고돈','img/new/in-sanrio-bag-hangyodon-canvas.jpg','산리오',5),
+  it('in-sanrio-key-merman-hangyodon','항고돈 회전 비행사 키링','key',1470,'항고돈','img/new/in-sanrio-key-merman-hangyodon.jpg','산리오',5),
+  it('in-sanrio-sleep-pillow-hangyodon','항고돈 U자 목베개','sleep',1618,'항고돈','img/new/in-sanrio-sleep-pillow-hangyodon.jpg','산리오',5),
+  it('in-sanrio-ring-hangyodon-planet','항고돈 인어 행성 반지','ring',1468,'항고돈','img/new/in-sanrio-ring-hangyodon-planet.jpg','산리오',5),
+  it('in-sanrio-ring-hangyodon-band','항고돈 반지','ring',1100,'항고돈','img/new/in-sanrio-ring-hangyodon-band.jpg','산리오',5),
+  it('in-sanrio-lamp-diary-hangyodon','항고돈 생활일기 야간등','lamp',3663,'항고돈','img/new/in-sanrio-lamp-diary-hangyodon.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
