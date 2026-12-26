@@ -598,6 +598,15 @@ SM.INBOX=[
   it('in-sanrio-tee-wishmemell-congrats','위시미멜 축하 반팔 티셔츠','tee',3855,'위시미멜','img/new/in-sanrio-tee-wishmemell-congrats.jpg','산리오',5),
   it('in-sanrio-key-wishmemell-acrylic-set','위시미멜 아크릴 양면 키링 (9종)','key',1335,'위시미멜','img/new/in-sanrio-key-wishmemell-acrylic-set.jpg','산리오',5),
   it('in-sanrio-sticker-wishmemell-set','위시미멜 DIY 방수 스티커','sticker',627,'위시미멜','img/new/in-sanrio-sticker-wishmemell-set.jpg','산리오',20),
+  it('in-sanrio-bag-chococat-tote','초코캣 캔버스 토트백','bag',1470,'초코캣','img/new/in-sanrio-bag-chococat-tote.jpg','산리오',5),
+  it('in-sanrio-sticker-chococat-roll','초코캣 머리 스티커 롤 (2000장)','sticker',436,'초코캣','img/new/in-sanrio-sticker-chococat-roll.jpg','산리오',20),
+  it('in-sanrio-pencilcase-chococat-big','초코캣 9층 대용량 필통','pencilcase',1751,'초코캣','img/new/in-sanrio-pencilcase-chococat-big.jpg','산리오',5),
+  it('in-sanrio-cup-chococat-tumbler','초코캣 스테인리스 텀블러','cup',2937,'초코캣','img/new/in-sanrio-cup-chococat-tumbler.jpg','산리오',5),
+  it('in-sanrio-plush-chococat-bag-charm','초코캣 체크 인형 참','plush',3382,'초코캣','img/new/in-sanrio-plush-chococat-bag-charm.jpg','산리오',5),
+  it('in-sanrio-pouch-chococat-drawstring','초코캣 벨벳 파우치','pouch',1383,'초코캣','img/new/in-sanrio-pouch-chococat-drawstring.jpg','산리오',5),
+  it('in-sanrio-wallet-chococat-coin','초코캣 동전지갑','wallet',823,'초코캣','img/new/in-sanrio-wallet-chococat-coin.jpg','산리오',5),
+  it('in-sanrio-plush-chococat-scarf','초코캣 스카프 인형 키링','plush',552,'초코캣','img/new/in-sanrio-plush-chococat-scarf.jpg','산리오',5),
+  it('in-sanrio-clip-chococat-set','초코캣 헤어핀 세트','clip',262,'초코캣','img/new/in-sanrio-clip-chococat-set.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
