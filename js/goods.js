@@ -5,17 +5,36 @@
 var SM=window.SM,$=SM.$,esc=SM.esc,won=SM.won,S=function(){return SM.S},cfg=S().cfg,K=SIM.KINDS;
 
 /* ---------- 카테고리 ---------- */
-var REN={plush:'봉제인형',pouch:'파우치',key:'아크릴 키링',clip:'헤어핀',cup:'머그컵',plate:'그릇',mirror:'거울',lamp:'무드등'};
+var REN={plush:'봉제인형',pouch:'파우치',key:'아크릴 키링',clip:'헤어핀',cup:'머그컵',plate:'식기',bracelet:'악세사리',mirror:'거울',lamp:'무드등'};
 Object.keys(REN).forEach(function(k){if(K[k])K[k].n=REN[k]});
 var NEW={plushkey:['봉제 키링인형','캐릭터 굿즈','blue','s',2500,7000,'plush','plush'],cushion:['쿠션','생활 잡화','purple','xl',7000,18000,'soft','plush'],backpack:['백팩','패션·수납 잡화','purple','xl',9000,24000,'bag','bag'],
-  fileholder:['파일홀더','문구류','yellow','m',800,2500,'flat','sticker'],bracelet:['팔찌','패션·수납 잡화','blue','s',1200,4000,'small','key'],necklace:['목걸이','패션·수납 잡화','blue','s',1500,5000,'small','key'],ring:['반지','패션·수납 잡화','blue','s',800,3000,'small','badge'],
-  spoon:['수저','생활 잡화','green','m',2000,6000,'pen','pen'],lunchbox:['도시락','생활 잡화','green','l',4000,11000,'box','cup'],mousepad:['마우스패드','문구류','yellow','m',2500,7000,'flat','sticker'],phonecase:['휴대폰 케이스','캐릭터 굿즈','blue','m',3500,10000,'stand','acryl'],
+  fileholder:['파일홀더','문구류','yellow','m',800,2500,'flat','sticker'],bracelet:['악세사리','패션·수납 잡화','blue','s',1200,4000,'small','key'],
+  lunchbox:['도시락','생활 잡화','green','l',4000,11000,'box','cup'],mousepad:['마우스패드','문구류','yellow','m',2500,7000,'flat','sticker'],phonecase:['휴대폰 케이스','캐릭터 굿즈','blue','m',3500,10000,'stand','acryl'],
   randombox:['랜덤박스','캐릭터 굿즈','purple','m',3000,9000,'box','cup'],postcard:['엽서','문구류','pink','s',300,1200,'flat','sticker'],poster:['포스터','문구류','pink','m',800,3000,'flat','sticker']};
 function addKind(k,a){K[k]={n:a[0],g:a[1],bead:a[2],size:a[3],cost:a[4],price:a[5],shape:a[6],art:a[7]}}
 Object.keys(NEW).forEach(function(k){if(!K[k])addKind(k,NEW[k])});
 S().kindsCustom=S().kindsCustom||[];S().kindsCustom.forEach(function(c){addKind(c.k,[c.n,c.g,c.bead,c.size,c.cost,c.price,c.shape,c.art])});
-var DEF=['plush','plushkey','pouch','cushion','pencilcase','bag','backpack','wallet','pen','note','memo','sticker','tape','fileholder','key','badge','clip','hairband','bracelet','necklace','ring','cup','tumbler','plate','spoon','lunchbox','mirror','lamp','figure','acryl','mousepad','phonecase','pcard','randombox','postcard','poster'];
+/* 화장품: 같은 이름의 카테고리를 직접 만들어 둔 경우에는 그걸 그대로 씀 */
+var hasCos=S().kindsCustom.some(function(c){return c.n==='화장품'});
+if(!hasCos)addKind('cosmetic',['화장품','생활 잡화','green','s',2000,6000,'box','cosmetic']);
+var DEF=['plush','plushkey','pouch','cushion','pencilcase','bag','backpack','wallet','pen','note','memo','sticker','tape','fileholder','key','badge','clip','hairband','bracelet','cup','tumbler','plate','lunchbox','mirror','lamp','figure','acryl','mousepad','phonecase','pcard','randombox','postcard','poster','cosmetic'];
 if(!cfg.drawers)cfg.drawers=DEF.slice();
+/* 이미 쓰던 가게에도 화장품 서랍을 한 번만 추가 */
+if(!cfg.cosmeticV&&K.cosmetic){if(cfg.drawers.indexOf('cosmetic')<0)cfg.drawers.push('cosmetic');cfg.cosmeticV=1;SM.save()}
+/* 카테고리 합치기: 목걸이·반지 → 악세사리(팔찌 자리), 수저 → 식기(그릇 자리) */
+var MERGE={necklace:'bracelet',ring:'bracelet',spoon:'plate'};
+if(!cfg.mergeV){
+  var to=function(v){return typeof v!=='string'?v:MERGE[v]||(v.indexOf('k_')===0&&MERGE[v.slice(2)]?'k_'+MERGE[v.slice(2)]:v)};
+  var uniq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})};
+  (function walk(o){Object.keys(o).forEach(function(k){var v=o[k];
+    if(k==='kind'||k==='bead')o[k]=to(v);
+    else if((k==='kinds'||k==='avoid'||k==='drawers')&&Array.isArray(v))o[k]=uniq(v.map(to));
+    else if(v&&typeof v==='object')walk(v)})})(S());
+  var gone=Object.keys(MERGE).map(function(k){return 'k_'+k});
+  S().beads=S().beads.filter(function(b){return gone.indexOf(b.id)<0});
+  S().scoops.forEach(function(sc){gone.forEach(function(id){if(sc.beads)delete sc.beads[id]})});
+  S().beads.forEach(function(b){if(b.id==='k_bracelet'){b.name=b.cat='악세사리'}if(b.id==='k_plate'){b.name=b.cat='식기'}});
+  cfg.mergeV=1;SM.save()}
 SM.drawerKinds=function(){return cfg.drawers.filter(function(k){return K[k]})};
 var _art=SM.art;SM.art=function(p){var a=(K[p.kind]||{}).art;return _art(a&&a!==p.kind?Object.assign({},p,{kind:a}):p)};
 
@@ -101,6 +120,8 @@ if(!cfg.beadKind){
   var legacy=S().beads.filter(function(b){return b.legacy}),fresh=S().beads.filter(function(b){return !b.legacy});S().beads=fresh.concat(legacy);
   cfg.beadKind=1;SM.save()}
 else S().beads.forEach(function(b){if(b.kind&&K[b.kind])K[b.kind].bead=b.id});
+if(K.cosmetic&&!SM.bead('k_cosmetic')){SM.kindBead('cosmetic');SM.save()}
+['bracelet','plate'].forEach(function(k){if(S().products.some(function(p){return p.kind===k})&&!SM.bead('k_'+k)){SM.kindBead(k);SM.save()}});
 /* 새로 만든 카테고리에도 구슬이 생김 */
 var _push=S().kindsCustom.push;
 setInterval(function(){S().kindsCustom.forEach(function(c){if(!SM.bead('k_'+c.k)){SM.kindBead(c.k);SM.save()}})},2000);
@@ -149,7 +170,9 @@ var S=SM.S;if(!S.cfg.cash1m){S.cfg.capital=1000000;S.ledger=[{id:SM.uid(),at:Dat
 
 /* 상품명을 읽고 카테고리 자동 선택 (예: '시사 미니 파우치' → 파우치). 뒤에 나오는 말, 같으면 긴 말이 우선 */
 (function(){var f=window.SM.$('#regForm'),K=SIM.KINDS,norm=function(s){return s.replace(/[\s·]/g,'')};
-var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',폰케이스:'phonecase',케이스:'phonecase',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리띠:'헤어밴드',토트:'미니 토트백',슬리퍼:'실내화·슬리퍼',실내화:'실내화·슬리퍼',수납함:'미니 수납함',숟가락:'spoon',젓가락:'spoon',접시:'plate',무드램프:'lamp'};
+var ALIAS={키링:'key',봉제키링:'plushkey',인형키링:'plushkey',인형:'plush',머그:'cup',컵:'cup',볼펜:'pen',펜:'pen',떡메:'memo',메모:'memo',마테:'tape',씰:'sticker',스티커:'sticker',뱃지:'badge',배지:'badge',폰케이스:'phonecase',케이스:'phonecase',스탠드:'acryl',머리핀:'clip',집게핀:'clip',실핀:'clip',머리띠:'헤어밴드',토트:'미니 토트백',슬리퍼:'실내화·슬리퍼',실내화:'실내화·슬리퍼',수납함:'미니 수납함',숟가락:'plate',젓가락:'plate',접시:'plate',그릇:'plate',수저:'plate',포크:'plate',식기:'plate',목걸이:'bracelet',반지:'bracelet',팔찌:'bracelet',악세사리:'bracelet',액세서리:'bracelet',악세서리:'bracelet',무드램프:'lamp'};
+/* 화장품 낱말: 하나라도 이름에 들어가면 화장품 ('립 파우치'처럼 뒤에 다른 상품 말이 오면 그쪽이 우선) */
+'화장품 코스메틱 뷰티템 립스틱 립틴트 틴트 립밤 립글로스 글로스 립오일 립라이너 립펜슬 립마스크 파운데이션 파데 쿠션팩트 에어쿠션 커버쿠션 파우더 파우더팩트 컨실러 프라이머 선크림 선스틱 선쿠션 비비크림 톤업크림 블러셔 치크 쉐딩 섀도우 섀도 쉐도우 아이라이너 펜라이너 아이펜슬 마스카라 아이브로우 아이브로우펜슬 눈썹펜슬 속눈썹 뷰러 스킨 토너 토너패드 로션 에센스 세럼 앰플 수분크림 영양크림 보습크림 재생크림 아이크림 핸드크림 풋크림 바디크림 바디로션 바디워시 바디미스트 미스트 마스크팩 수면팩 아이패치 클렌징 클렌저 폼클렌징 리무버 화장솜 퍼프 메이크업브러시 메이크업브러쉬 매니큐어 네일 네일팁 네일스티커 향수 퍼퓸 샴푸 린스 트리트먼트 헤어오일 헤어에센스 헤어왁스 페이스오일'.split(' ').forEach(function(w){ALIAS[w]='화장품'});
 function find(name){var t=norm(name),best=null,keys=[].map.call(f.kind.options,function(o){return o.value});
   function byName(n){return keys.filter(function(k){return K[k]&&K[k].n===n})[0]}
   function test(word,k){if(!k||keys.indexOf(k)<0)return;var w=norm(word),i=t.lastIndexOf(w);if(!w||i<0)return;var end=i+w.length;if(!best||end>best.end||(end===best.end&&w.length>best.len))best={k:k,end:end,len:w.length}}

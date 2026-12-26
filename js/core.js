@@ -100,6 +100,7 @@ var ART={
   pouch:'<path d="M16 30h48l-4 32a6 6 0 0 1-6 5H26a6 6 0 0 1-6-5z" fill="C" '+L+'/><path d="M16 30h48" '+L+'/><circle cx="56" cy="30" r="3" fill="#fff" '+L+'/>',
   cup:'<path d="M22 24h30v34a6 6 0 0 1-6 6H28a6 6 0 0 1-6-6z" fill="C" '+L+'/><path d="M52 32h6a6 6 0 0 1 0 14h-6" '+L+'/>',
   plush:'<circle cx="26" cy="26" r="8" fill="C" '+L+'/><circle cx="54" cy="26" r="8" fill="C" '+L+'/><ellipse cx="40" cy="46" rx="22" ry="20" fill="C" '+L+'/><circle cx="33" cy="44" r="2.2" fill="#3A3D45"/><circle cx="47" cy="44" r="2.2" fill="#3A3D45"/><path d="M37 51q3 3 6 0" '+L+'/>',
+  cosmetic:'<path d="M20 36V22l14-10v24z" fill="C" '+L+'/><path d="M18 36h18v10H18z" fill="#fff" '+L+'/><path d="M16 46h22v22H16z" fill="C" '+L+'/><circle cx="56" cy="54" r="13" fill="C" '+L+'/><circle cx="56" cy="54" r="7" fill="#fff" opacity=".55"/>',
   bag:'<path d="M18 30h44l-3 36H21z" fill="C" '+L+'/><path d="M30 30v-6a10 10 0 0 1 20 0v6" '+L+'/>'
 };
 var ALIAS={memo:'sticker',note:'sticker',pcard:'acryl',pholder:'acryl',wallet:'pouch',pencilcase:'pouch',hairband:'pouch',scrunchie:'badge',slipper:'bag',tote:'bag',strap:'key',clip:'key',grip:'badge',mirror:'badge',plate:'badge',figure:'plush',bigplush:'plush',box:'cup',tumbler:'cup',lamp:'cup',etc:'key'};
