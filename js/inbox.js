@@ -533,6 +533,19 @@ SM.INBOX=[
   it('in-sanrio-note-tuxedosam-clipboard','턱시도샘 아크릴 작업 클립보드','note',1410,'턱시도샘','img/new/in-sanrio-note-tuxedosam-clipboard.jpg','산리오',5),
   it('in-sanrio-bath-tuxedosam-mat','턱시도샘 욕실 매트','bath',1895,'턱시도샘','img/new/in-sanrio-bath-tuxedosam-mat.jpg','산리오',5),
   it('in-sanrio-apron-tuxedosam','턱시도샘 앞치마','daily',877,'턱시도샘','img/new/in-sanrio-apron-tuxedosam.jpg','산리오',5),
+  it('in-sanrio-strap-littletwin-chain','리틀트윈스타즈 비즈 폰줄','strap',2211,'리틀트윈스타즈','img/new/in-sanrio-strap-littletwin-chain.jpg','산리오',5),
+  it('in-sanrio-key-littletwin-acrylic','리틀트윈스타즈 아크릴 키링 (8종)','key',281,'리틀트윈스타즈','img/new/in-sanrio-key-littletwin-acrylic.jpg','산리오',5),
+  it('in-sanrio-clip-littletwin-drop','리틀트윈스타즈 물방울 머리핀 세트','clip',546,'리틀트윈스타즈','img/new/in-sanrio-clip-littletwin-drop.jpg','산리오',5),
+  it('in-sanrio-etc-littletwin-comb','리틀트윈스타즈 구름 미니 빗','etc',441,'리틀트윈스타즈','img/new/in-sanrio-etc-littletwin-comb.jpg','산리오',5),
+  it('in-sanrio-note-littletwin-aesthetic','리틀트윈스타즈 감성 노트','note',532,'리틀트윈스타즈','img/new/in-sanrio-note-littletwin-aesthetic.jpg','산리오',5),
+  it('in-sanrio-phonecase-littletwin-clear','리틀트윈스타즈 투명 케이스','phonecase',592,'리틀트윈스타즈','img/new/in-sanrio-phonecase-littletwin-clear.jpg','산리오',5),
+  it('in-sanrio-phonecase-littletwin-chef','리틀트윈스타즈 셰프 케이스','phonecase',592,'리틀트윈스타즈','img/new/in-sanrio-phonecase-littletwin-chef.jpg','산리오',5),
+  it('in-sanrio-etc-littletwin-airpods','리틀트윈스타즈 에어팟 케이스','etc',742,'리틀트윈스타즈','img/new/in-sanrio-etc-littletwin-airpods.jpg','산리오',5),
+  it('in-sanrio-box-littletwin-penholder','리틀트윈스타즈 펜꽂이','box',639,'리틀트윈스타즈','img/new/in-sanrio-box-littletwin-penholder.jpg','산리오',5),
+  it('in-sanrio-phonecase-littletwin-space','리틀트윈스타즈 우주 케이스','phonecase',384,'리틀트윈스타즈','img/new/in-sanrio-phonecase-littletwin-space.jpg','산리오',5),
+  it('in-sanrio-clip-littletwin-bear','리틀트윈스타즈 곰귀 집게핀','clip',859,'리틀트윈스타즈','img/new/in-sanrio-clip-littletwin-bear.jpg','산리오',5),
+  it('in-sanrio-pencilcase-littletwin-winter','리틀트윈스타즈 겨울 필통','pencilcase',3688,'리틀트윈스타즈','img/new/in-sanrio-pencilcase-littletwin-winter.jpg','산리오',5),
+  it('in-sanrio-tee-littletwin','리틀트윈스타즈 반팔 티셔츠','tee',2492,'리틀트윈스타즈','img/new/in-sanrio-tee-littletwin.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
