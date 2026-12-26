@@ -579,6 +579,13 @@ SM.INBOX=[
   it('in-sanrio-note-usahana-kokuyo','우사하나 코쿠요 B5 노트','note',1466,'우사하나','img/new/in-sanrio-note-usahana-kokuyo.jpg','산리오',5),
   it('in-sanrio-key-usahana-rainbow','우사하나 무지개 카라비너 키링','key',693,'우사하나','img/new/in-sanrio-key-usahana-rainbow.jpg','산리오',5),
   it('in-sanrio-clip-usahana-bangs','우사하나 앞머리 클립 2종','clip',327,'우사하나','img/new/in-sanrio-clip-usahana-bangs.jpg','산리오',5),
+  it('in-sanrio-sticker-pekkle-sailor','펙클 선원 오리 방수 스티커','sticker',596,'펙클','img/new/in-sanrio-sticker-pekkle-sailor.jpg','산리오',20),
+  it('in-sanrio-etc-pekkle-bracelet','펙클 클래식 다이아 팔찌','etc',2063,'펙클','img/new/in-sanrio-etc-pekkle-bracelet.jpg','산리오',5),
+  it('in-sanrio-cup-pekkle-mug','펙클 세라믹 머그컵','cup',2670,'펙클','img/new/in-sanrio-cup-pekkle-mug.jpg','산리오',5),
+  it('in-sanrio-key-pekkle-tabo','펙클 새해 복주머니 아크릴 키링','key',1484,'펙클','img/new/in-sanrio-key-pekkle-tabo.jpg','산리오',5),
+  it('in-sanrio-key-hellokitty-tabo','헬로키티 새해 복주머니 아크릴 키링','key',1484,'헬로키티','img/new/in-sanrio-key-hellokitty-tabo.jpg','산리오',5),
+  it('in-sanrio-key-pekkle-acrylic-set','펙클 아크릴 키링 (8종)','key',594,'펙클','img/new/in-sanrio-key-pekkle-acrylic-set.jpg','산리오',5),
+  it('in-sanrio-etc-pekkle-spoon','펙클 도자기 디저트 숟가락','etc',764,'펙클','img/new/in-sanrio-etc-pekkle-spoon.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
