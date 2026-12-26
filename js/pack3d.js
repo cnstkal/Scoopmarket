@@ -293,7 +293,9 @@ function drawChips(){drawTray();if(!O){chips.innerHTML='';return}chips.innerHTML
 function viewMode(){dock.hidden=!!(O&&all())}
 /* 손님이 주문할 때 남긴 메모 */
 function memo(){const m=$('#packMemo');if(!O||!(O.request||SM.tagsOf(O.prefs))){m.hidden=true;m.dataset.o='';return}m.hidden=false;if(m.dataset.o===O.id)return;m.dataset.o=O.id;m.innerHTML='<b>손님 메모</b>'+(O.request?'<p>'+esc(O.request)+'</p>':'')+SM.tagsOf(O.prefs)}
-function ui(){drawChips();viewMode();if(!O)memo();if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
+/* 예상 수익: 상품을 고르는 대로 실제 원가로 바뀜 */
+function moneyBar(){const el=$('#packMoney');el.hidden=!O;if(!O)return;const m=SM.money(O),c=m.goods+m.pack,p=m.rev-c;el.innerHTML='<div><dt>판매가</dt><dd>'+SM.won(m.rev)+'</dd></div><div><dt>예상 원가</dt><dd>'+SM.won(c)+'</dd></div><div class="'+(p<0?'minus':'em')+'"><dt>예상 수익</dt><dd>'+SM.won(p)+'</dd></div>'}
+function ui(){drawChips();viewMode();moneyBar();if(!O)memo();if(!O){$('#packProg').innerHTML='';$('#packCheck').innerHTML='<p class="empty">스쿱 추첨을 마친 주문이 여기로 와요.</p>';$('#packSteps').innerHTML='';$('#boxHint').textContent='';return}
   const pk=P(O),n=SM.packNeed(O),c={},t={};pk.placed.forEach(u=>{if(u.where==='box')c[u.pid]=(c[u.pid]||0)+1;else t[u.pid]=(t[u.pid]||0)+1});const u=SM.packUnits(O),ok=all(),on=Object.values(SM.openNeed(O)),canOut=!pk.done&&pk.step<3;memo();
   $('#packProg').innerHTML='<span>'+esc(O.customer)+' 님</span><div class="bar"><i style="width:'+Math.round(u.got/(u.need||1)*100)+'%"></i></div><b>'+u.got+' / '+u.need+'묶음</b>';
   const miss=Object.values(n).filter(x=>(c[x.pid]||0)<x.n),extra=Object.keys(c).filter(k=>!n[k]||c[k]>n[k].n);

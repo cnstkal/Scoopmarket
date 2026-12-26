@@ -12,7 +12,7 @@ function fillCup(o){if(!SM.SC3)return;var m={};(o?o.lines:[]).forEach(function(l
 
 SM.views.draw=function(){
   if(hold||more){hold=more=null;busy=false;running=null;$('#bonusPop').hidden=true}/* 푸다 말고 나갔다 오면 결과는 이미 저장돼 있음 */
-  var s=$('#drawOrder'),os=SM.S.orders.filter(drawable).sort(function(a,b){return (SM.done(a)>=SM.total(a))-(SM.done(b)>=SM.total(b))||b.created-a.created}),want=running||SM.opt.id||s.value;
+  var s=$('#drawOrder'),os=SM.S.orders.filter(drawable).filter(function(o){return SM.done(o)<SM.total(o)||o.id===running||o.id===SM.opt.id}).sort(function(a,b){return (SM.done(a)>=SM.total(a))-(SM.done(b)>=SM.total(b))||b.created-a.created}),want=running||SM.opt.id||s.value;
   s.innerHTML=os.length?os.map(function(o){return '<option value="'+o.id+'">'+esc(o.customer)+' · '+o.lines.map(function(l){return esc(l.name)+' '+l.count}).join(', ')+(SM.done(o)>=SM.total(o)?' (완료)':'')+'</option>'}).join(''):'<option value="">뽑을 주문이 없어요</option>';
   var p=os.filter(function(o){return o.id===want})[0]||os[0];if(p)s.value=p.id;sel=null;state();
 };
@@ -84,7 +84,9 @@ async function moreDone(m,bs){await reveal(m.u,m.ps[m.k],bs,$('#fast').checked,!
 async function runMore(){var m=more;if(!m||m.on)return;m.on=true;$('#drawBtn').disabled=true;var bs=SM.SC3?await SM.SC3.scoop(m.ps[m.k],$('#fast').checked):null;if(more===m)await moreDone(m,bs)}
 function finish(){$('#bonusPop').hidden=true;setBusy(false);running=null;var o=cur();sel=null;
   /* 접시 위 구슬은 그대로 두고 옆 정보만 갱신 */
-  var f=fillCup;fillCup=function(){};try{state()}finally{fillCup=f}if(o&&SM.done(o)>=SM.total(o))SM.sfx&&SM.sfx('done');SM.badge()}
+  var f=fillCup;fillCup=function(){};try{state()}finally{fillCup=f}SM.badge();
+  /* 다 열면 결과 화면 없이 바로 포장으로. 마지막 구슬 이름이 보일 만큼만 기다림 */
+  if(o&&SM.done(o)>=SM.total(o)){SM.sfx&&SM.sfx('done');$('#drawBtn').textContent='포장하러 가는 중';setTimeout(function(){if(SM.cur==='draw'&&!busy&&cur()===o)SM.go('pack',{id:o.id})},$('#fast').checked?600:1200)}}
 
 /* 버튼: 남은 스쿱을 알아서 차례로 */
 async function run(){
