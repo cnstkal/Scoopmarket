@@ -184,7 +184,7 @@ var WIDE={화장품:'beauty',코스메틱:'beauty',의류:'wear',옷:'wear',전�
 var WIDENAME={코스메틱:'화장품',옷:'의류',액세서리:'악세사리',악세서리:'악세사리'};
 var STOP={세트:1,랜덤:1,한정:1,한정판:1,신상:1,정품:1,미니:1,대형:1,소형:1,중형:1,분홍:1,핑크:1,파랑:1,노랑:1,초록:1,보라:1,하양:1,화이트:1,블랙:1,검정:1,빨강:1,버전:1,시리즈:1,굿즈:1,상품:1,캐릭터:1,디자인:1,ver:1};
 /* 이름에서 작품·캐릭터·괄호·수량을 뺀 낱말들 */
-function words(name){var drop=Object.keys(SIM.CH).concat(SIM.WORKS.map(function(x){return x.w}).filter(function(w){return w!=='원피스'||f.work.value.trim()===w}),[f.work.value.trim()]).filter(function(x){return x.length>1}).sort(function(a,b){return b.length-a.length});
+function words(name){var drop=Object.keys(SIM.CH).concat(SIM.WORKS.map(function(x){return x.w}).filter(function(w){return w!=='원피스'||f.work.value.trim()===w}),[f.work.value.trim()],Object.keys(WAL)).filter(function(x){return x.length>1}).sort(function(a,b){return b.length-a.length});
   var s=String(name).replace(/\([^)]*\)|\[[^\]]*\]/g,' ');drop.forEach(function(d){s=s.split(d).join(' ')});
   return s.split(/[\s·,\/+&_-]+/).filter(function(w){return w&&!/^\d+[가-힣a-z]{0,2}$/i.test(w)})}
 function classify(name,guess){var t=norm(name),best=null;
@@ -205,13 +205,22 @@ function classify(name,guess){var t=norm(name),best=null;
   return last&&last.length>1&&/[가-힣a-z]/i.test(last)?{n:last,type:'etc'}:null}
 
 /* 이름에 캐릭터가 있으면 그 캐릭터 상품으로 저장 (다른 캐릭터로 바뀌어 나오지 않게), 작품 칸이 비었으면 채움 */
-function charIn(name){var t=norm(name),w=f.work.value.trim();return Object.keys(SIM.CH).filter(function(c){return t.indexOf(norm(c))>-1&&(!w||f.dataset.autoWork===w||SIM.CH[c].work===w)}).sort(function(a,b){return b.length-a.length})[0]||''}
-SM.charIn=charIn;
-var note=document.createElement('p');note.className='mut sm new-kind';note.hidden=true;f.opts.closest('label').before(note);note.style.gridColumn='1/-1';
+/* 작품을 부르는 다른 이름 */
+var WAL={'먼작귀':'치이카와','먼가작고귀여운녀석':'치이카와','먼가작고귀여운것':'치이카와','chiikawa':'치이카와','ちいかわ':'치이카와'};
+SM.workName=function(w){return WAL[norm(w)]||String(w).trim()};
+/* 이름에 적힌 작품: 다른 이름은 붙여 써도, 작품 이름은 따로 떨어진 낱말일 때만 */
+function workIn(name){var t=norm(name),a=Object.keys(WAL).filter(function(x){return t.indexOf(x)>-1})[0];if(a)return WAL[a];
+  var s=' '+String(name).replace(/[()\[\],\/·]+/g,' ').replace(/\s+/g,' ')+' ';return SIM.WORKS.map(function(x){return x.w}).filter(function(w){return w!=='원피스'&&s.indexOf(' '+w+' ')>-1}).sort(function(a,b){return b.length-a.length})[0]||''}
+/* 이름 속 캐릭터. 작품을 알면 그 작품에서만 찾고, 한 글자 이름(킹 등)은 따로 떨어진 낱말일 때만 */
+function charOf(name,w){var t=norm(name),ws=String(name).split(/[\s()\[\],\/·]+/);return Object.keys(SIM.CH).filter(function(c){return (!w||SIM.CH[c].work===w)&&(c.length<2?ws.indexOf(c)>-1:t.indexOf(norm(c))>-1)}).sort(function(a,b){return b.length-a.length})[0]||''}
+function charIn(name){var w=SM.workName(f.work.value);return charOf(name,w&&f.dataset.autoWork!==f.work.value.trim()?w:workIn(name))}
+f.work.addEventListener('change',function(){f.work.value=SM.workName(f.work.value)});
+SM.charIn=charIn;SM.workIn=workIn;
+var note=document.createElement('p');note.className='mut sm new-kind';note.hidden=true;SM.$('#multi').before(note);note.style.gridColumn='1/-1';
 var pending=null,manual=false;
 function setPending(x){pending=x;note.hidden=!x;note.textContent=x?"등록하면 새 카테고리 '"+x.n+"'이(가) 만들어져요. 원하지 않으면 카테고리를 직접 골라 주세요.":''}
 f.name.addEventListener('input',function(){if(!f.name.value.trim()){manual=false;setPending(null);return}
-  var c=charIn(f.name.value);if(c&&(!f.work.value.trim()||f.dataset.autoWork===f.work.value.trim())){f.work.value=SIM.CH[c].work;f.dataset.autoWork=f.work.value}
+  if(!f.work.value.trim()||f.dataset.autoWork===f.work.value.trim()){var c=charIn(f.name.value),w=workIn(f.name.value)||(c?SIM.CH[c].work:'');if(w||f.dataset.autoWork){f.work.value=w;f.dataset.autoWork=w}}
   var r=classify(f.name.value,!manual);if(r&&r.k){f.kind.value=r.k;setPending(null)}else setPending(r&&r.n?r:null)});
 f.kind.addEventListener('change',function(){manual=true;setPending(null)});
 function addOption(sel,v,text){if(!sel.querySelector('option[value="'+v+'"]')){var o=document.createElement('option');o.value=v;o.textContent=text;sel.appendChild(o)}}
@@ -219,7 +228,11 @@ function addOption(sel,v,text){if(!sel.querySelector('option[value="'+v+'"]')){v
 document.addEventListener('submit',function(e){if(e.target!==f)return;
   if(pending&&SM.regTotal()<=SM.cash()){var k=SM.makeKind(pending.n,pending.type),b=SM.bead('k_'+k);addOption(f.kind,k,K[k].n);if(b)addOption(f.bead,b.id,b.name);f.kind.value=k;SM.toast(K[k].n+' 카테고리를 새로 만들었어요.')}
   if(pending&&f.kind.value===SM.findKind(pending.n)){setPending(null)}manual=false},true);
-f.addEventListener('submit',function(){f.char.value=charIn(f.name.value)},true);
+f.addEventListener('submit',function(){f.work.value=SM.workName(f.work.value);f.char.value=charIn(f.name.value)},true);
+/* 이미 등록한 상품 중 '먼작귀'나 한 글자 이름 때문에 다른 작품으로 잡힌 것을 바로잡음 (한 번만) */
+(function(){var S=SM.S;if(S.cfg.workV)return;S.products.forEach(function(p){var w=workIn(p.name),al=Object.keys(WAL).some(function(a){return norm(p.name).indexOf(a)>-1});
+    if(al||WAL[norm(p.work||'')]){p.work='치이카와';p.char=charOf(p.name,'치이카와')}
+    else if(p.char&&p.char.length<2&&charOf(p.name,'')!==p.char){if(p.work===(SIM.CH[p.char]||{}).work)p.work=w;p.char=charOf(p.name,w);if(!p.work&&p.char)p.work=SIM.CH[p.char].work}});S.cfg.workV=1;SM.save()})();
 
 /* 묶음 카테고리를 품목별로 나눔 (한 번만): 이미 등록한 상품도 이름대로 옮김 */
 (function(){var S=SM.S,cfg=S.cfg;if(cfg.splitV)return;

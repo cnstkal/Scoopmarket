@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/admin.css?v=10">
 <link rel="stylesheet" href="css/machine.css?v=31">
 <link rel="stylesheet" href="css/pack.css?v=9">
-<link rel="stylesheet" href="css/ops.css?v=57">
+<link rel="stylesheet" href="css/ops.css?v=58">
 </head>
 <body>
 <header class="top">
@@ -172,8 +172,7 @@
           <label>매입 원가(원)<input name="cost" type="number" min="0" step="10" value="0" required></label>
           <label hidden>판매가(원)<input name="price" type="number" min="0" step="10" value="0"></label>
           <label>판매 가능 재고<input name="stock" type="number" min="0" value="1" required></label>
-          <label class="w2">옵션 (있을 때만)<input name="opts" placeholder="예: 분홍, 파랑, 노랑 (쉼표로 나누면 한 번에 등록)"></label>
-          <div class="opt-rows" id="optRows" hidden></div>
+          <div class="multi" id="multi"><b>같은 사진으로 따로 등록</b><p class="mut sm" id="multiHint"></p><div class="mchips" id="multiChips"></div><div id="multiRows"></div><p class="sm" id="multiSum" aria-live="polite"></p></div>
           <div class="reg-go"><button class="btn primary">창고에 등록</button></div>
         </div>
       </div>
@@ -295,7 +294,7 @@
 <script src="js/orders.js?v=38"></script>
 <script src="js/customers.js?v=10"></script>
 <script src="js/reviews.js?v=10"></script>
-<script src="js/products.js?v=53"></script>
+<script src="js/products.js?v=54"></script>
 <script src="js/scoops.js?v=28"></script>
 <script src="js/store.js?v=35"></script>
 <script src="js/buy.js?v=12"></script>
@@ -307,7 +306,7 @@
 <script src="js/genre.js?v=12"></script>
 <script src="js/extra.js?v=36"></script><script src="js/input.js?v=43"></script><script src="js/asmr.js?v=20"></script><script src="js/unbox.js?v=42"></script>
 <script src="js/cloud.js?v=9"></script>
-<script src="js/goods.js?v=64"></script>
+<script src="js/goods.js?v=65"></script>
 <script src="js/game.js?v=47"></script>
 <script src="js/mobile.js?v=14"></script>
 <script src="js/main.js?v=23"></script>
