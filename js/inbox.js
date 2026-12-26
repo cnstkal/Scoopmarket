@@ -546,6 +546,13 @@ SM.INBOX=[
   it('in-sanrio-clip-littletwin-bear','리틀트윈스타즈 곰귀 집게핀','clip',859,'리틀트윈스타즈','img/new/in-sanrio-clip-littletwin-bear.jpg','산리오',5),
   it('in-sanrio-pencilcase-littletwin-winter','리틀트윈스타즈 겨울 필통','pencilcase',3688,'리틀트윈스타즈','img/new/in-sanrio-pencilcase-littletwin-winter.jpg','산리오',5),
   it('in-sanrio-tee-littletwin','리틀트윈스타즈 반팔 티셔츠','tee',2492,'리틀트윈스타즈','img/new/in-sanrio-tee-littletwin.jpg','산리오',5),
+  it('in-sanrio-etc-cogimyun-rug','코기뮨 구름 러그','etc',2640,'코기뮨','img/new/in-sanrio-etc-cogimyun-rug.jpg','산리오',5),
+  it('in-sanrio-note-cogimyun-clipboard','코기뮨 아크릴 클립보드','note',1410,'코기뮨','img/new/in-sanrio-note-cogimyun-clipboard.jpg','산리오',5),
+  it('in-sanrio-daily-cogimyun-apron','코기뮨 밀가루 요정 앞치마','daily',877,'코기뮨','img/new/in-sanrio-daily-cogimyun-apron.jpg','산리오',5),
+  it('in-sanrio-pouch-cogimyun-bear','코기뮨 곰 자수 파우치','pouch',3576,'코기뮨','img/new/in-sanrio-pouch-cogimyun-bear.jpg','산리오',5),
+  it('in-sanrio-sticker-cogimyun-clear','코기뮨 투명 스티커','sticker',600,'코기뮨','img/new/in-sanrio-sticker-cogimyun-clear.jpg','산리오',20),
+  it('in-sanrio-etc-cogimyun-magnet','코기뮨 세라믹 냉장고 자석','etc',807,'코기뮨','img/new/in-sanrio-etc-cogimyun-magnet.jpg','산리오',5),
+  it('in-sanrio-etc-cogimyun-mousepad','코기뮨 외계인 마우스패드','etc',993,'코기뮨','img/new/in-sanrio-etc-cogimyun-mousepad.jpg','산리오',5),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
