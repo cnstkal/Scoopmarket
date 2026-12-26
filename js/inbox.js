@@ -639,6 +639,8 @@ SM.INBOX=[
   it('in-sanrio-tee-monkichi-navy','몽키치 말썽꾸러기 반팔 티셔츠 (네이비)','tee',3944,'몽키치','img/new/in-sanrio-tee-monkichi-navy.jpg','산리오',5),
   it('in-sanrio-tee-monkichi-black','몽키치 바나나 반팔 티셔츠 (블랙)','tee',3876,'몽키치','img/new/in-sanrio-tee-monkichi-black.jpg','산리오',5),
   it('in-sanrio-apron-monkichi-party','몽키치 생일 파티 앞치마','daily',877,'몽키치','img/new/in-sanrio-apron-monkichi-party.jpg','산리오',5),
+  it('in-sanrio-sticker-bonbon-cutfilm-32','본본리본 컷팅 필름 스티커 (32장)','sticker',445,'본본리본','img/new/in-sanrio-sticker-bonbon-cutfilm-32.jpg','산리오',20),
+  it('in-sanrio-sticker-bonbon-50','본본리본 데코 스티커 50장','sticker',329,'본본리본','img/new/in-sanrio-sticker-bonbon-50.jpg','산리오',20),
 ];
 /* 분류를 고친 상품: 이미 창고에 들어간 것도 새 카테고리로 한 번 옮김 (직접 바꾼 카테고리는 그대로).
    아직 상품을 안 고른 주문이 예전 카테고리를 기다리면 재고가 모자라지 않게 다음에 열 때 옮김 */
