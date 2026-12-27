@@ -137,6 +137,7 @@ const API=SM.SC3={onTake:()=>SM.scoopHooks.take(),onPour:(r,bs)=>SM.scoopHooks.p
 
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=2*Math.atan(Math.tan(20.5*Math.PI/180)/Math.min(cam.aspect,1.12))*180/Math.PI;cam.updateProjectionMatrix();dirty=true}
 new ResizeObserver(resize).observe(wrap);resize();
+cv.addEventListener('webglcontextrestored',()=>{dirty=true});
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const ms=now-last;last=now;const dt=Math.min(.033,ms/1000);
   if(drag&&drag.p&&!working){const p=drag.p,om=!held&&overMug(p);spoon.position.lerp(V(p.x,om?1.75:held?2.1:1.9,p.z),Math.min(1,dt*14));dirty=true;if(om&&Math.hypot(spoon.position.x-MUG.x,spoon.position.z-MUG.z)<.8)take()}

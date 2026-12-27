@@ -30,11 +30,11 @@ function kit(g){const add=(ge,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.
     wrap:(rt,rb,h,y,o={})=>t.spots.push(Object.assign({rt,rb,h,y},o))};return t}
 
 /* 사진 조각 만들기 (비율 유지) */
-function patch(s,t){const a=t.userData.a||1;let g;
-  if(s.c){g=s.dome?new THREE.RingGeometry(.0001,s.c,40,10):new THREE.CircleGeometry(s.c,40);if(s.dome){/* 볼록한 면에 맞춰 휨 */const p=g.attributes.position,[a1,b1,c1]=s.dome;for(let i=0;i<p.count;i++)p.setZ(i,c1*Math.sqrt(Math.max(0,1-(p.getX(i)/a1)**2-(p.getY(i)/b1)**2))+.005);g.computeVertexNormals()}const u=g.attributes.uv;for(let i=0;i<u.count;i++){const x=u.getX(i)-.5,y=u.getY(i)-.5;u.setXY(i,.5+(a>1?x/a:x),.5+(a<1?y*a:y))}}
+function patch(s,t){const a=t.userData.a||1,gk=JSON.stringify(s)+'|'+a.toFixed(3);let g=PG[gk];
+  if(g){}else if(s.c){g=s.dome?new THREE.RingGeometry(.0001,s.c,40,10):new THREE.CircleGeometry(s.c,40);if(s.dome){/* 볼록한 면에 맞춰 휨 */const p=g.attributes.position,[a1,b1,c1]=s.dome;for(let i=0;i<p.count;i++)p.setZ(i,c1*Math.sqrt(Math.max(0,1-(p.getX(i)/a1)**2-(p.getY(i)/b1)**2))+.005);g.computeVertexNormals()}const u=g.attributes.uv;for(let i=0;i<u.count;i++){const x=u.getX(i)-.5,y=u.getY(i)-.5;u.setXY(i,.5+(a>1?x/a:x),.5+(a<1?y*a:y))}}
   else if(s.rt){const R=(s.rt+s.rb)/2,max=s.th||2;let h=s.h,th=h*a/R;if(th>max){th=max;h=th*R/a}const k=h/s.h/2,mid=(s.rt+s.rb)/2,df=(s.rt-s.rb)*k;g=new THREE.CylinderGeometry(mid+df+.006,mid-df+.006,h,28,1,true,-th/2,th)}
   else{/* 자리를 꽉 채우되 사진은 많아야 18%만 잘림 */const C=1.22;let w=s.w,h=w/a;if(h>s.h){h=s.h;w=Math.min(s.w,h*a*C)}else h=Math.min(s.h,h*C);const cu=Math.min(1,w/h/a),cv=Math.min(1,a*h/w);g=new THREE.ShapeGeometry(rrShape(w,h,s.r==null?Math.min(w,h)*.07:s.r),6);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w*cu+.5,p.getY(i)/h*cv+.5)}
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.55,side:s.rt?THREE.DoubleSide:THREE.FrontSide}));m.position.set(s.x||0,s.y||0,s.z||0);m.rotation.set(s.rx||0,s.ry||0,0);m.receiveShadow=true;return m}
+  PG[gk]=g;const mk=t.uuid+(s.rt?1:0),m=new THREE.Mesh(g,PM[mk]||(PM[mk]=new THREE.MeshStandardMaterial({map:t,roughness:.55,side:s.rt?THREE.DoubleSide:THREE.FrontSide})));m.position.set(s.x||0,s.y||0,s.z||0);m.rotation.set(s.rx||0,s.ry||0,0);m.receiveShadow=true;return m}
 
 /* ---------- 카테고리별 모형 ---------- */
 const W=mat('#ffffff',{roughness:.6}),METAL=mat('#D9DCE3',{metalness:.15,roughness:.3}),GOLD=mat('#E9C98A',{metalness:.12,roughness:.35}),DARK=mat('#4A4654',{roughness:.5}),CLEAR=mat('#EAF4FB',{transparent:true,opacity:.42,roughness:.08}),EYE=mat('#3B3340',{roughness:.3}),PINK=mat('#F4A7B9');
@@ -175,7 +175,7 @@ const NAME=[[/신분증|사원증/,'idcard'],[/인형\s*카드/,'cardbear'],[/�
 /* 상품마다 정해 둔 모양·색·사진에서 쓸 자리 (looks.js). 카테고리를 바꾼 상품에는 쓰지 않음 */
 let inKind=null;const lookOf=p=>{const L=LOOK[p.id];if(!L)return null;if(!inKind){inKind={};(SM.INBOX||[]).forEach(x=>{inKind[x.id]=x.kind})}return inKind[p.id]===p.kind?L:null};
 /* 등록할 때의 사진 그대로일 때만 그림 부분을 오려 씀 (사진을 바꿨으면 통째로) */
-function cutTex(p,tx,own){const L=LOOK[p.id];if(!L||!L.c||tx.userData.cut||!tx.image)return tx;const b=SM.BL&&SM.BL[p.id],[w,h,n]=L.s;if(own?tx.image.width!==w||tx.image.height!==h:b?b.size!==n:tx.image.width!==w||tx.image.height!==h)return tx;const [x0,y0,x1,y1]=L.c.map(v=>v/100);tx.repeat.set(x1-x0,y1-y0);tx.offset.set(x0,1-y1);tx.userData={a:(x1-x0)*w/((y1-y0)*h),cut:1};return tx}
+function cutTex(p,tx,own){const L=LOOK[p.id];if(!L||!L.c||tx.userData.cut||!tx.image)return tx;const b=SM.BL&&SM.BL[p.id],[w,h,n]=L.s;if(own?tx.userData.w!==w||tx.userData.h!==h:b?b.size!==n:tx.userData.w!==w||tx.userData.h!==h)return tx;const [x0,y0,x1,y1]=L.c.map(v=>v/100);tx.repeat.set(x1-x0,y1-y0);tx.offset.set(x0,1-y1);tx.userData={a:(x1-x0)*w/((y1-y0)*h),cut:1};return tx}
 /* 이름 끝 괄호에 적힌 색 */
 const HUE={'블랙':'#35343C','검정':'#35343C','네이비':'#2E3A5C','레드':'#B7312F','화이트':'#F4F2EE','핑크':'#F3A9C0','블루':'#7FB2E5','민트':'#A9DFD0','옐로우':'#F6D45C','그린':'#7DB870','퍼플':'#A98FD8','그레이':'#A9ABB2'};
 const hueOf=p=>{const m=/\(([^)]*)\)/.exec(p.name||'');return m&&HUE[m[1].trim()]};
@@ -487,14 +487,21 @@ function xType(p,base){const n=p.name||'',r=n&&XR.find(r=>(!r[1]||r[1].indexOf(p
 
 /* ---------- 사진 ---------- */
 const texCache={};
-export function photoTex(p,cb){const key=p.id+'|'+(SM.PH[p.id]||'');if(texCache[key])return cb(texCache[key]);
-  const done=img=>{const t=new THREE.Texture(img);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;t.anisotropy=4;t.userData={a:img.width/img.height};texCache[key]=t;cb(t)};
+/* 아이폰은 그래픽 메모리가 적음: 사진은 작게 줄여 올리고, 오래 안 쓴 것은 비움 */
+const TEX_MAX=512,TEX_KEEP=80,touch=k=>{const t=texCache[k];delete texCache[k];return texCache[k]=t};
+function mkTex(img){const W0=img.width,H0=img.height,s=Math.min(1,TEX_MAX/Math.max(W0,H0));let src=img;if(s<1){src=document.createElement('canvas');src.width=Math.round(W0*s);src.height=Math.round(H0*s);src.getContext('2d').drawImage(img,0,0,src.width,src.height)}
+  const t=new THREE.Texture(src);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;t.anisotropy=4;t.userData={a:W0/H0,w:W0,h:H0};return t}
+/* 화면의 상품을 모두 치운 직후에만 부름 */
+export function trimTex(){const ks=Object.keys(texCache);ks.slice(0,Math.max(0,ks.length-TEX_KEEP)).forEach(k=>{const t=texCache[k];delete texCache[k];[0,1].forEach(d=>{const id=t.uuid+d;if(PM[id]){PM[id].dispose();delete PM[id]}});t.dispose();if(t.image&&t.image.getContext)t.image.width=t.image.height=0})}
+const PG={},PM={};
+export function photoTex(p,cb){const key=p.id+'|'+(SM.PH[p.id]||'');if(texCache[key])return cb(touch(key));
+  const done=img=>cb(texCache[key]||(texCache[key]=mkTex(img)));
   if(SM.PH[p.id])return urlImg(SM.PH[p.id],done);
   const b=SM.bead(p.bead)||{color:'#ccc'},svg=(s=>/xmlns=/.test(s)?s:s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))(SM.art(p)).replace(/<svg([^>]*?)\swidth="[^"]*"/,'<svg$1').replace(/(<[^>]*? fill="[^"]*")([^>]*?) fill="[^"]*"/g,'$1$2')/* fill이 두 번 적힌 그림도 읽히게 */.replace('<svg ','<svg width="256" height="256" ');
   const base=()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.fillStyle=SM.tint(b.color,.2);g.fillRect(0,0,256,256);return [cv,g]};
   const im=new Image();im.onload=()=>{const [cv,g]=base();g.drawImage(im,28,28,200,200);done(cv)};im.onerror=()=>done(base()[0]);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function urlImg(u,done){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>done(im);im.src=u}
-export function urlTex(u,cb){if(texCache[u])return cb(texCache[u]);urlImg(u,img=>{const t=new THREE.Texture(img);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;t.anisotropy=4;t.userData={a:img.width/img.height};texCache[u]=t;cb(t)})}
+export function urlTex(u,cb){if(texCache[u])return cb(touch(u));urlImg(u,img=>cb(texCache[u]||(texCache[u]=mkTex(img))))}
 
 /* ---------- 상품 하나 만들기 ----------
    up:true면 세운 채로(미리보기), 아니면 상자에 담을 자세. userData.D = 실제 가로·세로·높이 */

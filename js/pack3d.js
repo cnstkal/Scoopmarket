@@ -1,10 +1,10 @@
 /* 3D 포장 작업대: 서랍을 열고, 상품을 집어 들어 상자에 쌓고, 완충재·덮개·테이프·라벨로 마무리 */
 import * as THREE from './vendor/three.module.min.js';
-import {makeModel,dimsOf} from './models3d.js?v=6';
+import {makeModel,trimTex,dimsOf} from './models3d.js?v=7';
 const SM=window.SM,$=SM.$,esc=SM.esc;
 const wrap=$('#pk3d');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(3,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 wrap.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#F3F1EC');
 const cam=new THREE.PerspectiveCamera(38,1,.1,100);
@@ -191,7 +191,7 @@ function groupsNow(){const {n,c}=remaining(),groups={},ws={};if(O.genre)ws[O.gen
   return order.map(k=>{if(groups[k])return groups[k];const K=SIM.KINDS[k]||{},b=SM.bead(K.bead)||{color:'#ccc'},g={k,name:SM.kindName(k),color:b.color,list:[],left:0,decoy:1};SM.S.products.filter(p=>p.kind===k&&p.stock>0).sort((a,b)=>(ws[SM.workOf(b)]?1:0)-(ws[SM.workOf(a)]?1:0)).slice(0,2).forEach(p=>g.list.push({pid:p.id,n:2,decoy:1}));return g})}
 /* 서랍에 보이는 개수: 고르는 상품은 재고가 있으면 하나씩 */
 const cnt=(x,c)=>x.pick?((SM.prod(x.pid)||{}).stock>0?1:0):Math.max(0,x.n-(c[x.pid]||0));
-function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();fillGrp.visible=!(O&&O.packing&&O.packing.flaps>=4);/* 앞 상자를 닫을 때 숨긴 완충재를 다시 보이게 */units=[];label.visible=false;tape.visible=false;setSize(O?sizeOf(O):[3.6,2.66,1.25]);
+function load(){O=cur();boxColor(O);itemsGrp.clear();trimTex();fillGrp.clear();fillGrp.visible=!(O&&O.packing&&O.packing.flaps>=4);/* 앞 상자를 닫을 때 숨긴 완충재를 다시 보이게 */units=[];label.visible=false;tape.visible=false;setSize(O?sizeOf(O):[3.6,2.66,1.25]);
   if(!O){buildCabinet([]);ui();need();return}
   const pk=P(O),gl=groupsNow();buildCabinet(gl);resize();
   gl.forEach((g,i)=>fillDrawer(i));
@@ -203,7 +203,7 @@ function load(){O=cur();boxColor(O);itemsGrp.clear();fillGrp.clear();fillGrp.vis
   if(pk.tape&&!pk.label){label.visible=true;label.position.set(labelX(),.035,labelZ())}
   ui();need()}
 function remaining(){const n=SM.packNeed(O),c={};P(O).placed.forEach(u=>{c[u.pid]=(c[u.pid]||0)+1});return {n,c}}
-function fillDrawer(i){const d=drawers[i],grp=d.userData.items;grp.clear();const {n,c}=remaining();const list=[];d.userData.g.list.forEach(x=>{const k=cnt(x,c);for(let j=0;j<Math.min(k,8);j++)list.push(x)});
+function fillDrawer(i){const d=drawers[i],grp=d.userData.items;grp.clear();if(!d.userData.v)return;/* 닫힌 서랍은 안 보이니 열 때 채움 */const {n,c}=remaining();const list=[];d.userData.g.list.forEach(x=>{const k=cnt(x,c);for(let j=0;j<Math.min(k,8);j++)list.push(x)});
   const w=d.userData.w,cols=Math.max(1,Math.min(list.length,Math.max(2,Math.floor(w/.55)))),rows=Math.ceil(list.length/cols);
   list.slice(0,cols*4).forEach((x,j)=>{const p=SM.prod(x.pid)||x,m=makeItem(p),D=m.userData.D,sc=Math.min(1,(w/cols-.06)/Math.max(D.w,D.d),(1.25/Math.max(1,Math.min(4,rows)))/Math.max(D.w,D.d),.5/D.h);
     m.scale.setScalar(sc);m.position.set(-w/2+(w/cols)*(j%cols+.5),.105,-.55+Math.floor(j/cols)*(1.25/Math.max(1,Math.min(4,rows)))+.15);m.userData.src={pid:x.pid,drawer:i,pick:x.pick};if(x.decoy)m.userData.decoy=1;grp.add(m)});need()}
@@ -290,7 +290,7 @@ function back(m,src){if(src){itemsGrp.remove(m);if(m.userData.ghostOf)m.userData
 function sink(all){const L=boxItems().sort((a,b)=>a.userData.u.y-b.userData.u.y),done=[];L.forEach(o=>{const u=o.userData.u,f=fp(o);let y=B.floor;done.forEach(q=>{const g=fp(q),v=q.userData.u;if(Math.abs(v.x-u.x)<(g.w+f.w)/2-.02&&Math.abs(v.z-u.z)<(g.d+f.d)/2-.02)y=Math.max(y,v.y+g.h)});if(y<u.y-.005||(all&&Math.abs(y-u.y)>.005)){u.y=y;if(all)o.position.y=y;else settle(o,y)}done.push(o)})}
 function settle(m,y){tween(m.position,'y',y,260,t=>1-Math.pow(1-t,3)+Math.sin(t*Math.PI)*.04)}
 function refreshDrawers(){const v={},tk=drawers[trayI]&&drawers[trayI].userData.g.k;drawers.forEach(d=>{v[d.userData.g.k]=d.userData.v});buildCabinet(groupsNow());drawers.forEach((d,i)=>{const k=d.userData.g.k;d.userData.v=v[k]||0;d.position.z=CAB.z+d.userData.v*1.25;if(k===tk)trayI=i;fillDrawer(i)})}
-function toggleDrawer(i){const d=drawers[i],to=d.userData.v>.5?0:1;if(to)trayI=i;if(to)drawers.forEach((o,j)=>{if(j!==i&&o.userData.col===d.userData.col&&o.userData.v>.5)toggleDrawer(j)});const st=d.userData.v,t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/380),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;d.userData.v=st+(to-st)*e;if(k>=1)drawChips();d.position.z=CAB.z+d.userData.v*1.25;return k>=1})}
+function toggleDrawer(i){const d=drawers[i],to=d.userData.v>.5?0:1;if(to){trayI=i;if(!d.userData.items.children.length){d.userData.v=d.userData.v||.001;fillDrawer(i)}}if(to)drawers.forEach((o,j)=>{if(j!==i&&o.userData.col===d.userData.col&&o.userData.v>.5)toggleDrawer(j)});const st=d.userData.v,t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/380),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;d.userData.v=st+(to-st)*e;if(k>=1)drawChips();d.position.z=CAB.z+d.userData.v*1.25;return k>=1})}
 /* 상자를 누를 때마다 옆, 옆, 앞, 뚜껑 순서로 닫힘 */
 function closeFlap(){if(!P(O).deco){SM.toast('덮개를 닫기 전에 포장 꾸미기를 골라 주세요.');return}const pk=P(O),i=Math.min(3,pk.flaps||0);SM.sfx&&SM.sfx('card');
   const f=flaps[i];if(f.userData.v===0)return;const t0=performance.now();anims.push(t=>{const k=Math.min(1,(t-t0)/520);f.userData.v=1-(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);flapAngle(f);return k>=1});
@@ -349,6 +349,7 @@ $('#packSteps').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s||!
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?50:38;cam.updateProjectionMatrix();const fit=14.5*Math.max(1,1.15/cam.aspect)*(w<600?.56:1);if(O&&drawers.length&&cabSmall!==isSmall())refreshDrawers();if(!orbit.user){if(cabSmall&&cabBox)fitSmall();else{orbit.r=Math.min(24,fit);orbit.ty=1.5;orbit.tx=0}}placeCam()}
 new ResizeObserver(resize).observe(wrap);
 /* 글꼴이 늦게 오면 이름표를 새 글꼴로 다시 */let fT=0;document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{clearTimeout(fT);fT=setTimeout(()=>{if(!O||SM.cur!=='pack')return clearFronts();cab.clear();clearFronts();refreshDrawers()},300)});
+cv.addEventListener('webglcontextrestored',()=>{dirty=true});
 function loop(t){requestAnimationFrame(loop);if(anims.length){anims=anims.filter(f=>!f(t));dirty=true}if(dirty&&wrap.offsetParent){renderer.render(scene,cam);dirty=false}}
 placeCam();requestAnimationFrame(loop);
 if(SM.cur==='pack')SM.views.pack();
